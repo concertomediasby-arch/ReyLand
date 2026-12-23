@@ -52,6 +52,9 @@ public partial class NotchWindow : Window
     private nint _hwnd;
     private bool _open, _slim, _hidden;
 
+    /// <summary>Tugas ditambah, dicentang, atau dihapus.</summary>
+    internal event Action? TasksChanged;
+
     /// <summary>Isinya nama halaman Pengaturan yang diminta, atau null untuk halaman pertama.</summary>
     public event Action<string?>? SettingsRequested;
 
@@ -643,11 +646,15 @@ public partial class NotchWindow : Window
         return new() { Height = 42, Margin = new(0, 0, 0, 7), Children = { remove, new Border { Background = Brush("Raised"), CornerRadius = new(18), Padding = new(14, 0, 10, 0), Child = input } } };
     }
 
+    /// <summary>Mencentang tugas dari widget di desktop.</summary>
+    internal void ToggleTask(Guid id) => EditTasks(s => s.ToggleTask(id));
+
     private void EditTasks(Action<DockSettings> edit)
     {
         edit(_settings);
         _store.Save(_settings);
         UpdateTasks();
+        TasksChanged?.Invoke();
     }
 
     private void OnTaskAdd(object sender, RoutedEventArgs e)

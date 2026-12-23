@@ -13,7 +13,7 @@ namespace ConcertoDock.Views;
 
 public partial class SettingsWindow
 {
-    internal const string PrayerPage = "Jadwal salat", WeatherPage = "Cuaca", WaterPage = "Air minum";
+    internal const string PrayerPage = "Jadwal salat", WeatherPage = "Cuaca", WaterPage = "Air minum", WidgetPage = "Widget";
 
     private readonly List<string> _words = [];
     private int _groups;
@@ -70,6 +70,13 @@ public partial class SettingsWindow
                 Module(ModuleKind.Salat, "Salat berikutnya dan hitungan mundurnya."),
                 Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di kotamu."),
                 Module(ModuleKind.Air, "Jumlah minum hari ini, dengan tombol + untuk mencatat.")));
+
+        AddPage("PERANGKAT", WidgetPage, "Kartu di desktop, di belakang semua jendela.",
+            "M4,2.5 H14 A2,2 0 0 1 16,4.5 V13.5 A2,2 0 0 1 14,15.5 H4 A2,2 0 0 1 2,13.5 V4.5 A2,2 0 0 1 4,2.5 Z M10,8.8 H16 M10,2.5 V15.5|M5.2,5.5 H7 V12.5 H5.2 Z",
+            Card(null,
+                Switch("Tampilkan widget", "Mematikan ini tidak menghapus susunannya.", s => s.ShowWidgets, (s, on) => s.ShowWidgets = on),
+                Choice("Ukuran", null, [.. Enum.GetValues<WidgetScale>().Select(l => (l.ToString(), l))], s => s.WidgetScale, (s, scale) => s.WidgetScale = scale, s => s.ShowWidgets)),
+            Card("Widget di desktop", [.. Enum.GetValues<WidgetKind>().Select(WidgetRow), WidgetNote()]));
 
         AddPage("MEDIA", "Musik", "Lagu dari Spotify, browser, atau pemutar lain yang terbaca oleh Windows.",
             "M6.5,13.6 V4.2 L15,2.4 V11.8 M6.5,13.6 A2.3,1.9 0 1 1 1.9,13.6 A2.3,1.9 0 1 1 6.5,13.6 M15,11.8 A2.3,1.9 0 1 1 10.4,11.8 A2.3,1.9 0 1 1 15,11.8",
@@ -234,6 +241,37 @@ public partial class SettingsWindow
 
     private CheckBox Module(ModuleKind module, string about, string? title = null) => Switch(title ?? DockWindow.ModuleNames[module], about,
         s => s.Modules.Contains(module), (s, on) => { if (on != s.Modules.Contains(module)) s.ToggleModule(module); }, s => s.ShowModules);
+
+    private CheckBox WidgetRow(WidgetKind kind) => Switch(WidgetHost.Names[kind], kind switch
+        {
+            WidgetKind.Jam => "Jam bundar dengan jarum detik.",
+            WidgetKind.Tanggal => "Hari, bulan, dan tanggal besar.",
+            WidgetKind.Kalender => "Satu bulan, dengan salat berikutnya dan tugas.",
+            WidgetKind.Cuaca => "Cuaca sekarang dan empat hari ke depan.",
+            WidgetKind.Salat => "Salat berikutnya dan jadwal hari ini.",
+            WidgetKind.Musik => "Lagu yang sedang diputar, dengan tombolnya.",
+            WidgetKind.Tugas => "Tugas yang bisa langsung dicentang.",
+            WidgetKind.Fokus => "Sisa waktu fokus, dengan tombol mulai dan jeda.",
+            WidgetKind.Air => "Jumlah minum hari ini, dengan tombol untuk mencatat.",
+            WidgetKind.Baterai => "Persen baterai dan tanda sedang diisi.",
+            _ => "Pemakaian prosesor dan memori.",
+        },
+        s => s.Widgets.Any(w => w.Kind == kind), (s, on) => { if (on != s.Widgets.Any(w => w.Kind == kind)) s.ToggleWidget(kind, _dock.Widgets.Grid); }, s => s.ShowWidgets);
+
+    /// <summary>Cara menatanya, atau widget yang tidak kebagian tempat.</summary>
+    private StackPanel WidgetNote()
+    {
+        const string how = "Seret widget untuk memindahkannya. Klik kanan untuk mengubah ukuran atau menghapusnya.";
+        var row = Words("Menata widget", how, out var title, out var about);
+        row.Margin = RowPadding;
+        _syncs.Add(() =>
+        {
+            var missing = _dock.Widgets.Missing;
+            title.Text = missing.Count == 0 ? "Menata widget" : "Belum muat: " + string.Join(", ", missing.Select(k => WidgetHost.Names[k]));
+            about.Text = missing.Count == 0 ? how : "Pilih ukuran yang lebih kecil di atas, atau hapus widget lain. " + how;
+        });
+        return row;
+    }
 
     /// <summary>Judul di atas, deretan pilihan di bawahnya.</summary>
     private StackPanel Choice<T>(string title, string? about, (string Label, T Value)[] options, Func<DockSettings, T> get, Action<DockSettings, T> set, Func<DockSettings, bool>? enabled = null)

@@ -76,6 +76,22 @@ public sealed class DockSettings
     /// <summary>File keluar dari rak begitu selesai diseret ke tempat lain.</summary>
     public bool ShelfRemoveUsed { get; set; }
 
+    /// <summary>Widget di desktop, sesuai urutan ditambahkan.</summary>
+    public List<WidgetSpot> Widgets { get; set; } = [];
+
+    /// <summary>Menyembunyikan semua widget tanpa menghapus susunannya.</summary>
+    public bool ShowWidgets { get; set; } = true;
+
+    public WidgetScale WidgetScale { get; set; } = WidgetScale.Sedang;
+
+    /// <summary>Menambah atau menghapus widget. Kalau desktop penuh, widget tetap tercatat dan tampil begitu ada tempat.</summary>
+    public void ToggleWidget(WidgetKind kind, WidgetGrid grid)
+    {
+        if (Widgets.RemoveAll(w => w.Kind == kind) > 0) return;
+        var sizes = WidgetSpot.SizesOf(kind);
+        Widgets.Add(sizes.Select(size => grid.Free(kind, size, Widgets)).FirstOrDefault(spot => spot is not null) ?? new(kind, sizes[0], 0, 0));
+    }
+
     public void ToggleModule(ModuleKind module)
     {
         if (!Modules.Remove(module)) Modules.Add(module);
@@ -157,6 +173,7 @@ public sealed class SettingsStore(string path)
                 if (loaded.City is { IsValid: false }) loaded.City = null;
                 loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
                 if (!ClipHistory.Limits.Contains(loaded.ClipboardLimit)) loaded.ClipboardLimit = 20;
+                loaded.Widgets = WidgetSpot.Clean(loaded.Widgets);
                 loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }

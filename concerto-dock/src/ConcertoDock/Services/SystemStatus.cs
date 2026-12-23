@@ -23,13 +23,17 @@ internal static class SystemStatus
     }
 
     private static readonly ConcertoDock.Core.CpuMeter Cpu = new();
+    private static (int Cpu, int Ram) _load;
+    private static long _loadAt = long.MinValue / 2;
 
-    /// <summary>Pemakaian CPU sejak dibaca terakhir, dan memori yang terpakai, dalam persen.</summary>
+    /// <summary>Pemakaian CPU dan memori dalam persen. Diukur paling sering tiap 1,5 detik, karena dipakai bersama oleh baris modul dan widget.</summary>
     public static (int Cpu, int Ram) Load()
     {
+        if (Environment.TickCount64 - _loadAt < 1500) return _load;
+        _loadAt = Environment.TickCount64;
         int cpu = Native.GetSystemTimes(out long idle, out long kernel, out long user) ? Cpu.Read(idle, kernel, user) : 0;
         var memory = new Native.MEMORYSTATUS { Length = (uint)Marshal.SizeOf<Native.MEMORYSTATUS>() };
-        return (cpu, Native.GlobalMemoryStatusEx(ref memory) ? (int)memory.LoadPercent : 0);
+        return _load = (cpu, Native.GlobalMemoryStatusEx(ref memory) ? (int)memory.LoadPercent : 0);
     }
 
     public static NetworkKind Network()

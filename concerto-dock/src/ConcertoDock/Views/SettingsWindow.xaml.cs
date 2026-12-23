@@ -37,7 +37,7 @@ public partial class SettingsWindow : Window
         Fit();
         Activated += (_, _) => Sync();
         StateChanged += (_, _) => OnState();
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Search.Focus(); e.Handled = true; } };
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { Search.Focus(); Search.SelectAll(); e.Handled = true; } };
         _pages[0].Nav.IsChecked = true;
     }
 

@@ -58,10 +58,17 @@ internal sealed class WindowWatcher : IDisposable
 
     private nint Hook(uint min, uint max) => Native.SetWinEventHook(min, max, 0, _callback, 0, 0, 0);
 
+    /// <summary>Jendela aktif berganti. Datang lebih cepat daripada <see cref="Changed"/>, dan tidak menunggu daftar jendela tenang.</summary>
+    public event Action? Switched;
+
     private void OnEvent(nint hook, uint ev, nint hwnd, int idObject, int idChild, uint thread, uint time)
     {
         if (idObject != 0 || idChild != 0 || hwnd == 0) return;
-        if (ev == EventForeground) NoteForeground(hwnd);
+        if (ev == EventForeground)
+        {
+            NoteForeground(hwnd);
+            Switched?.Invoke();
+        }
         if (!_debounce.IsEnabled) _debounce.Start();
     }
 
@@ -197,6 +204,10 @@ internal sealed class WindowWatcher : IDisposable
         if (!IsAppWindow(Foreground, out _)) return Native.IsWindowVisible(Foreground) ? null : false;
         return Native.GetWindowRect(Foreground, out var rect) && rect.ToPixelRect().Overlaps(zone);
     }
+
+    /// <summary>Jendela aktif menutupi seluruh area itu, misalnya karena dimaksimalkan.</summary>
+    public bool ForegroundCovers(PixelRect area) =>
+        ForegroundOverlaps(area) == true && Native.GetWindowRect(Foreground, out var rect) && rect.ToPixelRect().Covers(area);
 
     public bool ForegroundIsFullscreen()
     {

@@ -7,14 +7,14 @@ namespace ConcertoDock.Interop;
 /// <summary>Deklarasi API Windows yang dipakai dock.</summary>
 internal static class Native
 {
-    public const int GWL_STYLE = -16, GWL_EXSTYLE = -20, GCLP_HICON = -14;
+    public const int GWL_STYLE = -16, GWL_EXSTYLE = -20, GWLP_HWNDPARENT = -8, GCLP_HICON = -14;
     public const long WS_CAPTION = 0x00C00000, WS_MAXIMIZE = 0x01000000;
     public const long WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_NOACTIVATE = 0x08000000;
     public const int SW_HIDE = 0, SW_MINIMIZE = 6, SW_SHOWNA = 8, SW_RESTORE = 9;
-    public const uint WM_CLOSE = 0x10, WM_GETICON = 0x7F, WM_MOUSEACTIVATE = 0x21;
+    public const uint WM_CLOSE = 0x10, WM_GETICON = 0x7F, WM_MOUSEACTIVATE = 0x21, WM_WINDOWPOSCHANGING = 0x46;
     public const nint MA_NOACTIVATE = 3;
-    public const uint GW_OWNER = 4, SWP_NOSIZE = 1, SWP_NOACTIVATE = 0x10;
-    public static readonly nint HWND_TOPMOST = -1;
+    public const uint GW_OWNER = 4, GW_HWNDNEXT = 2, SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10, SWP_NOOWNERZORDER = 0x200;
+    public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2, HWND_BOTTOM = 1;
 
     public delegate bool EnumWindowsProc(nint hwnd, nint param);
     public delegate void WinEventProc(nint hook, uint ev, nint hwnd, int idObject, int idChild, uint thread, uint time);
@@ -28,6 +28,9 @@ internal static class Native
 
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WINDOWPOS { public nint Window, After; public int X, Y, Width, Height; public uint Flags; }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
@@ -72,6 +75,7 @@ internal static class Native
     [DllImport("user32.dll")] public static extern bool ShowWindow(nint hwnd, int cmd);
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(nint hwnd, int cmd);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern nint FindWindow(string cls, string? title);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern nint FindWindowExW(nint parent, nint after, string cls, string? title);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(nint hwnd, StringBuilder text, int max);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(nint hwnd, StringBuilder text, int max);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(nint hwnd, out uint pid);

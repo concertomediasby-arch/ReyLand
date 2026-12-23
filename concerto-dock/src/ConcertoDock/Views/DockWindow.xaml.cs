@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -28,6 +29,7 @@ public partial class DockWindow : Window
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly uint _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
     private readonly TileEntry _startTile, _calendarTile, _peekTile, _togglesTile;
+    private readonly WidgetHost _widgets;
     private SettingsWindow? _settingsWindow;
     private nint _hwnd;
     private double _strength, _mouse, _size, _smallGap;
@@ -70,7 +72,10 @@ public partial class DockWindow : Window
         Modules.DrinkRequested += notch.Drink;
         notch.WaterChanged += () => { if (Modules.IsVisible) Modules.UpdateWater(); _settingsWindow?.Sync(); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
+        _widgets = new(this, new(this, notch, settings, media));
         _watcher.Changed += Refresh;
+        _watcher.Switched += () => _widgets.OnSwitched(_watcher);
+        _watcher.Changed += () => _widgets.Tick(_watcher);
         _tick.Tick += (_, _) => OnTick();
         SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
@@ -98,6 +103,7 @@ public partial class DockWindow : Window
     {
         _tick.Stop();
         _watcher.Dispose();
+        _widgets.Dispose();
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         WindowsTaskbar.Restore();
@@ -129,6 +135,7 @@ public partial class DockWindow : Window
         else if (!_settings.ReplaceTaskbar && peekAt >= 0) _entries.RemoveAt(peekAt);
         if (Modules.IsVisible) Modules.Update();
         _notch.ApplySettings();
+        _widgets.Apply();
         _settingsWindow?.Sync();
         _peek.Cancel();
         if (_settings.ReplaceTaskbar) WindowsTaskbar.Hide();
@@ -237,6 +244,7 @@ public partial class DockWindow : Window
         else UpdateVisibility();
         if (!_hidden) Place();
         if (!_hidden && Modules.IsVisible) Modules.Tick();
+        _widgets.Tick(_watcher);
         UpdateCalendar();
     }
 
@@ -372,8 +380,11 @@ public partial class DockWindow : Window
     }
 
     /// <summary>Tombol "+": memilih kartu yang tampil di baris modul.</summary>
-    private void OpenModuleMenu() => OpenMenu(Enum.GetValues<ModuleKind>().Select(module =>
-        Entry(ModuleNames[module], () => Change(s => s.ToggleModule(module)), _settings.Modules.Contains(module))), Modules.AddButton);
+    private void OpenModuleMenu() => OpenMenu(
+    [
+        .. Enum.GetValues<ModuleKind>().Select(module => Entry(ModuleNames[module], () => Change(s => s.ToggleModule(module)), _settings.Modules.Contains(module))),
+        new Separator(), Entry("Widget desktop…", () => OpenSettings(SettingsWindow.WidgetPage)),
+    ], Modules.AddButton);
 
     internal static readonly Dictionary<ModuleKind, string> ModuleNames = new()
     {
@@ -390,7 +401,33 @@ public partial class DockWindow : Window
         notch.IsChecked = _settings.ShowNotch;
         var modules = Entry("Tampilkan baris modul", () => Change(s => s.ShowModules = !s.ShowModules));
         modules.IsChecked = _settings.ShowModules;
-        OpenMenu([replace, notch, modules, Entry("Pengaturan", () => OpenSettings()), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
+        var widgets = _settings.Widgets.Count == 0
+            ? Entry("Widget desktop…", () => OpenSettings(SettingsWindow.WidgetPage))
+            : Entry("Tampilkan widget desktop", () => Change(s => s.ShowWidgets = !s.ShowWidgets), _settings.ShowWidgets);
+        OpenMenu([replace, notch, modules, widgets, Entry("Pengaturan", () => OpenSettings()), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
+    }
+
+    internal WidgetHost Widgets => _widgets;
+
+    /// <summary>Menu klik kanan di sebuah widget.</summary>
+    internal void OpenWidgetMenu(WidgetSpot spot, UIElement owner)
+    {
+        var sizes = WidgetSpot.SizesOf(spot.Kind).Order().ToList();
+        var entries = new List<Control>();
+        if (sizes.Count > 1)
+        {
+            foreach (var size in sizes)
+            {
+                var after = _widgets.Grid.With(_settings.Widgets, spot with { Size = size });
+                var entry = Entry(after is null ? $"{size} (tidak muat)" : size.ToString(), () => Change(s => s.Widgets = after!), size == spot.Size);
+                entry.IsEnabled = after is not null;
+                entries.Add(entry);
+            }
+            entries.Add(new Separator());
+        }
+        entries.Add(Entry("Hapus widget", () => Change(s => s.ToggleWidget(spot.Kind, _widgets.Grid))));
+        entries.Add(Entry("Atur widget…", () => OpenSettings(SettingsWindow.WidgetPage)));
+        OpenMenu(entries, owner, atMouse: true);
     }
 
     private List<Control> WindowEntries(DockItem item) =>
@@ -403,9 +440,10 @@ public partial class DockWindow : Window
         return entry;
     }
 
-    private void OpenMenu(IEnumerable<Control> entries, UIElement owner)
+    private void OpenMenu(IEnumerable<Control> entries, UIElement owner, bool atMouse = false)
     {
-        var menu = new ContextMenu { PlacementTarget = owner, Placement = System.Windows.Controls.Primitives.PlacementMode.Top, VerticalOffset = -6 };
+        var menu = new ContextMenu { PlacementTarget = owner, Placement = atMouse ? PlacementMode.MousePoint : PlacementMode.Top, VerticalOffset = atMouse ? 0 : -6 };
+        TextOptions.SetTextFormattingMode(menu, TextFormattingMode.Display); // supaya sama tebalnya, di dock maupun di widget
         foreach (var entry in entries) menu.Items.Add(entry);
         // Tanpa fokus, menu tidak tahu kapan pengguna mengklik di luar dan tidak akan menutup.
         Native.SetForegroundWindow(_hwnd);

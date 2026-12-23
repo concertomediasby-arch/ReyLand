@@ -4,6 +4,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 
 ![Dock tema terang dan gelap](pratinjau/dock.png)
 ![Notch dan dock](pratinjau/desktop.png)
+![Sebelas widget di desktop](pratinjau/widget.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
 ![Air minum: halamannya di notch, pengingatnya, dan kartunya di baris modul](pratinjau/air.png)
@@ -36,6 +37,10 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Seret kartu dari halaman Rak ke folder atau aplikasi | File disalin ke sana |
 | Klik kartu di halaman Clipboard | Isinya disalin lagi, lalu tempel dengan Ctrl + V |
 | Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat, Cuaca, Air minum |
+| Tekan + di baris modul, lalu **Widget desktop…** | Pilih widget yang tampil di desktop |
+| Seret widget | Memindahkannya ke petak lain |
+| Klik widget | Membuka halamannya di notch |
+| Klik kanan widget | Mengubah ukuran atau menghapusnya |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
 | Shift + klik, atau klik tengah | Buka jendela baru |
@@ -47,6 +52,16 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 Dock mengecil jadi satu baris saat jendela aktif menempati areanya, misalnya jendela yang dimaksimalkan, supaya isinya tidak tertutup. Ini bisa dimatikan di Pengaturan. Di sana juga ada tombol untuk menyematkan aplikasi bawaan Windows.
 
 Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
+
+## Widget desktop
+
+Widget adalah kartu di desktop, di belakang semua jendela. Pilihannya: Jam, Tanggal, Kalender, Cuaca, Jadwal salat, Musik, Tugas, Fokus, Air minum, Baterai, serta CPU dan RAM. Tidak ada yang tampil sampai dipilih lewat tombol + di baris modul atau di Pengaturan, halaman Widget.
+
+Beberapa widget punya tombol sendiri: putar dan jeda lagu, centang tugas, mulai fokus, dan catat minum. Klik di bagian lain membuka halamannya di notch. Kalender, Cuaca, Jadwal salat, Musik, Tugas, dan Air minum punya dua ukuran, yang dipilih lewat klik kanan.
+
+Widget menempel ke petak, dihitung dari kanan layar. Kalau diseret ke petak yang terisi, isinya bergeser ke tempat lain. Yang tidak muat di layar tidak ditampilkan dan namanya tertulis di Pengaturan; pilih ukuran yang lebih kecil atau hapus widget lain supaya muncul.
+
+Widget ikut tampil saat desktop dibuka dengan Win + D. Selama tertutup jendela yang dimaksimalkan atau aplikasi layar penuh, widget berhenti digambar ulang supaya tidak memakai prosesor. Widget hanya ada di layar utama, dan ikon desktop di bawahnya tertutup selama widgetnya di sana.
 
 ## Jadwal salat
 
@@ -92,7 +107,7 @@ Salinan yang ditandai rahasia oleh aplikasi asalnya tidak dicatat (`ExcludeClipb
 
 ## Pengaturan
 
-Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Widget, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 
@@ -104,7 +119,7 @@ ConcertoDock.exe --pulihkan
 
 ## Data
 
-Pengaturan, sematan, tugas, catatan minum hari ini, kota, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
+Pengaturan, sematan, susunan widget, tugas, catatan minum hari ini, kota, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
 
 ## Membangun dari kode
 
@@ -115,7 +130,7 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, air minum, rak file, riwayat clipboard, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, air minum, rak file, riwayat clipboard, petak widget, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
 `ConcertoDock.exe --contoh` menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.
