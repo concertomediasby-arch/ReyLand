@@ -1,0 +1,282 @@
+using ConcertoDock.Core;
+
+namespace ConcertoDock.Core.Tests;
+
+public class DockTrackerTests
+{
+    private static WindowInfo Win(nint h, string app) => new(h, $"Jendela {h}", app, app.ToUpperInvariant(), app + ".exe");
+    private static PinnedApp Pin(string app) => new(app, app, app + ".exe");
+
+    [Fact]
+    public void Sematan_dan_jendelanya_jadi_satu_ikon()
+    {
+        var items = new DockTracker().Update([Pin("chrome")], [Win(1, "chrome"), Win(2, "chrome")], 2);
+        var item = Assert.Single(items);
+        Assert.True(item.IsPinned);
+        Assert.True(item.IsActive);
+        Assert.Equal(2, item.Windows.Count);
+    }
+
+    [Fact]
+    public void Urutan_ikon_tetap_walau_jendela_lain_diklik()
+    {
+        var tracker = new DockTracker();
+        tracker.Update([], [Win(1, "a"), Win(2, "b"), Win(3, "c")], 1);
+        var items = tracker.Update([], [Win(3, "c"), Win(1, "a"), Win(2, "b")], 3);
+        Assert.Equal(["a", "b", "c"], items.Select(i => i.Key));
+        Assert.Equal("c", items.Single(i => i.IsActive).Key);
+    }
+
+    [Fact]
+    public void Aplikasi_tertutup_hilang_tapi_sematan_tinggal()
+    {
+        var tracker = new DockTracker();
+        tracker.Update([Pin("a")], [Win(1, "a"), Win(2, "b")], 1);
+        var item = Assert.Single(tracker.Update([Pin("a")], [], 0));
+        Assert.Equal("a", item.Key);
+        Assert.Empty(item.Windows);
+    }
+
+    [Fact]
+    public void Sematan_ganda_tampil_sekali() =>
+        Assert.Single(new DockTracker().Update([Pin("a"), Pin("a")], [], 0));
+
+    [Fact]
+    public void Klik_memilih_tindakan_yang_tepat()
+    {
+        var t = new DockTracker();
+        Assert.Equal(ClickKind.Launch, ClickAction.For(t.Update([Pin("a")], [], 0)[0], 0).Kind);
+        Assert.Equal(new ClickAction(ClickKind.Activate, 1), ClickAction.For(t.Update([], [Win(1, "a")], 9)[0], 9));
+        Assert.Equal(new ClickAction(ClickKind.Minimize, 1), ClickAction.For(t.Update([], [Win(1, "a")], 1)[0], 1));
+        Assert.Equal(ClickKind.ShowList, ClickAction.For(t.Update([], [Win(1, "a"), Win(2, "a")], 1)[0], 1).Kind);
+    }
+}
+
+public class LayoutTests
+{
+    // Laptop 1920x1080 dengan skala 150%: taskbar 48 DIP = 72 piksel.
+    private static readonly PixelRect Screen = new(0, 0, 1920, 1080), Work = new(0, 0, 1920, 1008);
+
+    [Fact]
+    public void Menggantikan_taskbar_berarti_tidak_menutupi_jendela()
+    {
+        var (x, y) = DockLayout.Place(Screen, Work, 900, 66, 1.5, replacing: true);
+        Assert.Equal(510, x);
+        Assert.True(y >= Work.Bottom && y + 66 <= Screen.Bottom);
+    }
+
+    [Fact]
+    public void Tanpa_menggantikan_dock_di_atas_taskbar()
+    {
+        var (_, y) = DockLayout.Place(Screen, Work, 900, 66, 1.5, replacing: false);
+        Assert.True(y + 66 <= Work.Bottom);
+    }
+
+    [Fact]
+    public void Taskbar_sembunyi_otomatis_tetap_di_dalam_layar()
+    {
+        var (_, y) = DockLayout.Place(Screen, new(0, 0, 1920, 1078), 900, 66, 1.5, replacing: true);
+        Assert.True(y + 66 <= Screen.Bottom);
+    }
+
+    [Theory]
+    [InlineData(5, 900, 42)]
+    [InlineData(25, 900, 36)]
+    [InlineData(80, 900, 28)]
+    [InlineData(0, 900, 42)]
+    public void Ikon_mengecil_saat_penuh(int count, double room, double expected) =>
+        Assert.Equal(expected, DockLayout.CellSize(count, room));
+
+    [Fact]
+    public void Layar_penuh_dibedakan_dari_maksimal_dan_desktop()
+    {
+        Assert.True(DockLayout.IsFullscreen(Screen, Screen, false, "Game"));
+        Assert.False(DockLayout.IsFullscreen(new(-8, -8, 1928, 1088), Screen, true, "Notepad"));
+        Assert.False(DockLayout.IsFullscreen(Screen, Screen, false, "Progman"));
+        Assert.False(DockLayout.IsFullscreen(new(0, 0, 800, 600), Screen, false, "Game"));
+    }
+}
+
+public class PeekTimerTests
+{
+    [Fact]
+    public void Intipan_berakhir_sekali_setelah_tidak_dipakai()
+    {
+        var t0 = new DateTime(2026, 1, 1);
+        var peek = new PeekTimer(TimeSpan.FromSeconds(4));
+        Assert.False(peek.Tick(t0, false));
+        peek.Start(t0);
+        Assert.False(peek.Tick(t0.AddSeconds(3), inUse: true));
+        Assert.False(peek.Tick(t0.AddSeconds(6), inUse: false));
+        Assert.True(peek.Tick(t0.AddSeconds(8), inUse: false));
+        Assert.False(peek.Tick(t0.AddSeconds(9), inUse: false));
+    }
+}
+
+public class SettingsTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("dock-test").FullName;
+    private string File_ => Path.Combine(_dir, "sub", "settings.json");
+    public void Dispose() => Directory.Delete(_dir, true);
+
+    [Fact]
+    public void Simpan_lalu_baca_lagi()
+    {
+        var store = new SettingsStore(File_);
+        Assert.Null(store.Load());
+        store.Save(new() { Theme = DockTheme.Gelap, ReplaceTaskbar = true, Pins = [new("k", "Nama", @"C:\a.exe", "-x")] });
+        var s = store.Load()!;
+        Assert.Equal(DockTheme.Gelap, s.Theme);
+        Assert.True(s.ReplaceTaskbar);
+        Assert.Equal(new PinnedApp("k", "Nama", @"C:\a.exe", "-x"), Assert.Single(s.Pins));
+    }
+
+    [Theory]
+    [InlineData("{ rusak")]
+    [InlineData("null")]
+    [InlineData("{\"Theme\":\"TidakAda\"}")]
+    public void File_rusak_disisihkan_bukan_dihapus(string isi)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(File_)!);
+        File.WriteAllText(File_, isi);
+        Assert.Null(new SettingsStore(File_).Load());
+        Assert.Equal(isi, File.ReadAllText(File_ + ".rusak"));
+    }
+
+    [Fact]
+    public void Pin_null_di_file_tidak_bikin_gagal()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(File_)!);
+        File.WriteAllText(File_, "{\"Pins\":[null,{\"Key\":\"a\",\"Name\":\"A\",\"Target\":\"a.exe\"}]}");
+        Assert.Single(new SettingsStore(File_).Load()!.Pins);
+    }
+
+    [Fact]
+    public void Sematkan_geser_lepas()
+    {
+        var s = new DockSettings();
+        Assert.True(s.Pin(new("a", "A", "a")));
+        Assert.False(s.Pin(new("a", "A", "a")));
+        s.Pin(new("b", "B", "b"));
+        Assert.False(s.Move("a", -1));
+        Assert.True(s.Move("a", 1));
+        Assert.Equal(["b", "a"], s.Pins.Select(p => p.Key));
+        Assert.True(s.Unpin("b"));
+        Assert.False(s.Unpin("b"));
+    }
+}
+
+public class IdentityAndColorTests
+{
+    [Fact]
+    public void Kunci_sama_untuk_path_dan_target()
+    {
+        Assert.Equal(AppKey.FromPath(@"C:\Program Files\Google\Chrome\chrome.exe"), AppKey.FromTarget("\"c:\\program files\\google\\chrome\\CHROME.EXE\""));
+        Assert.Equal(AppKey.FromAumid("App_x!App"), AppKey.FromTarget(@"shell:AppsFolder\App_x!App"));
+    }
+
+    [Theory]
+    [InlineData(20, 20, 60, 0x22, 0x1F, 0x1E)]
+    [InlineData(255, 240, 180, 0xFB, 0xF6, 0xEF)]
+    public void Aksen_dibuat_terbaca(byte r, byte g, byte b, byte br, byte bg, byte bb) =>
+        Assert.True(Rgb.Contrast(Rgb.Readable(new(r, g, b), new(br, bg, bb)), new(br, bg, bb)) >= 3);
+}
+
+public class MagnifyTests
+{
+    private static readonly DockMagnify.Slot[] Row =
+        [.. Enumerable.Repeat(new DockMagnify.Slot(42), 6), new(13, false), .. Enumerable.Repeat(new DockMagnify.Slot(42), 4)];
+
+    [Fact]
+    public void Ikon_di_bawah_kursor_selalu_ikon_yang_diklik()
+    {
+        double total = Row.Sum(s => s.Width);
+        for (double mouse = 1; mouse < total; mouse += 3)
+        {
+            var (scales, offset) = DockMagnify.Layout(Row, mouse, 1);
+            double grown = Row.Select((s, i) => s.Width * scales[i]).Sum();
+            Assert.Equal(At(Row.Select(s => s.Width), mouse), At(Row.Select((s, i) => s.Width * scales[i]), mouse - offset + (grown - total) / 2));
+        }
+
+        static int At(IEnumerable<double> widths, double x)
+        {
+            int i = 0;
+            foreach (double w in widths) { if (x <= w + 1e-9) return i; x -= w; i++; }
+            return i;
+        }
+    }
+
+    [Fact]
+    public void Tanpa_kursor_ukurannya_normal_dan_pemisah_tidak_membesar()
+    {
+        var (still, offset) = DockMagnify.Layout(Row, 100, 0);
+        Assert.All(still, s => Assert.Equal(1, s));
+        Assert.Equal(0, offset, 9);
+        Assert.Equal(1, DockMagnify.Layout(Row, 258, 1).Scales[6]);
+        Assert.Equal(DockMagnify.Max, DockMagnify.Layout(Row, 21, 1).Scales[0], 6);
+    }
+}
+
+public class FocusTimerTests
+{
+    private static readonly DateTime T0 = new(2026, 12, 23, 9, 0, 0);
+
+    [Fact]
+    public void Jeda_menyimpan_sisa_waktu()
+    {
+        var t = new FocusTimer();
+        t.Toggle(T0);
+        t.Toggle(T0.AddMinutes(10));
+        Assert.Equal(TimeSpan.FromMinutes(15), t.Remaining(T0.AddHours(3)));
+        t.Toggle(T0.AddHours(3));
+        Assert.Equal(TimeSpan.FromMinutes(14), t.Remaining(T0.AddHours(3).AddMinutes(1)));
+    }
+
+    [Fact]
+    public void Istirahat_panjang_setelah_empat_fokus_dan_hitungan_ulang_tiap_hari()
+    {
+        var t = new FocusTimer();
+        var now = T0;
+        for (int round = 1; round <= 4; round++)
+        {
+            t.Tick(now);
+            t.Toggle(now);
+            now += TimeSpan.FromMinutes(25);
+            Assert.True(t.Tick(now));
+            Assert.False(t.Tick(now));
+            Assert.Equal(round == 4 ? FocusPhase.LongBreak : FocusPhase.ShortBreak, t.Phase);
+            t.Select(FocusPhase.Focus);
+        }
+        Assert.Equal(4, t.DoneToday);
+        t.Tick(T0.AddDays(1));
+        Assert.Equal(0, t.DoneToday);
+    }
+}
+
+public class MonthAndTaskTests
+{
+    [Theory]
+    [InlineData(2026, 12, 35, "2026-11-30")]
+    [InlineData(2027, 2, 28, "2027-02-01")]
+    [InlineData(2026, 8, 42, "2026-07-27")]
+    public void Kalender_mulai_Senin_dan_minggunya_utuh(int year, int month, int count, string first)
+    {
+        var cells = MonthGrid.Build(year, month);
+        Assert.Equal(count, cells.Count);
+        Assert.Equal(DateOnly.Parse(first), cells[0].Date);
+        Assert.Equal(DateTime.DaysInMonth(year, month), cells.Count(c => c.InMonth));
+    }
+
+    [Fact]
+    public void Tugas_ditambah_dicentang_dihapus()
+    {
+        var s = new DockSettings();
+        Assert.False(s.AddTask("   "));
+        Assert.True(s.AddTask("  Balas klien "));
+        Assert.Equal("Balas klien", s.Tasks[0].Text);
+        s.ToggleTask(s.Tasks[0].Id);
+        Assert.True(s.Tasks[0].Done);
+        s.RemoveTask(s.Tasks[0].Id);
+        Assert.Empty(s.Tasks);
+    }
+}

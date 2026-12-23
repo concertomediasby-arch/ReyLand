@@ -1,0 +1,94 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
+using ConcertoDock.Interop;
+using Microsoft.Win32;
+
+namespace ConcertoDock.Services;
+
+internal enum NetworkKind { Offline, Wifi, Cable }
+
+/// <summary>Baterai, jaringan, dan volume untuk sisi kanan dock.</summary>
+internal static class SystemStatus
+{
+    /// <summary>Null kalau komputer tidak punya baterai.</summary>
+    public static (int Percent, bool Charging)? Battery()
+    {
+        const byte noBattery = 128, unknown = 255;
+        if (!Native.GetSystemPowerStatus(out var s) || s.BatteryFlag == unknown || (s.BatteryFlag & noBattery) != 0 || s.Percent > 100) return null;
+        return (s.Percent, s.AcLine == 1);
+    }
+
+    public static NetworkKind Network()
+    {
+        try
+        {
+            var up = NetworkInterface.GetAllNetworkInterfaces()
+                .Where(n => n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Count > 0)
+                .Select(n => n.NetworkInterfaceType).ToList();
+            return up.Contains(NetworkInterfaceType.Wireless80211) ? NetworkKind.Wifi
+                : up.Count > 0 ? NetworkKind.Cable : NetworkKind.Offline;
+        }
+        catch (NetworkInformationException) { return NetworkKind.Offline; }
+    }
+
+    /// <summary>Null kalau tidak ada perangkat suara.</summary>
+    public static (int Percent, bool Muted)? Volume() => WithVolume<(int, bool)?>(volume =>
+        volume.GetMasterVolumeLevelScalar(out float level) != 0 || volume.GetMute(out bool muted) != 0
+            ? null : ((int)Math.Round(level * 100), muted));
+
+    public static void SetVolume(int percent) => WithVolume(v => v.SetMasterVolumeLevelScalar(Math.Clamp(percent, 0, 100) / 100f, Guid.Empty));
+
+    public static void SetMuted(bool muted) => WithVolume(v => v.SetMute(muted, Guid.Empty));
+
+    private static T? WithVolume<T>(Func<IAudioEndpointVolume, T> use)
+    {
+        object? enumerator = null, endpoint = null;
+        IMMDevice? device = null;
+        try
+        {
+            enumerator = new MMDeviceEnumerator();
+            if (((IMMDeviceEnumerator)enumerator).GetDefaultAudioEndpoint(0, 1, out device) != 0 || device is null) return default;
+            if (device.Activate(typeof(IAudioEndpointVolume).GUID, 23, 0, out endpoint) != 0) return default;
+            return use((IAudioEndpointVolume)endpoint);
+        }
+        catch (Exception e) when (e is COMException or InvalidCastException) { return default; }
+        finally
+        {
+            foreach (object? com in (object?[])[endpoint, device, enumerator])
+                if (com is not null) Marshal.ReleaseComObject(com);
+        }
+    }
+
+    public static void OpenStart() => Native.PressKeys(0x5B);
+    public static void OpenSearch() => Native.PressKeys(0x5B, 0x53);
+    public static void OpenQuickSettings() => Native.PressKeys(0x5B, 0x41);
+    public static void OpenNotifications() => Native.PressKeys(0x5B, 0x4E);
+    public static void TakeScreenshot() => Native.PressKeys(0x5B, 0xA0, 0x53);
+    public static void Lock() => Native.LockWorkStation();
+
+    /// <summary>Membuka alamat Windows, misalnya "ms-settings:bluetooth" atau "shell:Downloads".</summary>
+    public static void Open(string address)
+    {
+        try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+        catch (Win32Exception) { } // halaman itu tidak ada di versi Windows ini
+    }
+
+    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "ConcertoDock";
+
+    public static bool StartsWithWindows
+    {
+        get
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+            return key?.GetValue(RunName) is not null;
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+            if (value) key.SetValue(RunName, $"\"{Environment.ProcessPath}\"");
+            else key.DeleteValue(RunName, throwOnMissingValue: false);
+        }
+    }
+}

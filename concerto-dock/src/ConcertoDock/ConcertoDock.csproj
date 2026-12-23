@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Versi SDK Windows dibutuhkan untuk membaca musik yang sedang diputar. -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>Concerto Dock</Product>
+    <AssemblyTitle>Concerto Dock</AssemblyTitle>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <!-- Hemat memori: dock berjalan terus, jadi GC dibuat ringkas. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
+    <ProjectReference Include="..\ConcertoDock.Core\ConcertoDock.Core.csproj" />
+  </ItemGroup>
+</Project>

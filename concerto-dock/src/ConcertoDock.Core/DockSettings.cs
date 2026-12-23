@@ -1,0 +1,86 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace ConcertoDock.Core;
+
+[JsonConverter(typeof(JsonStringEnumConverter<DockTheme>))]
+public enum DockTheme { Terang, Gelap, Windows }
+
+public sealed record TodoItem(Guid Id, string Text, bool Done);
+
+public sealed class DockSettings
+{
+    public DockTheme Theme { get; set; } = DockTheme.Terang;
+    public bool ReplaceTaskbar { get; set; }
+    public bool ShowNotch { get; set; } = true;
+    public List<PinnedApp> Pins { get; set; } = [];
+
+    public List<TodoItem> Tasks { get; set; } = [];
+
+    public bool AddTask(string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return false;
+        Tasks.Add(new(Guid.NewGuid(), text, false));
+        return true;
+    }
+
+    public void ToggleTask(Guid id)
+    {
+        int at = Tasks.FindIndex(t => t.Id == id);
+        if (at >= 0) Tasks[at] = Tasks[at] with { Done = !Tasks[at].Done };
+    }
+
+    public void RemoveTask(Guid id) => Tasks.RemoveAll(t => t.Id == id);
+
+    public bool IsPinned(string key) => Pins.Any(p => p.Key == key);
+
+    public bool Pin(PinnedApp app)
+    {
+        if (IsPinned(app.Key)) return false;
+        Pins.Add(app);
+        return true;
+    }
+
+    public bool Unpin(string key) => Pins.RemoveAll(p => p.Key == key) > 0;
+
+    public bool Move(string key, int step)
+    {
+        int from = Pins.FindIndex(p => p.Key == key), to = from + step;
+        if (from < 0 || to < 0 || to >= Pins.Count) return false;
+        (Pins[from], Pins[to]) = (Pins[to], Pins[from]);
+        return true;
+    }
+}
+
+public sealed class SettingsStore(string path)
+{
+    private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+
+    /// <summary>Null kalau belum pernah disimpan. File rusak dipindahkan ke .rusak, tidak dihapus.</summary>
+    public DockSettings? Load()
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            var loaded = JsonSerializer.Deserialize<DockSettings>(File.ReadAllText(path), Json);
+            if (loaded is not null)
+            {
+                loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).ToList();
+                loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
+                return loaded;
+            }
+        }
+        catch (JsonException) { }
+        File.Move(path, path + ".rusak", overwrite: true);
+        return null;
+    }
+
+    /// <summary>Ditulis ke file sementara dulu, supaya pengaturan tidak rusak kalau laptop mati di tengah jalan.</summary>
+    public void Save(DockSettings settings)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(settings, Json));
+        File.Move(path + ".tmp", path, overwrite: true);
+    }
+}
