@@ -126,6 +126,7 @@ public partial class NotchWindow : Window
             Tabs.Children.Add(tab);
         }
         GearIcon.Data = NotchIcons.Gear;
+        Kwek.Source = Tiles.AppIcon();
 
         foreach (var phase in Enum.GetValues<FocusPhase>())
         {

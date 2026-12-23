@@ -149,15 +149,7 @@
             <Button x:Name="SizeButton" Style="{StaticResource Round}" HorizontalAlignment="Right" Margin="0,0,140,0" Click="OnSize">
               <Path x:Name="SizeIcon" Style="{StaticResource Solid}" Fill="#D8D8DE" />
             </Button>
-            <Border Width="30" Height="30" CornerRadius="8.5" HorizontalAlignment="Right" Margin="0,0,32,0">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                  <GradientStop Color="#FFC65E" Offset="0" />
-                  <GradientStop Color="#F28A1E" Offset="1" />
-                </LinearGradientBrush>
-              </Border.Background>
-              <Path Style="{StaticResource Icon}" Stroke="#1E1304" StrokeThickness="2.6" Data="M0,5 V11 M5,1 V15 M10,4 V12 M15,6.5 V9.5" />
-            </Border>
+            <Image x:Name="Kwek" Width="36" Height="36" HorizontalAlignment="Right" Margin="0,0,29,0" RenderOptions.BitmapScalingMode="HighQuality" />
           </Grid>
 
           <Grid x:Name="Pages" Margin="36,51,36,55">

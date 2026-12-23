@@ -15,7 +15,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
 ![Pengaturan clipboard, tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
+Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Sebagian gambar masih memperlihatkan ikon lama, sebelum diganti Kwek. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -149,6 +149,7 @@ dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugTyp
 
 - `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, air minum, rak file, riwayat clipboard, petak widget, urutan dan arah foto, catatan, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
+- `gambar`: Kwek, maskot Concerto yang menjadi ikon aplikasi (SVG untuk ukuran besar, kecil, dan mini). Hasilnya ada di `src/ConcertoDock/app.ico`.
 
 `ConcertoDock.exe --contoh` menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.
 

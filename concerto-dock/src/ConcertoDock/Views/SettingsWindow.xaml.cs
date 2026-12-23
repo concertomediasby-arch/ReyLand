@@ -31,7 +31,7 @@ public partial class SettingsWindow : Window
         _dock = dock;
         InitializeComponent();
         ApplyPalette();
-        Logo.Source = LogoImage();
+        Logo.Source = Tiles.AppIcon();
         BuildPages();
         FillNav();
         Fit();
@@ -70,12 +70,6 @@ public partial class SettingsWindow : Window
         Height = Math.Clamp(bottom - work.Top - notch - 6, MinHeight, 760);
         Left = work.Left + (work.Width - Width) / 2;
         Top = Math.Max(work.Top + notch, (work.Top + bottom - Height) / 2);
-    }
-
-    private static ImageSource LogoImage()
-    {
-        var icon = BitmapDecoder.Create(new Uri("pack://application:,,,/app.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        return icon.Frames.Where(f => f.PixelWidth <= 128).MaxBy(f => f.PixelWidth)!;
     }
 
     // ---- Panel samping ----
