@@ -60,23 +60,35 @@ public class LayoutTests
     [Fact]
     public void Menggantikan_taskbar_berarti_tidak_menutupi_jendela()
     {
-        var (x, y) = DockLayout.Place(Screen, Work, 900, 66, 1.5, replacing: true);
-        Assert.Equal(510, x);
-        Assert.True(y >= Work.Bottom && y + 66 <= Screen.Bottom);
+        var (bottom, gap) = DockLayout.Anchor(Screen, Work, 1.5, replacing: true);
+        Assert.Equal(Screen.Bottom, bottom);
+        Assert.True(bottom - (gap + DockShape.Small.Height) * 1.5 >= Work.Bottom);
     }
 
     [Fact]
-    public void Tanpa_menggantikan_dock_di_atas_taskbar()
+    public void Tanpa_menggantikan_dock_di_atas_taskbar() =>
+        Assert.Equal(Work.Bottom, DockLayout.Anchor(Screen, Work, 1.5, replacing: false).Bottom);
+
+    [Fact]
+    public void Taskbar_sembunyi_otomatis_tetap_di_dalam_layar() =>
+        Assert.Equal((Screen.Bottom, 6), DockLayout.Anchor(Screen, new(0, 0, 1920, 1078), 1.5, replacing: true));
+
+    [Fact]
+    public void Jendela_maksimal_menempati_area_dock_besar_jendela_kecil_tidak()
     {
-        var (_, y) = DockLayout.Place(Screen, Work, 900, 66, 1.5, replacing: false);
-        Assert.True(y + 66 <= Work.Bottom);
+        int top = Screen.Bottom - (int)(DockLayout.BigHeight(modules: true) * 1.5);
+        var zone = new PixelRect(300, top, 1620, Screen.Bottom);
+        Assert.True(new PixelRect(-8, -8, 1928, 1016).Overlaps(zone));
+        Assert.False(new PixelRect(400, 100, 1400, top).Overlaps(zone));
+        Assert.False(new PixelRect(0, 0, 300, 1000).Overlaps(zone));
     }
 
     [Fact]
-    public void Taskbar_sembunyi_otomatis_tetap_di_dalam_layar()
+    public void Bentuk_berubah_dari_kecil_ke_besar()
     {
-        var (_, y) = DockLayout.Place(Screen, new(0, 0, 1920, 1078), 900, 66, 1.5, replacing: true);
-        Assert.True(y + 66 <= Screen.Bottom);
+        Assert.Equal(DockShape.Small, DockShape.Between(0));
+        Assert.Equal(DockShape.Big, DockShape.Between(1));
+        Assert.Equal(49, DockShape.Between(0.5).Cell);
     }
 
     [Theory]
@@ -85,7 +97,7 @@ public class LayoutTests
     [InlineData(80, 900, 28)]
     [InlineData(0, 900, 42)]
     public void Ikon_mengecil_saat_penuh(int count, double room, double expected) =>
-        Assert.Equal(expected, DockLayout.CellSize(count, room));
+        Assert.Equal(expected, DockLayout.CellSize(count, room, DockShape.Small.Cell));
 
     [Fact]
     public void Layar_penuh_dibedakan_dari_maksimal_dan_desktop()
@@ -278,5 +290,68 @@ public class MonthAndTaskTests
         Assert.True(s.Tasks[0].Done);
         s.RemoveTask(s.Tasks[0].Id);
         Assert.Empty(s.Tasks);
+    }
+}
+
+public class ModuleTests
+{
+    [Fact]
+    public void Angka_titik_semuanya_berbeda()
+    {
+        var shapes = Enumerable.Range(0, 10).Select(d => string.Concat(
+            from row in Enumerable.Range(0, DotFont.Rows) from col in Enumerable.Range(0, DotFont.Columns) select DotFont.Lit(d, col, row) ? '#' : '.'));
+        Assert.Equal(10, shapes.Distinct().Count());
+        Assert.True(DotFont.Lit(1, 2, 0));
+        Assert.False(DotFont.Lit(1, 0, 0));
+    }
+
+    [Fact]
+    public void Cpu_dihitung_dari_selisih_dan_bacaan_pertama_nol()
+    {
+        var cpu = new CpuMeter();
+        Assert.Equal(0, cpu.Read(500, 700, 300));
+        Assert.Equal(75, cpu.Read(550, 800, 400)); // 200 berlalu, 50 di antaranya diam
+        Assert.Equal(0, cpu.Read(550, 800, 400));
+    }
+
+    [Fact]
+    public void Modul_bisa_ditukar_dan_pengaturan_lama_tetap_terbaca()
+    {
+        string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        File.WriteAllText(path, """{ "Theme": "Gelap", "ReplaceTaskbar": true, "ShowNotch": true, "Pins": [], "Tasks": [] }""");
+        var store = new SettingsStore(path);
+        var s = store.Load()!;
+        Assert.Equal([ModuleKind.Jam, ModuleKind.Musik, ModuleKind.Baterai, ModuleKind.Sistem], s.Modules);
+        Assert.True(s.ShowModules && s.ShrinkForWindows);
+        s.ToggleModule(ModuleKind.Musik);
+        s.ToggleModule(ModuleKind.Fokus);
+        store.Save(s);
+        Assert.Equal([ModuleKind.Jam, ModuleKind.Baterai, ModuleKind.Sistem, ModuleKind.Fokus], store.Load()!.Modules);
+        File.Delete(path);
+    }
+
+    [Theory]
+    [InlineData(@"path:c:\windows\explorer.exe", TileArt.Folder)]
+    [InlineData("aumid:microsoft.windowscalculator_8wekyb3d8bbwe!app", TileArt.Calculator)]
+    [InlineData(@"path:c:\program files\google\chrome\application\chrome.exe", null)]
+    public void Aplikasi_bawaan_dikenali(string key, TileArt? art) => Assert.Equal(art, BuiltinApps.ArtFor(key));
+
+    [Fact]
+    public void Setiap_aplikasi_yang_ditawarkan_punya_ikon() =>
+        Assert.All(BuiltinApps.Targets, t => Assert.NotNull(BuiltinApps.ArtFor(AppKey.FromTarget(t))));
+
+    [Fact]
+    public void Ikon_kotak_dipakai_penuh_ikon_bulat_diberi_alas()
+    {
+        var square = Draw((x, y) => x is >= 4 and < 60 && y is >= 4 and < 60);
+        var circle = Draw((x, y) => Math.Pow(x - 31.5, 2) + Math.Pow(y - 31.5, 2) < 900);
+        var content = IconShape.Content(square, 64, 64);
+        Assert.Equal(new PixelRect(4, 4, 60, 60), content);
+        Assert.True(IconShape.FillsSquare(square, 64, content));
+        Assert.False(IconShape.FillsSquare(circle, 64, IconShape.Content(circle, 64, 64)));
+        Assert.Equal(new PixelRect(0, 0, 64, 64), IconShape.Content(new int[64 * 64], 64, 64));
+
+        static int[] Draw(Func<int, int, bool> inside) =>
+            [.. Enumerable.Range(0, 64 * 64).Select(i => inside(i % 64, i / 64) ? unchecked((int)0xFF336699) : 0)];
     }
 }

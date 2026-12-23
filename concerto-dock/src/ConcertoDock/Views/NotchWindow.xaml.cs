@@ -17,13 +17,13 @@ namespace ConcertoDock.Views;
 /// <summary>Notch di tepi atas layar: kecil saat diam, melebar jadi panel berhalaman saat disentuh.</summary>
 public partial class NotchWindow : Window
 {
-    private enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Kontrol }
+    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Kontrol }
 
     private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, OpenWidth = 640, OpenHeight = 236;
     private const string SpeakerShape = "M0,5 H3 L7,1.5 V13.5 L3,10 H0 Z ";
 
     private static readonly CultureInfo Indonesia = CultureInfo.GetCultureInfo("id-ID");
-    private static readonly string[] PhaseNames = ["Fokus", "Istirahat", "Istirahat panjang"];
+    internal static readonly string[] PhaseNames = ["Fokus", "Istirahat", "Istirahat panjang"];
 
     private readonly DockSettings _settings;
     private readonly SettingsStore _store;
@@ -116,6 +116,18 @@ public partial class NotchWindow : Window
         double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         var screen = Native.PrimaryMonitor().Screen;
         OverlayWindow.MoveTo(_hwnd, screen.Left + (screen.Width - (int)Math.Round(ActualWidth * scale)) / 2, screen.Top);
+    }
+
+    internal FocusTimer Timer => _focus;
+
+    /// <summary>Membuka halaman tertentu dari dock. False kalau notch sedang tidak ditampilkan.</summary>
+    internal bool OpenPage(Page page)
+    {
+        if (_hidden) return false;
+        Show(page);
+        SetOpen(true);
+        CloseAfter(TimeSpan.FromSeconds(6));
+        return true;
     }
 
     internal void SetHidden(bool hidden)

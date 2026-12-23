@@ -6,7 +6,7 @@ namespace ConcertoDock.Core;
 /// </summary>
 public static class DockMagnify
 {
-    public const double Max = 1.5;
+    public const double Max = 1.4;
     public const double Radius = 110;
 
     public readonly record struct Slot(double Width, bool Grows = true);

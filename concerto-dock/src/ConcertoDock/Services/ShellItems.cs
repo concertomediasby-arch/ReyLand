@@ -13,7 +13,7 @@ namespace ConcertoDock.Services;
 /// <summary>Nama, ikon, dan pintasan aplikasi dari Windows.</summary>
 internal static class ShellItems
 {
-    private const int IconPixels = 64;
+    private const int IconPixels = 128;
     private static readonly Dictionary<string, ImageSource?> Icons = [];
 
     public static string? DisplayName(string target)
@@ -27,12 +27,11 @@ internal static class ShellItems
         catch (Exception e) when (e is COMException or IOException or ArgumentException or InvalidCastException or NotImplementedException or UnauthorizedAccessException) { return null; }
     }
 
-    /// <summary>Null kalau aplikasinya tidak punya ikon; dock menampilkan huruf depannya.</summary>
+    /// <summary>Ikon berbentuk kotak membulat. Null kalau aplikasinya tidak punya ikon; dock menampilkan huruf depannya.</summary>
     public static ImageSource? Icon(string target, nint window)
     {
         if (Icons.TryGetValue(target, out var known)) return known;
-        var icon = FromShell(target) ?? FromFile(target) ?? FromWindow(window);
-        icon?.Freeze();
+        var icon = (FromShell(target) ?? FromFile(target) ?? FromWindow(window)) is { } image ? Views.Tiles.Wrap(image) : null;
         // Kegagalan tanpa jendela tidak diingat: ikonnya mungkin bisa didapat saat aplikasinya terbuka.
         if (icon is not null || window != 0) Icons[target] = icon;
         return icon;
@@ -113,6 +112,13 @@ internal static class ShellItems
         else if (!File.Exists(file)) return null;
         return new PinnedApp(AppKey.FromTarget(target), name, target, arguments);
     }
+
+    /// <summary>Aplikasi bawaan Windows yang terpasang di laptop ini.</summary>
+    public static List<PinnedApp> InstalledBuiltins() =>
+        [.. from target in BuiltinApps.Targets
+            let name = DisplayName(target)
+            where name is not null
+            select new PinnedApp(AppKey.FromTarget(target), name, target)];
 
     /// <summary>Isi awal dock: sematan taskbar Windows yang sekarang, ditambah Pengaturan.</summary>
     public static List<PinnedApp> ImportTaskbarPins()

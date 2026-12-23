@@ -47,7 +47,7 @@ public partial class App : Application
         Themes.Apply(settings.Theme);
         var media = new MediaService(Dispatcher);
         var notch = new NotchWindow(settings, store, media);
-        var dock = new DockWindow(settings, store, notch);
+        var dock = new DockWindow(settings, store, notch, media);
         notch.SettingsRequested += dock.OpenSettings;
         notch.Show();
         dock.Show();

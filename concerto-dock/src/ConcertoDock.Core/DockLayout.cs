@@ -7,32 +7,53 @@ public readonly record struct PixelRect(int Left, int Top, int Right, int Bottom
 
     public bool Covers(PixelRect other) =>
         Left <= other.Left && Top <= other.Top && Right >= other.Right && Bottom >= other.Bottom;
+
+    public bool Overlaps(PixelRect other) =>
+        Left < other.Right && other.Left < Right && Top < other.Bottom && other.Top < Bottom;
+}
+
+/// <summary>Ukuran dock. Cell = lebar satu ikon termasuk jaraknya, Pad = jarak itu.</summary>
+public readonly record struct DockShape(double Cell, double Pad, double Height, double Radius)
+{
+    /// <summary>Muat di ruang bekas taskbar, dipakai saat ada jendela di area dock.</summary>
+    public static readonly DockShape Small = new(42, 8, 46, 15);
+
+    /// <summary>Bentuk penuh, bersama baris modul di atasnya.</summary>
+    public static readonly DockShape Big = new(56, 10, 76, 26);
+
+    /// <param name="size">0 = kecil, 1 = besar.</param>
+    public static DockShape Between(double size)
+    {
+        return new(Mix(Small.Cell, Big.Cell), Mix(Small.Pad, Big.Pad), Mix(Small.Height, Big.Height), Mix(Small.Radius, Big.Radius));
+
+        double Mix(double a, double b) => a + (b - a) * size;
+    }
 }
 
 public static class DockLayout
 {
-    public const double Height = 46;
-    public const double MaxCell = 42;
+    public const double ModuleHeight = 84, ModuleGap = 10, BigGap = 8;
     public const double MinCell = 28;
     private const double EdgeGap = 6;
 
+    /// <summary>Tinggi seluruh dock besar dari tepi bawah, termasuk baris modul.</summary>
+    public static double BigHeight(bool modules) =>
+        BigGap + DockShape.Big.Height + (modules ? ModuleGap + ModuleHeight : 0);
+
     /// <summary>Lebar tiap ikon: mengecil saat aplikasinya banyak supaya dock tetap muat di layar.</summary>
-    public static double CellSize(int count, double available) =>
-        count <= 0 ? MaxCell : Math.Clamp(Math.Floor(available / count), MinCell, MaxCell);
+    public static double CellSize(int count, double available, double max) =>
+        count <= 0 ? max : Math.Clamp(Math.Floor(available / count), MinCell, max);
 
     /// <summary>
-    /// Posisi dock dalam piksel. Kalau taskbar Windows digantikan, dock duduk di tengah ruang bekas
-    /// taskbar, sehingga jendela yang dimaksimalkan tidak tertutup. Kalau tidak, dock di atas taskbar.
+    /// Garis bawah dock dalam piksel, dan jarak dock kecil dari garis itu. Kalau taskbar Windows
+    /// digantikan, dock kecil duduk di tengah ruang bekas taskbar, sehingga jendela yang
+    /// dimaksimalkan tidak tertutup. Kalau tidak, dock berdiri di atas taskbar.
     /// </summary>
-    public static (int X, int Y) Place(PixelRect screen, PixelRect work, int width, int height, double scale, bool replacing)
+    public static (int Bottom, double SmallGap) Anchor(PixelRect screen, PixelRect work, double scale, bool replacing)
     {
-        int x = screen.Left + (screen.Width - width) / 2;
-        int gap = (int)Math.Round(EdgeGap * scale);
-        int band = screen.Bottom - work.Bottom;
-        int y = !replacing ? work.Bottom - height - gap
-            : band >= height ? work.Bottom + (band - height) / 2
-            : screen.Bottom - height - gap;
-        return (x, y);
+        if (!replacing) return (work.Bottom, EdgeGap);
+        double band = (screen.Bottom - work.Bottom) / scale;
+        return (screen.Bottom, band >= DockShape.Small.Height ? (band - DockShape.Small.Height) / 2 : EdgeGap);
     }
 
     /// <summary>Jendela biasa yang dimaksimalkan bukan layar penuh, walau ukurannya bisa menutupi monitor.</summary>

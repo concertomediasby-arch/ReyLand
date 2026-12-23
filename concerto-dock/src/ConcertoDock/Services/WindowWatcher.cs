@@ -184,6 +184,18 @@ internal sealed class WindowWatcher : IDisposable
     public bool ForegroundIsMaximized() =>
         Foreground != 0 && (Native.GetWindowLongPtrW(Foreground, Native.GWL_STYLE) & Native.WS_MAXIMIZE) != 0;
 
+    /// <summary>
+    /// Apakah jendela aktif menempati area itu. Null saat yang aktif adalah menu Start atau
+    /// semacamnya, supaya dock tidak berubah bentuk hanya karena menunya dibuka.
+    /// </summary>
+    public bool? ForegroundOverlaps(PixelRect zone)
+    {
+        if (Foreground == 0 || Foreground == Native.GetDesktopWindow() || Foreground == Native.GetShellWindow()) return false;
+        if (Native.ClassName(Foreground) is "Progman" or "WorkerW") return false;
+        if (!IsAppWindow(Foreground, out _)) return Native.IsWindowVisible(Foreground) ? null : false;
+        return Native.GetWindowRect(Foreground, out var rect) && rect.ToPixelRect().Overlaps(zone);
+    }
+
     public bool ForegroundIsFullscreen()
     {
         nint hwnd = Native.GetForegroundWindow();

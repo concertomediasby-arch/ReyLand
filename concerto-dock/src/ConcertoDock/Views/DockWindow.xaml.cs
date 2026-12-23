@@ -27,14 +27,14 @@ public partial class DockWindow : Window
     private readonly ObservableCollection<DockEntry> _entries = [];
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly uint _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
-    private readonly TileEntry _peekTile;
-    private readonly int _firstApp;
+    private readonly TileEntry _startTile, _calendarTile, _peekTile, _togglesTile;
     private SettingsWindow? _settingsWindow;
     private nint _hwnd;
-    private double _cell = DockLayout.MaxCell, _strength, _mouse;
-    private bool _hidden, _animating;
+    private double _strength, _mouse, _size, _smallGap;
+    private bool _hidden, _animating, _big, _covered;
+    private DateOnly _day;
 
-    internal DockWindow(DockSettings settings, SettingsStore store, NotchWindow notch)
+    internal DockWindow(DockSettings settings, SettingsStore store, NotchWindow notch, MediaService media)
     {
         _settings = settings;
         _store = store;
@@ -42,22 +42,29 @@ public partial class DockWindow : Window
         InitializeComponent();
         FontFamily = (FontFamily)FindResource("UiFont");
 
-        _entries.Add(new TileEntry("Start", "M0,6 V14 M5,1 V14 M10,4 V14 M15,9 V14", "#F9B84A", "#E07A10", SystemStatus.OpenStart));
-        _entries.Add(new TileEntry("Cari", "M10.5,5.5 A5,5 0 1 1 0.5,5.5 A5,5 0 1 1 10.5,5.5 M9.2,9.2 L14,14", "#7C8AA8", "#4C5875", SystemStatus.OpenSearch));
-        _entries.Add(new SeparatorEntry());
-        _firstApp = _entries.Count;
-        _entries.Add(new SeparatorEntry());
-        _entries.Add(new TileEntry("Pengaturan cepat (Wi-Fi, Bluetooth, suara)", "M0,3 H6 M10,3 H15 M8,1 V5 M0,11 H3 M7,11 H15 M5,9 V13", "#3FB7A6", "#1E7F78", SystemStatus.OpenQuickSettings));
-        _entries.Add(new TileEntry("Unduhan", "M7.5,0 V9 M3.5,5.5 L7.5,9.5 L11.5,5.5 M0.5,10 V14 H14.5 V10", "#5FA8F0", "#2F6FCB", () => SystemStatus.Open("shell:Downloads")));
-        _entries.Add(new TileEntry("Tempat sampah", "M0,3 H14 M5,3 V0.5 H9 V3 M2,3 L3,14.5 H11 L12,3 M5.5,6.5 V11 M8.5,6.5 V11", "#9BA3B4", "#646C7E", () => SystemStatus.Open("shell:RecycleBinFolder")));
-        _peekTile = new TileEntry("Tampilkan taskbar Windows sebentar (untuk ikon tray)", "M0,8 L6,2 L12,8", "#6B7080", "#3C404D", Peek);
+        _day = DateOnly.FromDateTime(DateTime.Now);
+        _startTile = new TileEntry("Start", Tiles.Of(TileArt.Launcher), SystemStatus.OpenStart);
+        _calendarTile = new TileEntry("Kalender", Tiles.Calendar(_day), () => OpenPage(NotchWindow.Page.Kalender));
+        _togglesTile = new TileEntry("Pengaturan cepat (Wi-Fi, Bluetooth, suara)", Tiles.Of(TileArt.Toggles), SystemStatus.OpenQuickSettings);
+        _peekTile = new TileEntry("Tampilkan taskbar Windows sebentar (untuk ikon tray)", Tiles.Of(TileArt.Peek), Peek);
+        foreach (var entry in (DockEntry[])
+        [
+            _startTile, _calendarTile, new SeparatorEntry(), _togglesTile, new SeparatorEntry(),
+            new TileEntry("Unduhan", Tiles.Of(TileArt.Downloads), () => SystemStatus.Open("shell:Downloads")),
+            new TileEntry("Tempat sampah", Tiles.Of(TileArt.Trash), () => SystemStatus.Open("shell:RecycleBinFolder")),
+        ]) _entries.Add(entry);
         Row.ItemsSource = _entries;
 
         Root.MouseMove += (_, e) => { _mouse = e.GetPosition(this).X - (ActualWidth - BaseWidth) / 2; Animate(); };
         Root.MouseLeave += (_, _) => Animate();
         Root.MouseRightButtonUp += (_, e) => { if (!e.Handled) OpenDockMenu(); };
+        Modules.MouseRightButtonUp += (_, _) => OpenDockMenu();
         Loaded += OnLoaded;
         // Ditunda sampai WPF selesai mengubah ukuran jendela; kalau tidak, posisinya ditimpa lagi.
+        Modules.Attach(settings, media, notch.Timer);
+        Modules.StartRequested += SystemStatus.OpenStart;
+        Modules.AddRequested += OpenModuleMenu;
+        Modules.PageRequested += OpenPage;
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
         _watcher.Changed += Refresh;
         _tick.Tick += (_, _) => OnTick();
@@ -78,6 +85,7 @@ public partial class DockWindow : Window
     /// <summary>Isi dock baru dipasang setelah jendela selesai dibuat, supaya ukurannya dihitung dengan benar.</summary>
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        _size = ShouldBeBig() ? 1 : 0;
         ApplySettings();
         _tick.Start();
     }
@@ -113,8 +121,9 @@ public partial class DockWindow : Window
     {
         Themes.Apply(_settings.Theme);
         int peekAt = _entries.IndexOf(_peekTile);
-        if (_settings.ReplaceTaskbar && peekAt < 0) _entries.Add(_peekTile);
+        if (_settings.ReplaceTaskbar && peekAt < 0) _entries.Insert(_entries.IndexOf(_togglesTile) + 1, _peekTile);
         else if (!_settings.ReplaceTaskbar && peekAt >= 0) _entries.RemoveAt(peekAt);
+        if (Modules.IsVisible) Modules.Update();
         _peek.Cancel();
         if (_settings.ReplaceTaskbar) WindowsTaskbar.Hide();
         else WindowsTaskbar.Restore();
@@ -127,8 +136,9 @@ public partial class DockWindow : Window
         if (_settingsWindow is null)
         {
             _settingsWindow = new SettingsWindow(_settings, Change);
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Closed += (_, _) => { _settingsWindow = null; UpdateVisibility(); };
             _settingsWindow.Show();
+            UpdateVisibility();
         }
         _settingsWindow.Activate();
     }
@@ -139,10 +149,11 @@ public partial class DockWindow : Window
     {
         _watcher.SyncForeground();
         var items = _tracker.Update(_settings.Pins, _watcher.Snapshot(), _watcher.Foreground);
-        int LastApp() => _entries.TakeWhile((e, i) => i < _firstApp || e is AppEntry).Count();
+        int first = _entries[0] == _startTile ? 1 : 0;
+        int LastApp() => _entries.IndexOf(_calendarTile); // aplikasi selalu tepat sebelum kalender
         for (int i = 0; i < items.Count; i++)
         {
-            int slot = _firstApp + i, at = -1;
+            int slot = first + i, at = -1;
             for (int j = slot; j < LastApp() && at < 0; j++)
                 if (((AppEntry)_entries[j]).Item.Key == items[i].Key) at = j;
             if (at < 0) _entries.Insert(slot, new AppEntry(items[i]));
@@ -152,12 +163,8 @@ public partial class DockWindow : Window
                 ((AppEntry)_entries[slot]).Update(items[i]);
             }
         }
-        while (LastApp() > _firstApp + items.Count) _entries.RemoveAt(LastApp() - 1);
+        while (LastApp() > first + items.Count) _entries.RemoveAt(LastApp() - 1);
 
-        int growing = _entries.Count(e => e.Grows);
-        double separators = _entries.Where(e => !e.Grows).Sum(e => e.BaseWidth);
-        _cell = DockLayout.CellSize(growing, SystemParameters.PrimaryScreenWidth - separators - SidePadding - 24);
-        ApplyScales();
         UpdateVisibility();
     }
 
@@ -167,13 +174,43 @@ public partial class DockWindow : Window
         double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         var (screen, work) = Native.PrimaryMonitor();
         Width = screen.Width / scale;
-        int panel = (int)Math.Round(DockLayout.Height * scale);
-        var (_, y) = DockLayout.Place(screen, work, 0, panel, scale, _settings.ReplaceTaskbar);
-        OverlayWindow.MoveTo(_hwnd, screen.Left, y + panel - (int)Math.Round(ActualHeight * scale));
+        int bottom = DockLayout.Anchor(screen, work, scale, _settings.ReplaceTaskbar).Bottom;
+        OverlayWindow.MoveTo(_hwnd, screen.Left, bottom - (int)Math.Round(ActualHeight * scale));
+    }
+
+    /// <summary>Menghitung letak dock, lalu bentuknya: besar kalau area yang akan dipakainya tidak ditempati jendela aktif.</summary>
+    private bool ShouldBeBig()
+    {
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        var (screen, work) = Native.PrimaryMonitor();
+        (int bottom, _smallGap) = DockLayout.Anchor(screen, work, scale, _settings.ReplaceTaskbar);
+        if (!_settings.ShrinkForWindows) return true;
+        double width = Math.Max(BaseWidth / Math.Max(_entries.Max(e => e.Grows ? e.BaseWidth : 0), 1) * DockShape.Big.Cell, _settings.ShowModules ? Modules.ActualWidth : 0);
+        int half = (int)(Math.Min(width * scale, screen.Width) / 2), middle = (screen.Left + screen.Right) / 2;
+        var zone = new PixelRect(middle - half, bottom - (int)(DockLayout.BigHeight(_settings.ShowModules) * scale), middle + half, bottom);
+        _covered = _watcher.ForegroundOverlaps(zone) ?? _covered;
+        if (_settingsWindow is { IsVisible: true } own && Native.GetWindowRect(new WindowInteropHelper(own).Handle, out var rect)
+            && rect.ToPixelRect().Overlaps(zone)) return false;
+        return !_covered;
+    }
+
+    /// <summary>Tombol Start ada di baris modul; saat baris itu sembunyi, tombolnya pindah ke dock.</summary>
+    private void UpdateSize()
+    {
+        _big = ShouldBeBig();
+        bool startInDock = !(_big && _settings.ShowModules);
+        if (startInDock != (_entries[0] == _startTile))
+        {
+            if (startInDock) _entries.Insert(0, _startTile);
+            else _entries.RemoveAt(0);
+        }
+        if (_size != (_big ? 1 : 0)) Animate();
+        ApplyShape();
     }
 
     private void UpdateVisibility()
     {
+        UpdateSize();
         bool fullscreen = _watcher.ForegroundIsFullscreen();
         _notch.SetHidden(fullscreen || !_settings.ShowNotch);
         _notch.SetSlim(_watcher.ForegroundIsMaximized());
@@ -192,6 +229,16 @@ public partial class DockWindow : Window
         if (_watcher.SyncForeground()) Refresh();
         else UpdateVisibility();
         if (!_hidden) Place();
+        if (!_hidden && Modules.IsVisible) Modules.Tick();
+        UpdateCalendar();
+    }
+
+    private void UpdateCalendar()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        if (today == _day) return;
+        _day = today;
+        _calendarTile.SetIcon(Tiles.Calendar(today));
     }
 
     private void OnPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
@@ -214,22 +261,42 @@ public partial class DockWindow : Window
     /// <summary>Hanya berjalan selama ada gerakan, jadi dock yang diam tidak memakai CPU.</summary>
     private void OnFrame(object? sender, EventArgs e)
     {
-        double target = Root.IsMouseOver ? 1 : 0;
-        _strength += (target - _strength) * 0.28;
-        bool settled = Math.Abs(target - _strength) < 0.01;
-        if (settled) _strength = target;
-        ApplyScales();
+        bool still = !SystemParameters.ClientAreaAnimation; // pengguna mematikan animasi di Windows
+        bool settled = Ease(ref _strength, Root.IsMouseOver ? 1 : 0, 0.28) & Ease(ref _size, _big ? 1 : 0, 0.2);
+        ApplyShape();
         if (!settled) return;
         _animating = false;
         CompositionTarget.Rendering -= OnFrame;
+
+        bool Ease(ref double value, double target, double speed)
+        {
+            value += (target - value) * speed;
+            if (!still && Math.Abs(target - value) >= 0.005) return false;
+            value = target;
+            return true;
+        }
     }
 
-    private void ApplyScales()
+    /// <summary>Menerapkan bentuk dock (kecil sampai besar) dan pembesaran ikon di bawah kursor.</summary>
+    private void ApplyShape()
     {
-        foreach (var entry in _entries) entry.SetCell(_cell);
+        var shape = DockShape.Between(_size);
+        double separators = _entries.Where(e => !e.Grows).Sum(e => e.BaseWidth);
+        double cell = DockLayout.CellSize(_entries.Count(e => e.Grows), SystemParameters.PrimaryScreenWidth - separators - SidePadding - 24, shape.Cell);
+        double icon = cell - shape.Pad;
+        foreach (var entry in _entries) entry.SetSize(cell, icon, (shape.Height - icon) / 2);
         var (scales, offset) = DockMagnify.Layout([.. _entries.Select(e => new DockMagnify.Slot(e.BaseWidth, e.Grows))], _mouse, _strength);
         for (int i = 0; i < scales.Length; i++) _entries[i].SetScale(scales[i]);
         Shift.X = offset;
+
+        Panel.Height = shape.Height;
+        Panel.Radius = shape.Radius;
+        double gap = _smallGap + (DockLayout.BigGap - _smallGap) * _size;
+        Root.Margin = new(0, 0, 0, gap);
+        double shown = _settings.ShowModules ? Math.Clamp((_size - 0.4) / 0.6, 0, 1) : 0;
+        ModuleHost.Opacity = shown;
+        ModuleHost.Margin = new(16, 0, 16, gap + shape.Height + DockLayout.ModuleGap - (1 - shown) * 24);
+        ModuleHost.Visibility = shown > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // ---- Klik ----
@@ -283,13 +350,30 @@ public partial class DockWindow : Window
         OpenMenu(entries, (UIElement)sender);
     }
 
+    private void OpenPage(NotchWindow.Page page)
+    {
+        if (!_notch.OpenPage(page)) SystemStatus.OpenNotifications();
+    }
+
+    /// <summary>Tombol "+": memilih kartu yang tampil di baris modul.</summary>
+    private void OpenModuleMenu() => OpenMenu(Enum.GetValues<ModuleKind>().Select(module =>
+        Entry(ModuleNames[module], () => Change(s => s.ToggleModule(module)), _settings.Modules.Contains(module))), Modules.AddButton);
+
+    private static readonly Dictionary<ModuleKind, string> ModuleNames = new()
+    {
+        [ModuleKind.Jam] = "Jam", [ModuleKind.Musik] = "Musik", [ModuleKind.Baterai] = "Baterai",
+        [ModuleKind.Sistem] = "CPU dan RAM", [ModuleKind.Fokus] = "Fokus", [ModuleKind.Tugas] = "Tugas",
+    };
+
     private void OpenDockMenu()
     {
         var replace = Entry("Gantikan taskbar Windows", () => Change(s => s.ReplaceTaskbar = !s.ReplaceTaskbar));
         replace.IsChecked = _settings.ReplaceTaskbar;
         var notch = Entry("Tampilkan notch", () => Change(s => s.ShowNotch = !s.ShowNotch));
         notch.IsChecked = _settings.ShowNotch;
-        OpenMenu([replace, notch, Entry("Pengaturan", OpenSettings), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
+        var modules = Entry("Tampilkan baris modul", () => Change(s => s.ShowModules = !s.ShowModules));
+        modules.IsChecked = _settings.ShowModules;
+        OpenMenu([replace, notch, modules, Entry("Pengaturan", OpenSettings), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
     }
 
     private List<Control> WindowEntries(DockItem item) =>

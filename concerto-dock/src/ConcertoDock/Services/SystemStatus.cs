@@ -20,6 +20,16 @@ internal static class SystemStatus
         return (s.Percent, s.AcLine == 1);
     }
 
+    private static readonly ConcertoDock.Core.CpuMeter Cpu = new();
+
+    /// <summary>Pemakaian CPU sejak dibaca terakhir, dan memori yang terpakai, dalam persen.</summary>
+    public static (int Cpu, int Ram) Load()
+    {
+        int cpu = Native.GetSystemTimes(out long idle, out long kernel, out long user) ? Cpu.Read(idle, kernel, user) : 0;
+        var memory = new Native.MEMORYSTATUS { Length = (uint)Marshal.SizeOf<Native.MEMORYSTATUS>() };
+        return (cpu, Native.GlobalMemoryStatusEx(ref memory) ? (int)memory.LoadPercent : 0);
+    }
+
     public static NetworkKind Network()
     {
         try
@@ -66,6 +76,7 @@ internal static class SystemStatus
     public static void OpenQuickSettings() => Native.PressKeys(0x5B, 0x41);
     public static void OpenNotifications() => Native.PressKeys(0x5B, 0x4E);
     public static void TakeScreenshot() => Native.PressKeys(0x5B, 0xA0, 0x53);
+    public static void OpenTaskManager() => Native.PressKeys(0xA2, 0xA0, 0x1B);
     public static void Lock() => Native.LockWorkStation();
 
     /// <summary>Membuka alamat Windows, misalnya "ms-settings:bluetooth" atau "shell:Downloads".</summary>

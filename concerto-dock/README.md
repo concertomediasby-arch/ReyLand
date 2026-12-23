@@ -1,7 +1,8 @@
 # Concerto Dock
 
-Notch di tepi atas layar dan dock di bawah untuk Windows 11. Dock-nya bisa menggantikan taskbar.
+Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya bisa menggantikan taskbar.
 
+![Dock tema terang dan gelap](pratinjau/dock.png)
 ![Notch dan dock](pratinjau/desktop.png)
 ![Enam halaman notch](pratinjau/halaman.png)
 
@@ -19,12 +20,16 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
 | Scroll di notch, atau klik titiknya | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Kontrol |
+| Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas |
+| Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
 | Shift + klik, atau klik tengah | Buka jendela baru |
 | Klik kanan ikon | Daftar jendela, sematkan, geser, tutup |
-| Klik kanan bagian kosong dock | Pengaturan dan keluar |
+| Klik kanan baris modul, atau tombol di sisi kanan dock | Pengaturan dan keluar |
 | Seret aplikasi ke dock | Sematkan |
-| Tombol panah paling kanan | Taskbar Windows muncul sebentar, untuk ikon tray |
+| Tombol panah di dock | Taskbar Windows muncul sebentar, untuk ikon tray |
+
+Dock mengecil jadi satu baris saat jendela aktif menempati areanya, misalnya jendela yang dimaksimalkan, supaya isinya tidak tertutup. Ini bisa dimatikan di Pengaturan. Di sana juga ada tombol untuk menyematkan aplikasi bawaan Windows.
 
 Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
 
@@ -49,7 +54,7 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, pembesaran ikon, timer, kalender, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
 `ConcertoDock.exe --contoh` menampilkan lagu contoh, untuk melihat tampilan tanpa memutar musik.

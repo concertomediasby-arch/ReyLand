@@ -1,7 +1,7 @@
 <Window x:Class="ConcertoDock.Views.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Pengaturan Concerto Dock" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        Title="Pengaturan Concerto Dock" Width="530" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
         Background="{DynamicResource Panel}" Foreground="{DynamicResource Text}" FontFamily="{StaticResource UiFont}" FontSize="13">
   <StackPanel Margin="20,18,20,20">
@@ -9,8 +9,8 @@
     <UniformGrid Columns="3" Margin="-4,0">
       <RadioButton x:Name="TerangCard" Style="{StaticResource ThemeCard}" GroupName="Theme" Margin="4,0" Click="OnTheme" Tag="Terang">
         <StackPanel>
-          <Border Height="30" CornerRadius="8" Background="#EEF1FA" BorderBrush="#C9D0E2" BorderThickness="1">
-            <Ellipse Width="8" Height="8" Fill="#B25A00" />
+          <Border Height="30" CornerRadius="8" Background="#D9E0F7" BorderBrush="#BCC6E6" BorderThickness="1">
+            <Ellipse Width="8" Height="8" Fill="#3346D3" />
           </Border>
           <TextBlock Text="Terang" Margin="0,8,0,0" FontWeight="SemiBold" />
           <TextBlock Text="Kaca putih" FontSize="12" Foreground="{DynamicResource Muted}" />
@@ -19,7 +19,7 @@
       <RadioButton x:Name="GelapCard" Style="{StaticResource ThemeCard}" GroupName="Theme" Margin="4,0" Click="OnTheme" Tag="Gelap">
         <StackPanel>
           <Border Height="30" CornerRadius="8" Background="#23252C" BorderBrush="#4A4F5E" BorderThickness="1">
-            <Ellipse Width="8" Height="8" Fill="#F5A524" />
+            <Ellipse Width="8" Height="8" Fill="#93A2FF" />
           </Border>
           <TextBlock Text="Gelap" Margin="0,8,0,0" FontWeight="SemiBold" />
           <TextBlock Text="Kaca hitam" FontSize="12" Foreground="{DynamicResource Muted}" />
@@ -57,9 +57,23 @@
                    Text="Sentuh dengan kursor untuk membuka, scroll untuk ganti halaman." />
       </StackPanel>
     </CheckBox>
+    <CheckBox x:Name="ModulesSwitch" Style="{StaticResource Switch}" Margin="-10,0" Click="OnModules">
+      <StackPanel>
+        <TextBlock Text="Tampilkan baris modul di atas dock" />
+        <TextBlock FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Text="Jam, musik, baterai, CPU dan RAM. Tekan + di baris itu untuk memilih isinya." />
+      </StackPanel>
+    </CheckBox>
+    <CheckBox x:Name="ShrinkSwitch" Style="{StaticResource Switch}" Margin="-10,0" Click="OnShrink">
+      <StackPanel>
+        <TextBlock Text="Kecilkan dock saat ada jendela di areanya" />
+        <TextBlock FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Text="Kalau dimatikan, dock selalu besar dan bisa menutupi bagian bawah jendela." />
+      </StackPanel>
+    </CheckBox>
     <CheckBox x:Name="StartupSwitch" Style="{StaticResource Switch}" Margin="-10,0" Click="OnStartup">
       <TextBlock Text="Buka saat Windows menyala" />
     </CheckBox>
+
+    <Button x:Name="BuiltinButton" Style="{StaticResource PlainButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnBuiltins" Content="Sematkan aplikasi bawaan Windows" />
 
     <TextBlock Margin="0,14,0,0" FontSize="12" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"
                Text="Seret aplikasi, folder, atau pintasan ke dock untuk menyematkannya. Klik kanan ikon atau dock untuk pilihan lain." />

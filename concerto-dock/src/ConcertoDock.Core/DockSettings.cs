@@ -6,6 +6,10 @@ namespace ConcertoDock.Core;
 [JsonConverter(typeof(JsonStringEnumConverter<DockTheme>))]
 public enum DockTheme { Terang, Gelap, Windows }
 
+/// <summary>Kartu di baris modul, sesuai urutan tampilnya.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ModuleKind>))]
+public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas }
+
 public sealed record TodoItem(Guid Id, string Text, bool Done);
 
 public sealed class DockSettings
@@ -13,9 +17,20 @@ public sealed class DockSettings
     public DockTheme Theme { get; set; } = DockTheme.Terang;
     public bool ReplaceTaskbar { get; set; }
     public bool ShowNotch { get; set; } = true;
+    public bool ShowModules { get; set; } = true;
+
+    /// <summary>Dock mengecil dan baris modul sembunyi saat jendela aktif menempati area dock.</summary>
+    public bool ShrinkForWindows { get; set; } = true;
+
+    public List<ModuleKind> Modules { get; set; } = [ModuleKind.Jam, ModuleKind.Musik, ModuleKind.Baterai, ModuleKind.Sistem];
     public List<PinnedApp> Pins { get; set; } = [];
 
     public List<TodoItem> Tasks { get; set; } = [];
+
+    public void ToggleModule(ModuleKind module)
+    {
+        if (!Modules.Remove(module)) Modules.Add(module);
+    }
 
     public bool AddTask(string text)
     {
@@ -68,6 +83,7 @@ public sealed class SettingsStore(string path)
             {
                 loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).ToList();
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
+                loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }
         }

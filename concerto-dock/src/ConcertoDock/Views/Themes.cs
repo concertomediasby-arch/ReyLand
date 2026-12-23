@@ -8,10 +8,13 @@ namespace ConcertoDock.Views;
 /// <summary>Warna dock, menu, dan pengaturan. Notch selalu hitam supaya menyatu dengan tepi layar.</summary>
 internal static class Themes
 {
-    private sealed record Palette(string GlassTop, string GlassBottom, string GlassLine, string Panel, string Line, string Text, string Muted, string Hover, string Accent);
+    private sealed record Palette(string GlassTop, string GlassBottom, string GlassLine, string Panel, string Line, string Text, string Muted, string Hover, string Accent,
+        string Card, string CardLine, string Knob, string Track, string Cpu, string CpuText, string Ram, string RamText);
 
-    private static readonly Palette Light = new("#EBF6F8FE", "#D9DDE4F6", "#F2FFFFFF", "#F8F9FD", "#D3D8E6", "#151826", "#5A6175", "#E7EBF6", "#B25A00");
-    private static readonly Palette Dark = new("#E6343842", "#E61A1C22", "#40FFFFFF", "#1D1F26", "#383C48", "#F3F5FA", "#A6ADBE", "#2C2F3A", "#F5A524");
+    private static readonly Palette Light = new("#E8E0E6FA", "#E8CDD5F2", "#F2FFFFFF", "#F8F9FD", "#D3D8E6", "#17203A", "#515B78", "#E7EBF6", "#3346D3",
+        "#A6F5F7FD", "#D9FFFFFF", "#D9FFFFFF", "#2917203A", "#36B4EA", "#086592", "#8A78F6", "#5540C8");
+    private static readonly Palette Dark = new("#EB363A4A", "#EB1E2029", "#40FFFFFF", "#1D1F26", "#383C48", "#F3F5FA", "#ABB2C4", "#2C2F3A", "#93A2FF",
+        "#17FFFFFF", "#24FFFFFF", "#26FFFFFF", "#33FFFFFF", "#48BFF0", "#7DD5FA", "#9C8CFF", "#B9ADFF");
 
     public static void Apply(DockTheme theme)
     {
@@ -29,6 +32,14 @@ internal static class Themes
         Set("Muted", new SolidColorBrush(Parse(p.Muted)));
         Set("Hover", new SolidColorBrush(Parse(p.Hover)));
         Set("Accent", new SolidColorBrush(Parse(p.Accent)));
+        Set("ModuleCard", new SolidColorBrush(Parse(p.Card)));
+        Set("ModuleLine", new SolidColorBrush(Parse(p.CardLine)));
+        Set("Knob", new SolidColorBrush(Parse(p.Knob)));
+        Set("Track", new SolidColorBrush(Parse(p.Track)));
+        Set("Cpu", new SolidColorBrush(Parse(p.Cpu)));
+        Set("CpuText", new SolidColorBrush(Parse(p.CpuText)));
+        Set("Ram", new SolidColorBrush(Parse(p.Ram)));
+        Set("RamText", new SolidColorBrush(Parse(p.RamText)));
     }
 
     private static Palette FromWindows()

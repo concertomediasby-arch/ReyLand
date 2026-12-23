@@ -39,6 +39,13 @@ internal static class Native
     }
 
     [StructLayout(LayoutKind.Sequential)]
+    public struct MEMORYSTATUS
+    {
+        public uint Length, LoadPercent;
+        public ulong TotalPhysical, FreePhysical, TotalPage, FreePage, TotalVirtual, FreeVirtual, FreeExtended;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
     public struct INPUT { public uint Type; public KEYBDINPUT Key; }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -85,6 +92,8 @@ internal static class Native
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern uint PrivateExtractIconsW(string file, int index, int cx, int cy, nint[] icons, uint[]? ids, uint count, uint flags);
     [DllImport("gdi32.dll")] public static extern bool DeleteObject(nint obj);
+    [DllImport("kernel32.dll")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+    [DllImport("kernel32.dll")] public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUS status);
     [DllImport("user32.dll")] public static extern bool LockWorkStation();
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(nint hwnd, int attr, out int value, int size);
 
