@@ -90,7 +90,7 @@ public partial class SettingsWindow : Window
             if (page.Group != group)
             {
                 group = page.Group;
-                Nav.Children.Add(new TextBlock { Text = group, Tag = group, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new(6, 8, 0, 3) }.With(TextBlock.ForegroundProperty, "Muted"));
+                Nav.Children.Add(new TextBlock { Text = group, Tag = group, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new(6, 7, 0, 2) }.With(TextBlock.ForegroundProperty, "Muted"));
             }
             Nav.Children.Add(page.Nav);
         }
@@ -116,11 +116,12 @@ public partial class SettingsWindow : Window
         NoMatch.Visibility = found.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Enter membuka hasil pertama, Esc mengosongkan pencarian.</summary>
+    /// <summary>Enter membuka hasil terbaik, Esc mengosongkan pencarian. Judul didahulukan, supaya "minum" membuka Air minum, bukan Notch yang hanya menyebutnya.</summary>
     private void OnSearchKey(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape) Search.Clear();
-        else if (e.Key == Key.Enter && Matches() is [var first, ..]) first.Nav.IsChecked = true;
+        else if (e.Key == Key.Enter && Matches() is { Count: > 0 } found)
+            (found.Find(p => p.Title.Contains(Search.Text.Trim(), StringComparison.CurrentCultureIgnoreCase)) ?? found[0]).Nav.IsChecked = true;
     }
 
     // ---- Tombol jendela ----

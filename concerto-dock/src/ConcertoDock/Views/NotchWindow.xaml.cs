@@ -18,7 +18,7 @@ namespace ConcertoDock.Views;
 /// <summary>Notch di tepi atas layar: kecil saat diam, melebar jadi panel berhalaman saat disentuh.</summary>
 public partial class NotchWindow : Window
 {
-    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol }
+    internal enum Page { Beranda, Musik, Fokus, Air, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol }
 
     private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, PanelWidth = 682, PanelHeight = 276, TabWidth = 41;
 
@@ -65,6 +65,7 @@ public partial class NotchWindow : Window
         InitializeComponent();
         BuildStatic();
         StartShelf();
+        StartWater();
         MakeDraggable(ShelfAll, () => _settings.Shelf);
         ApplySize();
 
@@ -164,6 +165,7 @@ public partial class NotchWindow : Window
         Page.Beranda => ("Beranda", "", NotchIcons.Home, "Blue"),
         Page.Musik => ("Musik", "", NotchIcons.Music, "Pink"),
         Page.Fokus => ("Fokus", "", NotchIcons.Stopwatch, "Orange"),
+        Page.Air => ("Air", "Minum", NotchIcons.Drop, "Sky"),
         Page.Tugas => ("Daftar", "Tugas", NotchIcons.Tasks, "Green"),
         Page.Kalender => ("Kalender", "", NotchIcons.Calendar, "Red"),
         Page.Salat => ("Jadwal", "Salat", NotchIcons.Moon, "Teal"),
@@ -241,7 +243,7 @@ public partial class NotchWindow : Window
     {
         if (hidden == _hidden || _hwnd == 0) return;
         _hidden = hidden;
-        if (hidden) SetOpen(false);
+        if (hidden) { SetOpen(false); EndNudge(); }
         Native.ShowWindow(_hwnd, hidden ? Native.SW_HIDE : Native.SW_SHOWNA);
         UpdateBars();
     }
@@ -259,7 +261,7 @@ public partial class NotchWindow : Window
         _hover.Stop();
         if (open == _open) return;
         _open = open;
-        if (open) { ScrollClips(0, false); RefreshPage(); }
+        if (open) { EndNudge(); ScrollClips(0, false); RefreshPage(); }
         else
         {
             Keyboard.ClearFocus();
@@ -271,14 +273,15 @@ public partial class NotchWindow : Window
 
     private void Morph()
     {
-        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, PanelHeight * PanelScale.ScaleY) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
+        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, PanelHeight * PanelScale.ScaleY) : _nudging ? (NudgeWidth, NudgeHeight) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
         var time = TimeSpan.FromMilliseconds(_open ? 420 : 300);
         IEasingFunction ease = _open ? new BackEase { Amplitude = 0.22, EasingMode = EasingMode.EaseOut } : new CubicEase { EasingMode = EasingMode.EaseOut };
         bool still = !SystemParameters.ClientAreaAnimation; // pengguna mematikan animasi di Windows
         Shell.BeginAnimation(WidthProperty, new DoubleAnimation(width, still ? TimeSpan.Zero : time) { EasingFunction = ease });
         Shell.BeginAnimation(HeightProperty, new DoubleAnimation(height, still ? TimeSpan.Zero : time) { EasingFunction = ease });
         Fade(Panel, _open);
-        Fade(Idle, !_open && !_slim);
+        Fade(Idle, !_open && !_slim && !_nudging);
+        Fade(Nudge, !_open && _nudging);
 
         void Fade(UIElement part, bool visible)
         {
@@ -297,9 +300,13 @@ public partial class NotchWindow : Window
         FlareLeft.Visibility = FlareRight.Visibility = Shell.ActualHeight < 20 ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void OnEnter(object sender, MouseEventArgs e) { _leave.Stop(); if (!_open && _settings.NotchOnHover) _hover.Start(); }
+    private void OnEnter(object sender, MouseEventArgs e) { _leave.Stop(); if (!_open && !_nudging && _settings.NotchOnHover) _hover.Start(); }
     private void OnLeave(object sender, MouseEventArgs e) { _hover.Stop(); CloseAfter(TimeSpan.FromMilliseconds(450)); }
-    private void OnShellClick(object sender, MouseButtonEventArgs e) => SetOpen(true);
+    private void OnShellClick(object sender, MouseButtonEventArgs e)
+    {
+        if (_nudging) Show(Page.Air);
+        SetOpen(true);
+    }
 
     private void CloseAfter(TimeSpan delay)
     {
@@ -358,6 +365,7 @@ public partial class NotchWindow : Window
             case Page.Beranda: UpdateHome(); UpdateProgress(); break;
             case Page.Musik: UpdateProgress(); break;
             case Page.Fokus: UpdateFocus(); break;
+            case Page.Air: UpdateWater(); break;
             case Page.Tugas: UpdateTasks(); break;
             case Page.Kalender: UpdateCalendar(); break;
             case Page.Salat: UpdatePrayers(); break;
@@ -391,8 +399,10 @@ public partial class NotchWindow : Window
             _focusTask = null;
             Alert(Page.Fokus, _settings.FocusSound);
         }
+        TickWater(now);
         if (!_open) return;
         if (_page is Page.Beranda or Page.Musik) UpdateProgress();
+        if (_page == Page.Air) UpdateWater();
         if (_page == Page.Fokus) UpdateFocus();
         if (_page == Page.Salat) UpdatePrayers();
         if (_page == Page.Kontrol && !VolumeSlider.IsMouseCaptured) UpdateVolume();

@@ -19,6 +19,7 @@
     <SolidColorBrush x:Key="Hairline" Color="#36363D" />
     <SolidColorBrush x:Key="Green" Color="#2ED573" />
     <SolidColorBrush x:Key="Blue" Color="#4DA3FF" />
+    <SolidColorBrush x:Key="Water" Color="#1F6BFF" />
     <SolidColorBrush x:Key="Orange" Color="#FF9F0A" />
     <SolidColorBrush x:Key="Red" Color="#FF5147" />
     <SolidColorBrush x:Key="Pink" Color="#FF5C86" />
@@ -116,6 +117,19 @@
           <TextBlock x:Name="ClosedTime" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
           <TextBlock x:Name="ClosedFocus" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Orange}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0" />
           <StackPanel x:Name="Bars" Orientation="Horizontal" Height="14" HorizontalAlignment="Right" Margin="0,0,14,0" Visibility="Collapsed" />
+        </Grid>
+
+        <!-- ===== Pengingat minum ===== -->
+        <Grid x:Name="Nudge" Height="46" Width="352" VerticalAlignment="Top" Opacity="0" Visibility="Collapsed">
+          <Ellipse Width="40" Height="40" HorizontalAlignment="Left" Margin="3,0,0,0">
+            <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#734FB3FF" /><GradientStop Color="#004FB3FF" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
+          </Ellipse>
+          <Path Style="{StaticResource Solid}" Fill="{StaticResource Sky}" Data="{x:Static v:NotchIcons.Drop}" Stretch="Uniform" Height="18" HorizontalAlignment="Left" Margin="16,0,0,0" />
+          <TextBlock x:Name="NudgeText" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="42,0,0,0" />
+          <StackPanel x:Name="NudgeButtons" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0">
+            <Button Style="{StaticResource Flat}" Background="{StaticResource Chip}" Height="29" Padding="13,0" FontWeight="SemiBold" Content="Tunda" ToolTip="Ingatkan lagi 10 menit lagi" Click="OnNudgeSnooze" />
+            <Button Style="{StaticResource Flat}" Background="#264A70" Foreground="#8CCBFF" Height="29" Padding="13,0" Margin="6,0,0,0" FontWeight="SemiBold" Content="Minum" ToolTip="Catat satu kali minum" Click="OnNudgeDrink" />
+          </StackPanel>
         </Grid>
 
         <!-- ===== Terbuka =====
@@ -258,6 +272,53 @@
                 </StackPanel>
               </Grid>
               <UniformGrid x:Name="FocusStats" Rows="1" VerticalAlignment="Bottom" />
+            </Grid>
+
+            <!-- Air minum -->
+            <Grid>
+              <Grid Width="146" Height="146" HorizontalAlignment="Left" Margin="22,0,0,0">
+                <v:Ring x:Name="WaterRing" Thickness="10" Track="#37424F">
+                  <v:Ring.Lit>
+                    <LinearGradientBrush StartPoint="1,0" EndPoint="0,1"><GradientStop Color="#5CC8FF" /><GradientStop Color="#1F6BFF" Offset="1" /></LinearGradientBrush>
+                  </v:Ring.Lit>
+                </v:Ring>
+                <v:WaterFill x:Name="WaterLevel" Width="106" Height="106" Track="#263142" Flowing="True" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock x:Name="WaterToday" FontSize="25" FontWeight="Bold" HorizontalAlignment="Center" />
+                  <TextBlock x:Name="WaterGoal" FontSize="14.5" Foreground="#E4F0FB" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Margin="206,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock x:Name="WaterPercent" FontSize="31" FontWeight="Bold" Foreground="{StaticResource Sky}" />
+                  <TextBlock Text="target hari ini" FontSize="17" Foreground="{StaticResource Soft}" VerticalAlignment="Bottom" Margin="14,0,0,5" />
+                  <TextBlock Text="·" FontSize="17" Foreground="{StaticResource Soft}" VerticalAlignment="Bottom" Margin="8,0,8,5" />
+                  <TextBlock x:Name="WaterLeft" FontSize="17" Foreground="{StaticResource Soft}" VerticalAlignment="Bottom" Margin="0,0,0,5" />
+                </StackPanel>
+                <UniformGrid x:Name="WaterBars" Rows="1" Height="52" Margin="0,4,-6,10" />
+                <StackPanel Orientation="Horizontal">
+                  <Button Style="{StaticResource Pill}" Height="38" Padding="17,0,19,0" Background="#1C4D8F" ToolTip="Catat satu kali minum" Click="OnDrink">
+                    <Button.Tag><CornerRadius>19</CornerRadius></Button.Tag>
+                    <StackPanel Orientation="Horizontal">
+                      <Path Style="{StaticResource Solid}" Fill="#8CCBFF" Data="{x:Static v:NotchIcons.Drop}" Stretch="Uniform" Height="17" Margin="0,0,9,0" />
+                      <TextBlock x:Name="WaterAddText" />
+                    </StackPanel>
+                  </Button>
+                  <Button Style="{StaticResource Round}" Width="38" Height="38" Margin="8,0,0,0" ToolTip="Atur target dan pengingat" AutomationProperties.Name="Atur target dan pengingat" Click="OnWaterSettings">
+                    <Button.Tag><CornerRadius>19</CornerRadius></Button.Tag>
+                    <Path Style="{StaticResource Solid}" Fill="{StaticResource Soft}" Data="{x:Static v:NotchIcons.Sliders}" />
+                  </Button>
+                  <Button x:Name="WaterBell" Style="{StaticResource Round}" Width="38" Height="38" Margin="8,0,0,0" Click="OnWaterBell">
+                    <Button.Tag><CornerRadius>19</CornerRadius></Button.Tag>
+                    <Path x:Name="WaterBellIcon" Style="{StaticResource Solid}" Data="{x:Static v:NotchIcons.Bell}" />
+                  </Button>
+                  <Button x:Name="WaterUndo" Style="{StaticResource Round}" Width="38" Height="38" Margin="8,0,0,0" ToolTip="Batalkan catatan terakhir" AutomationProperties.Name="Batalkan catatan terakhir" Click="OnWaterUndo">
+                    <Button.Tag><CornerRadius>19</CornerRadius></Button.Tag>
+                    <Path Style="{StaticResource Icon}" Stroke="{StaticResource Soft}" Data="M5,0.5 L1,4.5 L5,8.5 M1.4,4.5 H9.5 A4.5,4.5 0 0 1 9.5,13.5 H5" />
+                  </Button>
+                  <TextBlock x:Name="WaterNext" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="13,0,0,0" />
+                </StackPanel>
+              </StackPanel>
             </Grid>
 
             <!-- Tugas -->

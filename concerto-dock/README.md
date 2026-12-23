@@ -6,6 +6,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Notch dan dock](pratinjau/desktop.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
+![Air minum: halamannya di notch, pengingatnya, dan kartunya di baris modul](pratinjau/air.png)
 ![Rak file di notch: saat file diseret masuk, dan setelah dilepas](pratinjau/rak.png)
 ![Riwayat clipboard di notch](pratinjau/clipboard.png)
 ![Enam halaman notch lainnya](pratinjau/halaman.png)
@@ -26,14 +27,15 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Yang dilakukan | Hasilnya |
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
-| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol |
+| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Air Minum, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol |
 | Klik panah serong di kanan atas notch | Panelnya membesar atau kembali ringkas |
 | Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
 | Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
+| Klik **+200 ml** di halaman Air Minum, atau + di kartunya | Mencatat satu kali minum |
 | Seret file ke notch, lalu lepaskan | File dititipkan di halaman Rak |
 | Seret kartu dari halaman Rak ke folder atau aplikasi | File disalin ke sana |
 | Klik kartu di halaman Clipboard | Isinya disalin lagi, lalu tempel dengan Ctrl + V |
-| Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat, Cuaca |
+| Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat, Cuaca, Air minum |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
 | Shift + klik, atau klik tengah | Buka jendela baru |
@@ -64,6 +66,14 @@ Datanya dari [Open-Meteo](https://open-meteo.com/), diambil tiap 30 menit. Yang 
 
 Layanan gratis Open-Meteo hanya untuk pemakaian non-komersial, dan jatahnya dihitung per alamat internet. Kalau aplikasi ini mau dijual atau diberi iklan, perlu [paket berbayar](https://open-meteo.com/en/pricing) dari mereka.
 
+## Air minum
+
+Halaman **Air Minum** di notch menampilkan jumlah minum hari ini, sisanya sampai target, dan minum tiap jam. Klik tombol **+200 ml** setiap habis minum, atau tombol + di kartu Air minum pada baris modul. Kalau salah klik, tombol panah berbalik membatalkan catatan terakhir. Hitungannya mulai lagi dari nol tiap hari.
+
+Targetnya bisa 1,5 sampai 3 liter, dan sekali catat bisa 150 sampai 600 ml. Bawaannya 2 liter dan 200 ml; sesuaikan dengan kebutuhanmu.
+
+Pengingat mati sampai dinyalakan lewat lonceng di halaman itu atau di Pengaturan. Pengingatnya satu baris di notch dengan tombol **Tunda** (10 menit) dan **Minum**, lalu hilang sendiri setelah 12 detik. Jaraknya 30 menit sampai 2 jam sejak minum terakhir, hanya di jam aktif, dan berhenti kalau target hari itu tercapai. Selama ada aplikasi layar penuh, pengingatnya menunggu.
+
 ## Rak file
 
 Rak dipakai untuk menitipkan file sebentar, misalnya saat memindahkannya antarfolder atau melampirkannya ke beberapa aplikasi. Seret file atau folder ke notch, dan notch terbuka sendiri di halaman **Rak**. Setelah itu seret kartunya ke tempat tujuan, atau tahan **Seret semua** untuk membawa semuanya. Klik kartu kecil untuk melihatnya lebih besar, lengkap dengan tombol untuk membuka file atau foldernya.
@@ -82,7 +92,7 @@ Salinan yang ditandai rahasia oleh aplikasi asalnya tidak dicatat (`ExcludeClipb
 
 ## Pengaturan
 
-Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 
@@ -94,7 +104,7 @@ ConcertoDock.exe --pulihkan
 
 ## Data
 
-Pengaturan, sematan, tugas, kota, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
+Pengaturan, sematan, tugas, catatan minum hari ini, kota, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
 
 ## Membangun dari kode
 
@@ -105,7 +115,7 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, rak file, riwayat clipboard, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, air minum, rak file, riwayat clipboard, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
 `ConcertoDock.exe --contoh` menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.

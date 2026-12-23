@@ -8,7 +8,7 @@ using ConcertoDock.Services;
 
 namespace ConcertoDock.Views;
 
-/// <summary>Baris modul di atas dock: jam, musik, baterai, sistem, fokus, tugas, salat, dan cuaca.</summary>
+/// <summary>Baris modul di atas dock: jam, musik, baterai, sistem, fokus, tugas, salat, cuaca, dan air minum.</summary>
 public partial class ModuleBar : UserControl
 {
     private static readonly SolidColorBrush Green = Frozen(0x3F, 0xD4, 0x63), Red = Frozen(0xF0, 0x5A, 0x4B);
@@ -21,7 +21,7 @@ public partial class ModuleBar : UserControl
     private WeatherService _weather = null!;
     private int _ticks;
 
-    public event Action? StartRequested, AddRequested, FocusToggled;
+    public event Action? StartRequested, AddRequested, FocusToggled, DrinkRequested;
     internal event Action<NotchWindow.Page>? PageRequested;
 
     public ModuleBar()
@@ -31,7 +31,7 @@ public partial class ModuleBar : UserControl
         {
             [ModuleKind.Jam] = Jam, [ModuleKind.Musik] = Musik, [ModuleKind.Baterai] = Baterai,
             [ModuleKind.Sistem] = Sistem, [ModuleKind.Fokus] = Fokus, [ModuleKind.Tugas] = Tugas,
-            [ModuleKind.Salat] = Salat, [ModuleKind.Cuaca] = Cuaca,
+            [ModuleKind.Salat] = Salat, [ModuleKind.Cuaca] = Cuaca, [ModuleKind.Air] = Air,
         };
     }
 
@@ -79,6 +79,7 @@ public partial class ModuleBar : UserControl
         if (Has(ModuleKind.Fokus)) UpdateFocus(now);
         if (Has(ModuleKind.Tugas)) UpdateTasks();
         if (Has(ModuleKind.Salat)) UpdatePrayers(now);
+        if (Has(ModuleKind.Air)) UpdateWater();
         _ticks++;
     }
 
@@ -165,12 +166,25 @@ public partial class ModuleBar : UserControl
         Cuaca.ToolTip = report is null ? null : $"{_settings.City?.Name}, terasa {report.FeelsLike}°";
     }
 
+    internal void UpdateWater()
+    {
+        var now = DateTime.Now;
+        var plan = _settings.Water;
+        WaterGlass.MoveTo(WaterFill.ValueProperty, Math.Min(1, (double)plan.Today(now) / plan.Goal));
+        WaterTitle.Text = $"{WaterPlan.Liters(plan.Today(now))[..^2]} / {WaterPlan.Liters(plan.Goal)}";
+        WaterNote.Text = plan.Reached(now) ? "Target tercapai" : $"{plan.Percent(now)}% hari ini";
+        WaterAdd.ToolTip = $"Catat minum {plan.Glass} ml";
+        AutomationProperties.SetName(WaterAdd, (string)WaterAdd.ToolTip);
+    }
+
     private void OnStart(object sender, RoutedEventArgs e) => StartRequested?.Invoke();
     private void OnAdd(object sender, RoutedEventArgs e) => AddRequested?.Invoke();
     private void OnClock(object sender, RoutedEventArgs e) => PageRequested?.Invoke(NotchWindow.Page.Kalender);
     private void OnTasks(object sender, RoutedEventArgs e) => PageRequested?.Invoke(NotchWindow.Page.Tugas);
     private void OnPrayers(object sender, RoutedEventArgs e) => PageRequested?.Invoke(NotchWindow.Page.Salat);
     private void OnWeather(object sender, RoutedEventArgs e) => PageRequested?.Invoke(NotchWindow.Page.Cuaca);
+    private void OnWater(object sender, RoutedEventArgs e) => PageRequested?.Invoke(NotchWindow.Page.Air);
+    private void OnDrink(object sender, RoutedEventArgs e) => DrinkRequested?.Invoke();
     private void OnBattery(object sender, RoutedEventArgs e) => SystemStatus.Open("ms-settings:batterysaver");
     private void OnSystem(object sender, RoutedEventArgs e) => SystemStatus.OpenTaskManager();
     private void OnPrevious(object sender, RoutedEventArgs e) => _media.Previous();

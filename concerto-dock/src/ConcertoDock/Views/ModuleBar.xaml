@@ -173,6 +173,23 @@
             </StackPanel>
           </Button>
         </Border>
+
+        <Border x:Name="Air" Style="{StaticResource Card}">
+          <StackPanel Orientation="Horizontal">
+            <Button Style="{StaticResource Bare}" Click="OnWater">
+              <StackPanel Orientation="Horizontal">
+                <v:WaterFill x:Name="WaterGlass" Width="32" Height="46" Corner="10" Track="{DynamicResource Track}" />
+                <StackPanel Width="100" Margin="11,0,0,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="WaterTitle" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock x:Name="WaterNote" Style="{StaticResource Small}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </StackPanel>
+            </Button>
+            <Button x:Name="WaterAdd" Style="{StaticResource Round}" Width="30" Height="30" Click="OnDrink">
+              <Path Stroke="{DynamicResource Text}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0,5 H10 M5,0 V10" />
+            </Button>
+          </StackPanel>
+        </Border>
       </StackPanel>
     </StackPanel>
   </Grid>

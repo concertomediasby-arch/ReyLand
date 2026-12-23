@@ -13,7 +13,7 @@ namespace ConcertoDock.Views;
 
 public partial class SettingsWindow
 {
-    internal const string PrayerPage = "Jadwal salat", WeatherPage = "Cuaca";
+    internal const string PrayerPage = "Jadwal salat", WeatherPage = "Cuaca", WaterPage = "Air minum";
 
     private readonly List<string> _words = [];
     private int _groups;
@@ -40,7 +40,7 @@ public partial class SettingsWindow
         AddPage("PERANGKAT", "Notch", "Kapsul hitam di tepi atas layar.",
             "M3,2.5 H15 A1.5,1.5 0 0 1 16.5,4 V12 A1.5,1.5 0 0 1 15,13.5 H3 A1.5,1.5 0 0 1 1.5,12 V4 A1.5,1.5 0 0 1 3,2.5 Z M6,16.2 H12|M5.5,2.5 H12.5 V4 A2,2 0 0 1 10.5,6 H7.5 A2,2 0 0 1 5.5,4 Z",
             Card(null,
-                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, cuaca, rak file, clipboard, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
+                Switch("Tampilkan notch", "Berisi jam, musik, fokus, air minum, tugas, kalender, jadwal salat, cuaca, rak file, clipboard, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
                 Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),
@@ -68,7 +68,8 @@ public partial class SettingsWindow
                 Module(ModuleKind.Fokus, "Sisa waktu fokus, dengan tombol mulai dan jeda."),
                 Module(ModuleKind.Tugas, "Tugas berikutnya dan jumlah yang belum selesai."),
                 Module(ModuleKind.Salat, "Salat berikutnya dan hitungan mundurnya."),
-                Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di kotamu.")));
+                Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di kotamu."),
+                Module(ModuleKind.Air, "Jumlah minum hari ini, dengan tombol + untuk mencatat.")));
 
         AddPage("MEDIA", "Musik", "Lagu dari Spotify, browser, atau pemutar lain yang terbaca oleh Windows.",
             "M6.5,13.6 V4.2 L15,2.4 V11.8 M6.5,13.6 A2.3,1.9 0 1 1 1.9,13.6 A2.3,1.9 0 1 1 6.5,13.6 M15,11.8 A2.3,1.9 0 1 1 10.4,11.8 A2.3,1.9 0 1 1 15,11.8",
@@ -89,6 +90,21 @@ public partial class SettingsWindow
                 Choice("Istirahat panjang", $"Setelah {FocusTimer.RoundsPerLongBreak} kali fokus.", Minutes(15, 20, 30, 45), s => s.Focus.LongBreak, (s, m) => s.Focus = s.Focus with { LongBreak = m })),
             Card("Pengingat",
                 Switch("Bunyikan suara saat sesi selesai", "Kalau dimatikan, notch tetap terbuka sebentar sebagai tanda.", s => s.FocusSound, (s, on) => s.FocusSound = on)));
+
+        _words.Add("air putih gelas botol liter hidrasi haus water ingatkan");
+        AddPage("HARIAN", WaterPage, "Catat minum lewat halaman Air Minum di notch atau kartunya di dock.",
+            "M9,1.8 C9,1.8 3.6,7.8 3.6,11.2 A5.4,5.3 0 0 0 14.4,11.2 C14.4,7.8 9,1.8 9,1.8 Z M6.4,11.6 A2.7,2.6 0 0 0 8.6,14",
+            Card("Target",
+                Choice("Target harian", null, [.. WaterPlan.Goals.Select(ml => (WaterPlan.Liters(ml), ml))], s => s.Water.Goal, (s, ml) => s.Water.Goal = ml),
+                Choice("Sekali catat", "Isi gelas atau botol yang biasa kamu pakai.", [.. WaterPlan.Glasses.Select(ml => ($"{ml} ml", ml))], s => s.Water.Glass, (s, ml) => s.Water.Glass = ml)),
+            Card("Pengingat",
+                Switch("Ingatkan untuk minum", "Muncul satu baris di notch. Berhenti kalau target hari ini tercapai, dan menunggu selama ada aplikasi layar penuh.", s => s.Water.Remind, (s, on) => s.Water.Remind = on, s => s.ShowNotch),
+                Choice("Jarak pengingat", "Dihitung dari minum yang terakhir dicatat.", [("30 mnt", 30), ("1 jam", 60), ("1,5 jam", 90), ("2 jam", 120)], s => s.Water.Every, (s, m) => s.Water.Every = m, WaterReminds),
+                Choice("Mulai jam", null, Hours(WaterPlan.Starts), s => s.Water.From, (s, hour) => s.Water.From = hour, WaterReminds),
+                Choice("Sampai jam", null, Hours(WaterPlan.Ends), s => s.Water.Until, (s, hour) => s.Water.Until = hour, WaterReminds),
+                Switch("Bunyikan suara", "Kalau dimatikan, pengingatnya muncul tanpa suara.", s => s.Water.Sound, (s, on) => s.Water.Sound = on, WaterReminds)),
+            Card("Tampilan",
+                Module(ModuleKind.Air, "Jumlah minum hari ini di atas dock, dengan tombol + untuk mencatat.", "Tampilkan di baris modul")));
 
         _words.Add("sholat shalat solat ibadah azan adzan maghrib dzuhur dhuhur ashar subuh isya imsak");
         AddPage("HARIAN", PrayerPage, "Dihitung di laptop ini dengan kriteria Kemenag, tanpa internet.",
@@ -141,13 +157,15 @@ public partial class SettingsWindow
             "M16,9 A7,7 0 1 1 2,9 A7,7 0 1 1 16,9 Z M9,8.4 V12.6 M9,5.5 V5.6",
             Card(null,
                 Info("Concerto Dock", "Versi " + AppVersion),
-                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, kota, dan letak file di rak disimpan di satu folder. Riwayat clipboard hanya ada di memori. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
+                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, catatan minum hari ini, kota, dan letak file di rak disimpan di satu folder. Riwayat clipboard hanya ada di memori. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
                 ErrorRow(),
                 Info("Sumber data cuaca", "Open-Meteo.com, dengan lisensi CC BY 4.0."),
                 Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0)."),
                 Info("Font", "Inter, dengan lisensi SIL Open Font License 1.1.")));
     }
 
+    private static bool WaterReminds(DockSettings settings) => settings.Water.Remind && settings.ShowNotch;
+    private static (string, int)[] Hours(int[] options) => [.. options.Select(h => ($"{h:00}.00", h))];
     private static (string, int)[] Minutes(params int[] options) => [.. options.Select(m => ($"{m} mnt", m))];
 
     private void AddPage(string group, string title, string about, string icon, params UIElement[] parts)

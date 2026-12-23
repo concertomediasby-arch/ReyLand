@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using ConcertoDock.Core;
 
 namespace ConcertoDock.Views;
@@ -41,6 +42,93 @@ public sealed class Ring : FrameworkElement
             g.ArcTo(new(center.X + radius * Math.Sin(angle), center.Y - radius * Math.Cos(angle)), new(radius, radius), 0, angle > Math.PI, SweepDirection.Clockwise, true, false);
         }
         draw.DrawGeometry(null, pen, arc);
+    }
+}
+
+/// <summary>Wadah berisi air bergelombang: lingkaran di notch, gelas kecil di dock.</summary>
+public sealed class WaterFill : FrameworkElement
+{
+    public static readonly DependencyProperty ValueProperty = Ring.Register<WaterFill, double>(nameof(Value), 0);
+    public static readonly DependencyProperty TrackProperty = Ring.Register<WaterFill, Brush>(nameof(Track), Ring.Dim);
+    private static readonly DependencyProperty PhaseProperty = Ring.Register<WaterFill, double>("Phase", 0);
+
+    private static readonly Brush Front = Shade(Color.FromRgb(0x3F, 0x8E, 0xEC), Color.FromRgb(0x1C, 0x5C, 0xCB)), Back = Shade(Color.FromArgb(0xB0, 0x5F, 0xAE, 0xF2), Color.FromArgb(0xB0, 0x2F, 0x7A, 0xDE));
+
+    public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public Brush Track { get => (Brush)GetValue(TrackProperty); set => SetValue(TrackProperty, value); }
+
+    /// <summary>Lengkung sudut wadahnya. Kosong berarti lingkaran.</summary>
+    public double? Corner { get; set; }
+
+    /// <summary>Gelombangnya bergerak, hanya selama terlihat.</summary>
+    public bool Flowing { get; set; }
+
+    private AnimationClock? _flow;
+
+    public WaterFill() => IsVisibleChanged += (_, _) =>
+    {
+        // Melepas animasi yang berulang terus tidak menghentikan jamnya, jadi jamnya dihentikan sendiri.
+        // Tanpa ini gelombangnya tetap memakai CPU setelah notch ditutup.
+        _flow?.Controller.Remove();
+        _flow = null;
+        if (IsVisible && Flowing && SystemParameters.ClientAreaAnimation)
+        {
+            var wave = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(3.2)) { RepeatBehavior = RepeatBehavior.Forever };
+            Timeline.SetDesiredFrameRate(wave, 30);
+            _flow = wave.CreateClock();
+        }
+        ApplyAnimationClock(PhaseProperty, _flow);
+    };
+
+    private static LinearGradientBrush Shade(Color top, Color bottom)
+    {
+        var brush = new LinearGradientBrush(top, bottom, 90);
+        brush.Freeze();
+        return brush;
+    }
+
+    protected override void OnRender(DrawingContext draw)
+    {
+        double w = ActualWidth, h = ActualHeight, value = Math.Clamp(Value, 0, 1), phase = (double)GetValue(PhaseProperty);
+        if (w <= 0 || h <= 0) return;
+        double radius = Corner ?? Math.Min(w, h) / 2;
+        var box = new RectangleGeometry(new(0, 0, w, h), radius, radius);
+        draw.DrawGeometry(Track, null, box);
+        if (value <= 0) return;
+        draw.PushClip(box);
+        // Tidak pernah penuh sampai bibir, supaya gelombangnya tetap terlihat.
+        double top = h * (1 - value * 0.9), height = Math.Min(h * 0.045, h * value * 0.4);
+        draw.DrawGeometry(Back, null, Wave(top - height * 0.4, -phase + 0.45));
+        draw.DrawGeometry(Front, null, Wave(top + height * 0.6, phase));
+        draw.Pop();
+
+        StreamGeometry Wave(double level, double shift)
+        {
+            var shape = new StreamGeometry();
+            using (var g = shape.Open())
+            {
+                g.BeginFigure(new(0, h), true, true);
+                for (int i = 0; i <= 24; i++) g.LineTo(new(w * i / 24, level + height * Math.Sin((i / 24.0 + shift) * 2 * Math.PI)), true, true);
+                g.LineTo(new(w, h), true, false);
+            }
+            shape.Freeze();
+            return shape;
+        }
+    }
+}
+
+internal static class Motion
+{
+    private static readonly DependencyProperty TargetProperty = DependencyProperty.RegisterAttached("Target", typeof(double), typeof(Motion), new PropertyMetadata(double.NaN));
+
+    /// <summary>Bergerak halus ke nilai baru. Langsung di tempat kalau belum terlihat atau animasi Windows dimatikan.</summary>
+    public static void MoveTo(this FrameworkElement part, DependencyProperty property, double value)
+    {
+        bool still = !part.IsVisible || !SystemParameters.ClientAreaAnimation;
+        if (!still && (double)part.GetValue(TargetProperty) == value) return;
+        part.SetValue(TargetProperty, value);
+        part.BeginAnimation(property, still ? null : new DoubleAnimation(value, TimeSpan.FromMilliseconds(700)) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        if (still) part.SetValue(property, value);
     }
 }
 

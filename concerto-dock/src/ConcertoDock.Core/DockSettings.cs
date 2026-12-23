@@ -8,7 +8,7 @@ public enum DockTheme { Terang, Gelap, Windows }
 
 /// <summary>Kartu di baris modul, sesuai urutan tampilnya.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ModuleKind>))]
-public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas, Salat, Cuaca }
+public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas, Salat, Cuaca, Air }
 
 /// <summary>Seberapa besar ikon dock membesar di bawah kursor.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<MagnifyLevel>))]
@@ -67,6 +67,8 @@ public sealed class DockSettings
     public List<PinnedApp> Pins { get; set; } = [];
 
     public List<TodoItem> Tasks { get; set; } = [];
+
+    public WaterPlan Water { get; set; } = new();
 
     /// <summary>Letak file yang dititipkan di rak pada notch, yang terbaru di depan.</summary>
     public List<string> Shelf { get; set; } = [];
@@ -151,6 +153,7 @@ public sealed class SettingsStore(string path)
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
                 loaded.Shelf = (loaded.Shelf ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Take(Shelf.Limit).ToList();
                 loaded.Focus ??= new();
+                (loaded.Water ??= new()).Clean();
                 if (loaded.City is { IsValid: false }) loaded.City = null;
                 loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
                 if (!ClipHistory.Limits.Contains(loaded.ClipboardLimit)) loaded.ClipboardLimit = 20;

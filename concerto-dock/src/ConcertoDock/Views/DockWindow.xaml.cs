@@ -67,6 +67,8 @@ public partial class DockWindow : Window
         Modules.StartRequested += SystemStatus.OpenStart;
         Modules.AddRequested += OpenModuleMenu;
         Modules.PageRequested += OpenPage;
+        Modules.DrinkRequested += notch.Drink;
+        notch.WaterChanged += () => { if (Modules.IsVisible) Modules.UpdateWater(); _settingsWindow?.Sync(); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
         _watcher.Changed += Refresh;
         _tick.Tick += (_, _) => OnTick();
@@ -365,6 +367,7 @@ public partial class DockWindow : Window
         if (_notch.OpenPage(page)) return;
         if (page == NotchWindow.Page.Salat) OpenSettings(SettingsWindow.PrayerPage); // jadwal hari ini juga tertulis di sana
         else if (page == NotchWindow.Page.Cuaca) OpenSettings(SettingsWindow.WeatherPage);
+        else if (page == NotchWindow.Page.Air) OpenSettings(SettingsWindow.WaterPage);
         else SystemStatus.OpenNotifications();
     }
 
@@ -376,7 +379,7 @@ public partial class DockWindow : Window
     {
         [ModuleKind.Jam] = "Jam", [ModuleKind.Musik] = "Musik", [ModuleKind.Baterai] = "Baterai",
         [ModuleKind.Sistem] = "CPU dan RAM", [ModuleKind.Fokus] = "Fokus", [ModuleKind.Tugas] = "Tugas", [ModuleKind.Salat] = "Jadwal salat",
-        [ModuleKind.Cuaca] = "Cuaca",
+        [ModuleKind.Cuaca] = "Cuaca", [ModuleKind.Air] = "Air minum",
     };
 
     private void OpenDockMenu()
