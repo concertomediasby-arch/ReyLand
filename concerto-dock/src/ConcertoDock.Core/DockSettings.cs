@@ -10,6 +10,10 @@ public enum DockTheme { Terang, Gelap, Windows }
 [JsonConverter(typeof(JsonStringEnumConverter<ModuleKind>))]
 public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas }
 
+/// <summary>Seberapa besar ikon dock membesar di bawah kursor.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<MagnifyLevel>))]
+public enum MagnifyLevel { Mati, Kecil, Sedang, Besar }
+
 public sealed record TodoItem(Guid Id, string Text, bool Done);
 
 public sealed class DockSettings
@@ -21,6 +25,23 @@ public sealed class DockSettings
 
     /// <summary>Dock mengecil dan baris modul sembunyi saat jendela aktif menempati area dock.</summary>
     public bool ShrinkForWindows { get; set; } = true;
+
+    public MagnifyLevel Magnify { get; set; } = MagnifyLevel.Sedang;
+
+    /// <summary>Notch terbuka saat disentuh kursor. Kalau mati, notch dibuka dengan klik.</summary>
+    public bool NotchOnHover { get; set; } = true;
+
+    /// <summary>Notch menipis saat jendela memenuhi layar.</summary>
+    public bool SlimNotch { get; set; } = true;
+
+    /// <summary>Gambar lagu dan batang musik di notch yang tertutup.</summary>
+    public bool NotchMusic { get; set; } = true;
+
+    public FocusLengths Focus { get; set; } = new();
+    public bool FocusSound { get; set; } = true;
+
+    /// <summary>Tampilan gelap untuk jendela Pengaturan, terpisah dari tema dock.</summary>
+    public bool DarkSettings { get; set; } = true;
 
     public List<ModuleKind> Modules { get; set; } = [ModuleKind.Jam, ModuleKind.Musik, ModuleKind.Baterai, ModuleKind.Sistem];
     public List<PinnedApp> Pins { get; set; } = [];
@@ -47,6 +68,8 @@ public sealed class DockSettings
     }
 
     public void RemoveTask(Guid id) => Tasks.RemoveAll(t => t.Id == id);
+
+    public int ClearDoneTasks() => Tasks.RemoveAll(t => t.Done);
 
     public bool IsPinned(string key) => Pins.Any(p => p.Key == key);
 
@@ -83,6 +106,7 @@ public sealed class SettingsStore(string path)
             {
                 loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).ToList();
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
+                loaded.Focus ??= new();
                 loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }

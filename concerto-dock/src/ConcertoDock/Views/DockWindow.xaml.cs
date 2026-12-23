@@ -124,6 +124,8 @@ public partial class DockWindow : Window
         if (_settings.ReplaceTaskbar && peekAt < 0) _entries.Insert(_entries.IndexOf(_togglesTile) + 1, _peekTile);
         else if (!_settings.ReplaceTaskbar && peekAt >= 0) _entries.RemoveAt(peekAt);
         if (Modules.IsVisible) Modules.Update();
+        _notch.ApplySettings();
+        _settingsWindow?.Sync();
         _peek.Cancel();
         if (_settings.ReplaceTaskbar) WindowsTaskbar.Hide();
         else WindowsTaskbar.Restore();
@@ -135,11 +137,12 @@ public partial class DockWindow : Window
     {
         if (_settingsWindow is null)
         {
-            _settingsWindow = new SettingsWindow(_settings, Change);
-            _settingsWindow.Closed += (_, _) => { _settingsWindow = null; UpdateVisibility(); };
+            _settingsWindow = new SettingsWindow(_settings, this);
+            // Windows tidak selalu mengabarkan jendela milik sendiri yang ditutup, jadi dock diperbarui langsung.
+            _settingsWindow.Closed += (_, _) => { _settingsWindow = null; Dispatcher.BeginInvoke(Refresh); };
             _settingsWindow.Show();
-            UpdateVisibility();
         }
+        else if (_settingsWindow.WindowState == WindowState.Minimized) _settingsWindow.WindowState = WindowState.Normal;
         _settingsWindow.Activate();
     }
 
@@ -189,8 +192,6 @@ public partial class DockWindow : Window
         int half = (int)(Math.Min(width * scale, screen.Width) / 2), middle = (screen.Left + screen.Right) / 2;
         var zone = new PixelRect(middle - half, bottom - (int)(DockLayout.BigHeight(_settings.ShowModules) * scale), middle + half, bottom);
         _covered = _watcher.ForegroundOverlaps(zone) ?? _covered;
-        if (_settingsWindow is { IsVisible: true } own && Native.GetWindowRect(new WindowInteropHelper(own).Handle, out var rect)
-            && rect.ToPixelRect().Overlaps(zone)) return false;
         return !_covered;
     }
 
@@ -213,7 +214,7 @@ public partial class DockWindow : Window
         UpdateSize();
         bool fullscreen = _watcher.ForegroundIsFullscreen();
         _notch.SetHidden(fullscreen || !_settings.ShowNotch);
-        _notch.SetSlim(_watcher.ForegroundIsMaximized());
+        _notch.SetSlim(_settings.SlimNotch && _watcher.ForegroundIsMaximized());
         bool hide = _peek.IsActive || fullscreen;
         if (hide == _hidden) return;
         _hidden = hide;
@@ -282,10 +283,11 @@ public partial class DockWindow : Window
     {
         var shape = DockShape.Between(_size);
         double separators = _entries.Where(e => !e.Grows).Sum(e => e.BaseWidth);
-        double cell = DockLayout.CellSize(_entries.Count(e => e.Grows), SystemParameters.PrimaryScreenWidth - separators - SidePadding - 24, shape.Cell);
+        double grow = DockMagnify.MaxOf(_settings.Magnify), spare = (grow - 1) * DockMagnify.Radius; // tempat untuk ikon yang membesar
+        double cell = DockLayout.CellSize(_entries.Count(e => e.Grows), SystemParameters.PrimaryScreenWidth - separators - SidePadding - 24 - spare, shape.Cell);
         double icon = cell - shape.Pad;
         foreach (var entry in _entries) entry.SetSize(cell, icon, (shape.Height - icon) / 2);
-        var (scales, offset) = DockMagnify.Layout([.. _entries.Select(e => new DockMagnify.Slot(e.BaseWidth, e.Grows))], _mouse, _strength);
+        var (scales, offset) = DockMagnify.Layout([.. _entries.Select(e => new DockMagnify.Slot(e.BaseWidth, e.Grows))], _mouse, _strength, grow);
         for (int i = 0; i < scales.Length; i++) _entries[i].SetScale(scales[i]);
         Shift.X = offset;
 
@@ -350,7 +352,7 @@ public partial class DockWindow : Window
         OpenMenu(entries, (UIElement)sender);
     }
 
-    private void OpenPage(NotchWindow.Page page)
+    internal void OpenPage(NotchWindow.Page page)
     {
         if (!_notch.OpenPage(page)) SystemStatus.OpenNotifications();
     }
@@ -359,7 +361,7 @@ public partial class DockWindow : Window
     private void OpenModuleMenu() => OpenMenu(Enum.GetValues<ModuleKind>().Select(module =>
         Entry(ModuleNames[module], () => Change(s => s.ToggleModule(module)), _settings.Modules.Contains(module))), Modules.AddButton);
 
-    private static readonly Dictionary<ModuleKind, string> ModuleNames = new()
+    internal static readonly Dictionary<ModuleKind, string> ModuleNames = new()
     {
         [ModuleKind.Jam] = "Jam", [ModuleKind.Musik] = "Musik", [ModuleKind.Baterai] = "Baterai",
         [ModuleKind.Sistem] = "CPU dan RAM", [ModuleKind.Fokus] = "Fokus", [ModuleKind.Tugas] = "Tugas",

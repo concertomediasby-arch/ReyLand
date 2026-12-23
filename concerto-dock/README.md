@@ -5,6 +5,8 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Dock tema terang dan gelap](pratinjau/dock.png)
 ![Notch dan dock](pratinjau/desktop.png)
 ![Enam halaman notch](pratinjau/halaman.png)
+![Jendela Pengaturan](pratinjau/pengaturan.png)
+![Pengaturan tampilan terang](pratinjau/pengaturan-terang.png)
 
 Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu contoh.
 
@@ -32,6 +34,10 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 Dock mengecil jadi satu baris saat jendela aktif menempati areanya, misalnya jendela yang dimaksimalkan, supaya isinya tidak tertutup. Ini bisa dimatikan di Pengaturan. Di sana juga ada tombol untuk menyematkan aplikasi bawaan Windows.
 
 Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
+
+## Pengaturan
+
+Buka lewat tombol di kanan atas notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 

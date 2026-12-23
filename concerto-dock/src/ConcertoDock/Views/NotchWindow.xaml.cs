@@ -28,7 +28,7 @@ public partial class NotchWindow : Window
     private readonly DockSettings _settings;
     private readonly SettingsStore _store;
     private readonly MediaService _media;
-    private readonly FocusTimer _focus = new();
+    private readonly FocusTimer _focus;
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _hover = new() { Interval = TimeSpan.FromMilliseconds(220) };
     private readonly DispatcherTimer _leave = new();
@@ -47,6 +47,7 @@ public partial class NotchWindow : Window
         _settings = settings;
         _store = store;
         _media = media;
+        _focus = new(settings.Focus);
         InitializeComponent();
         BuildStatic();
 
@@ -120,6 +121,13 @@ public partial class NotchWindow : Window
 
     internal FocusTimer Timer => _focus;
 
+    internal void ApplySettings()
+    {
+        _focus.SetLengths(_settings.Focus);
+        UpdateBars();
+        if (_open) RefreshPage();
+    }
+
     /// <summary>Membuka halaman tertentu dari dock. False kalau notch sedang tidak ditampilkan.</summary>
     internal bool OpenPage(Page page)
     {
@@ -185,7 +193,7 @@ public partial class NotchWindow : Window
         FlareLeft.Visibility = FlareRight.Visibility = Shell.ActualHeight < 20 ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void OnEnter(object sender, MouseEventArgs e) { _leave.Stop(); if (!_open) _hover.Start(); }
+    private void OnEnter(object sender, MouseEventArgs e) { _leave.Stop(); if (!_open && _settings.NotchOnHover) _hover.Start(); }
     private void OnLeave(object sender, MouseEventArgs e) { _hover.Stop(); CloseAfter(TimeSpan.FromMilliseconds(450)); }
     private void OnShellClick(object sender, MouseButtonEventArgs e) => SetOpen(true);
 
@@ -253,7 +261,7 @@ public partial class NotchWindow : Window
         UpdateBattery();
         if (finished)
         {
-            SystemSounds.Asterisk.Play();
+            if (_settings.FocusSound) SystemSounds.Asterisk.Play();
             Show(Page.Fokus);
             if (!_hidden) { SetOpen(true); CloseAfter(TimeSpan.FromSeconds(6)); }
         }
@@ -343,7 +351,7 @@ public partial class NotchWindow : Window
 
     private void UpdateBars()
     {
-        bool playing = _media.Current?.Playing == true, room = !_focus.Running;
+        bool playing = _settings.NotchMusic && _media.Current?.Playing == true, room = !_focus.Running;
         ClosedArt.Visibility = playing ? Visibility.Visible : Visibility.Collapsed;
         ClosedBattery.Visibility = playing ? Visibility.Collapsed : Visibility.Visible;
         Bars.Visibility = playing && room ? Visibility.Visible : Visibility.Collapsed;
@@ -360,7 +368,7 @@ public partial class NotchWindow : Window
     {
         var now = DateTime.Now;
         FocusTime.Text = _focus.Remaining(now).ToString(@"mm\:ss");
-        FocusMeter.Segments = (int)FocusTimer.LengthOf(_focus.Phase).TotalMinutes;
+        FocusMeter.Segments = (int)Math.Min(30, _focus.Total.TotalMinutes);
         FocusMeter.Value = 1 - _focus.Progress(now);
         FocusStart.Content = _focus.Running ? "Jeda" : "Mulai";
         FocusDone.Text = $"{_focus.DoneToday} fokus selesai hari ini";

@@ -80,6 +80,7 @@ internal static class Native
     [DllImport("user32.dll")] public static extern bool GetWindowRect(nint hwnd, out RECT rect);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
+    [DllImport("user32.dll")] public static extern nint MonitorFromWindow(nint hwnd, uint flags);
     [DllImport("user32.dll")] public static extern nint MonitorFromPoint(POINT point, uint flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern bool GetMonitorInfoW(nint monitor, ref MONITORINFO info);
     [DllImport("user32.dll")] public static extern bool PostMessageW(nint hwnd, uint msg, nint w, nint l);
@@ -95,6 +96,7 @@ internal static class Native
     [DllImport("kernel32.dll")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
     [DllImport("kernel32.dll")] public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUS status);
     [DllImport("user32.dll")] public static extern bool LockWorkStation();
+    [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(nint hwnd, int attr, out int value, int size);
 
     [DllImport("kernel32.dll")] public static extern nint OpenProcess(uint access, bool inherit, uint pid);
@@ -123,10 +125,15 @@ internal static class Native
         return sb.ToString();
     }
 
-    public static (PixelRect Screen, PixelRect Work) PrimaryMonitor()
+    public static (PixelRect Screen, PixelRect Work) PrimaryMonitor() => Areas(MonitorFromPoint(default, 1));
+
+    /// <summary>Layar tempat jendela itu berada.</summary>
+    public static (PixelRect Screen, PixelRect Work) MonitorOf(nint hwnd) => Areas(MonitorFromWindow(hwnd, 2));
+
+    private static (PixelRect Screen, PixelRect Work) Areas(nint monitor)
     {
         var info = new MONITORINFO { Size = Marshal.SizeOf<MONITORINFO>() };
-        GetMonitorInfoW(MonitorFromPoint(default, 1), ref info);
+        GetMonitorInfoW(monitor, ref info);
         return (info.Monitor.ToPixelRect(), info.Work.ToPixelRect());
     }
 

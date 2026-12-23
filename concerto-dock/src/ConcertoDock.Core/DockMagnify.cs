@@ -7,6 +7,14 @@ namespace ConcertoDock.Core;
 public static class DockMagnify
 {
     public const double Max = 1.4;
+    public static double MaxOf(MagnifyLevel level) => level switch
+    {
+        MagnifyLevel.Mati => 1,
+        MagnifyLevel.Kecil => 1.2,
+        MagnifyLevel.Besar => 1.6,
+        _ => Max,
+    };
+
     public const double Radius = 110;
 
     public readonly record struct Slot(double Width, bool Grows = true);
@@ -16,7 +24,7 @@ public static class DockMagnify
 
     /// <param name="mouse">Posisi kursor dari tepi kiri baris dalam ukuran normal.</param>
     /// <param name="strength">0 = ukuran normal, 1 = pembesaran penuh.</param>
-    public static (double[] Scales, double Offset) Layout(IReadOnlyList<Slot> slots, double mouse, double strength)
+    public static (double[] Scales, double Offset) Layout(IReadOnlyList<Slot> slots, double mouse, double strength, double max = Max)
     {
         double total = slots.Sum(s => s.Width);
         mouse = Math.Clamp(mouse, 0, total);
@@ -25,7 +33,7 @@ public static class DockMagnify
         for (int i = 0; i < slots.Count; i++)
         {
             var (width, grows) = slots[i];
-            scales[i] = grows ? 1 + (Max - 1) * Falloff(Math.Abs(mouse - left - width / 2)) * strength : 1;
+            scales[i] = grows ? 1 + (max - 1) * Falloff(Math.Abs(mouse - left - width / 2)) * strength : 1;
             if (mouse >= left && mouse <= left + width) grownMouse = grownLeft + (mouse - left) * scales[i];
             left += width;
             grownLeft += width * scales[i];

@@ -26,7 +26,7 @@ internal sealed class WindowWatcher : IDisposable
 
     public event Action? Changed;
 
-    /// <summary>Jendela terakhir yang aktif, tidak termasuk dock sendiri dan taskbar.</summary>
+    /// <summary>Jendela terakhir yang aktif, tidak termasuk dock, notch, dan taskbar.</summary>
     public nint Foreground { get; private set; }
 
     public WindowWatcher()
@@ -69,7 +69,7 @@ internal sealed class WindowWatcher : IDisposable
     {
         if (hwnd == 0) return;
         Native.GetWindowThreadProcessId(hwnd, out uint pid);
-        if (pid == _ownPid || Native.ClassName(hwnd) == "Shell_TrayWnd") return;
+        if (Native.ClassName(hwnd) == "Shell_TrayWnd" || (pid == _ownPid && !IsAppWindow(hwnd, out _))) return;
         Foreground = hwnd;
     }
 
@@ -81,7 +81,6 @@ internal sealed class WindowWatcher : IDisposable
         {
             if (!IsAppWindow(hwnd, out string title)) return true;
             Native.GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == _ownPid) return true;
             var id = (hwnd, pid);
             if (!_identities.TryGetValue(id, out var app))
             {

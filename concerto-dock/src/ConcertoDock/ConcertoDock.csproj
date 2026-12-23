@@ -18,6 +18,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="app.ico" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
     <ProjectReference Include="..\ConcertoDock.Core\ConcertoDock.Core.csproj" />
   </ItemGroup>

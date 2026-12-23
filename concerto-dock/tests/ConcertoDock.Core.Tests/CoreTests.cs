@@ -156,6 +156,34 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void Pilihan_baru_tersimpan_dan_file_versi_lama_memakai_bawaan()
+    {
+        var store = new SettingsStore(File_);
+        store.Save(new() { Magnify = MagnifyLevel.Besar, DarkSettings = false, NotchOnHover = false, Focus = new(45, 10, 30) });
+        var s = store.Load()!;
+        Assert.Equal((MagnifyLevel.Besar, false, false, new FocusLengths(45, 10, 30)), (s.Magnify, s.DarkSettings, s.NotchOnHover, s.Focus));
+
+        File.WriteAllText(File_, """{ "Theme": "Terang", "Focus": null }""");
+        s = store.Load()!;
+        Assert.Equal(new FocusLengths(25, 5, 15), s.Focus);
+        Assert.True(s is { Magnify: MagnifyLevel.Sedang, NotchOnHover: true, SlimNotch: true, NotchMusic: true, FocusSound: true, DarkSettings: true });
+        File.WriteAllText(File_, """{ "Focus": { "Focus": 60 } }""");
+        Assert.Equal(new FocusLengths(60, 5, 15), store.Load()!.Focus);
+    }
+
+    [Fact]
+    public void Hanya_tugas_yang_selesai_yang_dihapus()
+    {
+        var s = new DockSettings();
+        s.AddTask("Satu");
+        s.AddTask("Dua");
+        s.ToggleTask(s.Tasks[0].Id);
+        Assert.Equal(1, s.ClearDoneTasks());
+        Assert.Equal("Dua", Assert.Single(s.Tasks).Text);
+        Assert.Equal(0, s.ClearDoneTasks());
+    }
+
+    [Fact]
     public void Pin_null_di_file_tidak_bikin_gagal()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(File_)!);
@@ -227,11 +255,46 @@ public class MagnifyTests
         Assert.Equal(1, DockMagnify.Layout(Row, 258, 1).Scales[6]);
         Assert.Equal(DockMagnify.Max, DockMagnify.Layout(Row, 21, 1).Scales[0], 6);
     }
+
+    [Fact]
+    public void Tingkat_pembesaran_bisa_dimatikan_atau_diperbesar()
+    {
+        Assert.All(DockMagnify.Layout(Row, 21, 1, DockMagnify.MaxOf(MagnifyLevel.Mati)).Scales, s => Assert.Equal(1, s));
+        double[] max = [.. Enum.GetValues<MagnifyLevel>().Select(l => DockMagnify.Layout(Row, 21, 1, DockMagnify.MaxOf(l)).Scales[0])];
+        Assert.Equal(max.Order(), max);
+        Assert.Equal(4, max.Distinct().Count());
+    }
 }
 
 public class FocusTimerTests
 {
     private static readonly DateTime T0 = new(2026, 12, 23, 9, 0, 0);
+
+    [Fact]
+    public void Lama_baru_langsung_dipakai_kecuali_timer_sudah_jalan()
+    {
+        var t = new FocusTimer(new(Focus: 45));
+        Assert.Equal(TimeSpan.FromMinutes(45), t.Remaining(T0));
+        t.SetLengths(new(Focus: 60, ShortBreak: 10));
+        Assert.Equal(TimeSpan.FromMinutes(60), t.Remaining(T0));
+        t.Toggle(T0);
+        t.SetLengths(new(Focus: 15, ShortBreak: 10));
+        Assert.Equal(TimeSpan.FromMinutes(50), t.Remaining(T0.AddMinutes(10)));
+        Assert.Equal(1.0 / 6, t.Progress(T0.AddMinutes(10)), 6);
+        t.Toggle(T0.AddMinutes(10));
+        t.SetLengths(new(Focus: 25, ShortBreak: 10));
+        Assert.Equal(TimeSpan.FromMinutes(50), t.Remaining(T0.AddMinutes(20)));
+        t.Toggle(T0.AddMinutes(20));
+        Assert.True(t.Tick(T0.AddMinutes(70)));
+        Assert.Equal(TimeSpan.FromMinutes(10), t.Remaining(T0));
+    }
+
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(-5, 1)]
+    [InlineData(9999, 180)]
+    public void Lama_yang_tidak_masuk_akal_dibatasi(int minutes, int expected) =>
+        Assert.Equal(TimeSpan.FromMinutes(expected), new FocusTimer(new(Focus: minutes)).Total);
 
     [Fact]
     public void Jeda_menyimpan_sisa_waktu()
