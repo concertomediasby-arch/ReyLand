@@ -59,6 +59,9 @@ public sealed class LevelMeter : FrameworkElement
     public Brush Track { get => (Brush)GetValue(TrackProperty); set => SetValue(TrackProperty, value); }
     public bool Editable { get; set; }
 
+    /// <summary>Batas lengkung sudut tiap segmen.</summary>
+    public double Corner { get; set; } = 5;
+
     public event Action<double>? Edited;
 
     protected override void OnRender(DrawingContext draw)
@@ -67,7 +70,7 @@ public sealed class LevelMeter : FrameworkElement
         if (w <= 0 || h <= 0) return;
         draw.DrawRectangle(Brushes.Transparent, null, new(0, 0, w, h)); // area klik
         double gap = Segments > 1 ? Math.Min(5, w / Segments * 0.28) : 0, cell = (w - gap * (Segments - 1)) / Segments;
-        double radius = Math.Min(5, Math.Min(cell, h) * (Segments > 1 ? 0.35 : 0.5));
+        double radius = Math.Min(Corner, Math.Min(cell, h) * (Segments > 1 ? 0.35 : 0.5));
         for (int i = 0; i < Segments; i++)
         {
             var box = new Rect(i * (cell + gap), 0, cell, h);
@@ -94,6 +97,44 @@ public sealed class LevelMeter : FrameworkElement
     private void Edit(MouseEventArgs e)
     {
         Value = Math.Clamp(e.GetPosition(this).X / ActualWidth, 0, 1);
+        Edited?.Invoke(Value);
+    }
+}
+
+/// <summary>Penggeser tegak seperti di Pusat Kontrol: isinya naik dari bawah, dan bisa diseret di mana saja.</summary>
+public sealed class TallSlider : FrameworkElement
+{
+    public static readonly DependencyProperty ValueProperty = Ring.Register<TallSlider, double>(nameof(Value), 0);
+    public static readonly DependencyProperty TrackProperty = Ring.Register<TallSlider, Brush>(nameof(Track), Ring.Dim);
+
+    public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public Brush Track { get => (Brush)GetValue(TrackProperty); set => SetValue(TrackProperty, value); }
+
+    public event Action<double>? Edited;
+
+    protected override void OnRender(DrawingContext draw)
+    {
+        double w = ActualWidth, h = ActualHeight, filled = h * Math.Clamp(Value, 0, 1);
+        if (w <= 0 || h <= 0) return;
+        draw.PushClip(new RectangleGeometry(new(0, 0, w, h), 24, 24));
+        draw.DrawRectangle(Track, null, new(0, 0, w, h));
+        draw.DrawRectangle(Brushes.White, null, new(0, h - filled, w, filled));
+        draw.Pop();
+    }
+
+    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+    {
+        CaptureMouse();
+        Edit(e);
+        e.Handled = true;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e) { if (IsMouseCaptured) Edit(e); }
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e) => ReleaseMouseCapture();
+
+    private void Edit(MouseEventArgs e)
+    {
+        Value = Math.Clamp(1 - e.GetPosition(this).Y / ActualHeight, 0, 1);
         Edited?.Invoke(Value);
     }
 }

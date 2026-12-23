@@ -351,6 +351,11 @@ public class MonthAndTaskTests
         Assert.Equal("Balas klien", s.Tasks[0].Text);
         s.ToggleTask(s.Tasks[0].Id);
         Assert.True(s.Tasks[0].Done);
+        Assert.True(s.RenameTask(s.Tasks[0].Id, " Balas klien baru "));
+        Assert.Equal(("Balas klien baru", true), (s.Tasks[0].Text, s.Tasks[0].Done));
+        Assert.False(s.RenameTask(s.Tasks[0].Id, "  "));
+        Assert.False(s.RenameTask(Guid.NewGuid(), "Lain"));
+        Assert.Equal("Balas klien baru", s.Tasks[0].Text);
         s.RemoveTask(s.Tasks[0].Id);
         Assert.Empty(s.Tasks);
     }

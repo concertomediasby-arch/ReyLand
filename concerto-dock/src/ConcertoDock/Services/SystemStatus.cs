@@ -1,9 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.IO;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using ConcertoDock.Interop;
 using Microsoft.Win32;
+using Windows.Devices.Radios;
 
 namespace ConcertoDock.Services;
 
@@ -69,6 +71,26 @@ internal static class SystemStatus
             foreach (object? com in (object?[])[endpoint, device, enumerator])
                 if (com is not null) Marshal.ReleaseComObject(com);
         }
+    }
+
+    /// <summary>Apakah Wi-Fi dan Bluetooth menyala. Null kalau alatnya tidak ada atau Windows tidak memberi tahu.</summary>
+    public static async Task<(bool? Wifi, bool? Bluetooth)> RadiosAsync()
+    {
+        try
+        {
+            var radios = await Radio.GetRadiosAsync();
+            return (IsOn(RadioKind.WiFi), IsOn(RadioKind.Bluetooth));
+
+            bool? IsOn(RadioKind kind) => radios.FirstOrDefault(r => r.Kind == kind) is { } radio ? radio.State == RadioState.On : null;
+        }
+        catch (Exception e) when (e is COMException or TypeLoadException or UnauthorizedAccessException or InvalidOperationException or NotImplementedException) { return (null, null); }
+    }
+
+    /// <summary>Ruang kosong di drive Windows dalam GB. Null kalau tidak terbaca.</summary>
+    public static long? FreeSpace()
+    {
+        try { return new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!).AvailableFreeSpace / (1L << 30); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }
     }
 
     public static void OpenStart() => Native.PressKeys(0x5B);

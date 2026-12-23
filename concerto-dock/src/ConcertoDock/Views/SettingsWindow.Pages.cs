@@ -42,6 +42,7 @@ public partial class SettingsWindow
                 Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
+                Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),
                 Switch("Tipiskan saat jendela memenuhi layar", "Supaya tab browser di belakangnya tetap bisa diklik.", s => s.SlimNotch, (s, on) => s.SlimNotch = on, s => s.ShowNotch)));
 
         AddPage("PERANGKAT", "Dock", "Baris ikon di bawah layar.",
@@ -116,7 +117,8 @@ public partial class SettingsWindow
                 Info("Concerto Dock", "Versi " + AppVersion),
                 ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, dan kota disimpan di satu folder. Tidak ada yang dikirim ke internet.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
                 ErrorRow(),
-                Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0).")));
+                Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0)."),
+                Info("Font", "Inter, dengan lisensi SIL Open Font License 1.1.")));
     }
 
     private static (string, int)[] Minutes(params int[] options) => [.. options.Select(m => ($"{m} mnt", m))];

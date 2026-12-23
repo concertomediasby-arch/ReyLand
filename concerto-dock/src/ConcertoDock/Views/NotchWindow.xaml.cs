@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Media;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -19,7 +20,11 @@ public partial class NotchWindow : Window
 {
     internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Kontrol }
 
-    private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, OpenWidth = 640, OpenHeight = 236;
+    private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, PanelWidth = 682, PanelHeight = 276, TabWidth = 41;
+
+    /// <summary>Skala panel terbuka setelah dibesarkan lewat tombol panah.</summary>
+    private const double LargeScale = 0.94;
+
     private const string SpeakerShape = "M0,5 H3 L7,1.5 V13.5 L3,10 H0 Z ";
 
     private static readonly CultureInfo Indonesia = CultureInfo.GetCultureInfo("id-ID");
@@ -35,10 +40,13 @@ public partial class NotchWindow : Window
     private readonly DispatcherTimer _bars = new() { Interval = TimeSpan.FromMilliseconds(260) };
     private readonly Random _random = new();
     private Page _page = Page.Beranda;
+    private bool _addingTask, _editingTasks;
+    private string? _focusTask;
     private DateOnly _month, _drawnDay;
     private DateTime _lastWheel;
     private DateTimeOffset _lastTick = DateTimeOffset.Now;
     private PrayerSchedule? _prayers;
+    private ControlTile _wifi = null!, _bluetooth = null!, _storage = null!;
     private nint _hwnd;
     private bool _open, _slim, _hidden;
 
@@ -53,16 +61,17 @@ public partial class NotchWindow : Window
         _focus = new(settings.Focus);
         InitializeComponent();
         BuildStatic();
+        ApplySize();
 
         _tick.Tick += (_, _) => OnTick();
         _hover.Tick += (_, _) => { _hover.Stop(); SetOpen(true); };
-        _leave.Tick += (_, _) => { _leave.Stop(); if (!Shell.IsMouseOver && !TaskInput.IsKeyboardFocused) SetOpen(false); };
+        _leave.Tick += (_, _) => { _leave.Stop(); if (!Shell.IsMouseOver && !Panel.IsKeyboardFocusWithin) SetOpen(false); };
         _bars.Tick += (_, _) => { foreach (Rectangle bar in Bars.Children) bar.Height = _random.Next(4, 14); };
         _media.Changed += UpdateMusic;
-        VolumeMeter.Edited += value => { SystemStatus.SetVolume((int)Math.Round(value * 100)); UpdateVolume(); };
+        VolumeSlider.Edited += value => { SystemStatus.SetVolume((int)Math.Round(value * 100)); UpdateVolume(); };
         Deactivated += (_, _) => { if (!Shell.IsMouseOver) SetOpen(false); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
-        Loaded += (_, _) => { OnTick(); UpdateMusic(); Show(_page); Place(); _tick.Start(); };
+        Loaded += (_, _) => { ApplySize(); OnTick(); UpdateMusic(); Show(_page); Place(); _tick.Start(); };
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -72,43 +81,73 @@ public partial class NotchWindow : Window
         OverlayWindow.MakeOverlay(_hwnd);
     }
 
+    protected override void OnDpiChanged(DpiScale old, DpiScale now)
+    {
+        base.OnDpiChanged(old, now);
+        ApplySize();
+    }
+
     private void BuildStatic()
     {
-        for (int i = 0; i < 4; i++) Bars.Children.Add(new Rectangle { Width = 3, Height = 6, RadiusX = 1.5, RadiusY = 1.5, Margin = new(1, 0, 1, 0), Fill = Brush("Amber"), VerticalAlignment = VerticalAlignment.Center });
+        for (int i = 0; i < 4; i++) Bars.Children.Add(new Rectangle { Width = 3, Height = 6, RadiusX = 1.5, RadiusY = 1.5, Margin = new(1, 0, 1, 0), Fill = Brush("Pink"), VerticalAlignment = VerticalAlignment.Center });
 
         foreach (var page in Enum.GetValues<Page>())
         {
-            var dot = new Button { Style = (Style)FindResource("Flat"), Height = 16, Padding = new(4, 0, 4, 0), ToolTip = page.ToString(), Content = new Border { Height = 6, Width = 6, CornerRadius = new(3) } };
-            System.Windows.Automation.AutomationProperties.SetName(dot, page.ToString());
-            dot.Click += (_, _) => Show(page);
-            Dots.Children.Add(dot);
+            var (first, second, icon, _) = About(page);
+            string name = $"{first} {second}".Trim();
+            var tab = new Button { Style = (Style)FindResource("Flat"), Width = TabWidth, Tag = new CornerRadius(12), ToolTip = name, Content = new Path { Style = (Style)FindResource("Solid"), Data = icon } };
+            System.Windows.Automation.AutomationProperties.SetName(tab, name);
+            tab.Click += (_, _) => Show(page);
+            Tabs.Children.Add(tab);
         }
+        GearIcon.Data = NotchIcons.Gear;
 
         foreach (var phase in Enum.GetValues<FocusPhase>())
         {
-            var tab = new Button { Style = (Style)FindResource("Flat"), Height = 28, Padding = new(12, 0, 12, 0), Margin = new(0, 0, 4, 0), Content = PhaseNames[(int)phase] };
-            tab.Click += (_, _) => { _focus.Select(phase); UpdateFocus(); };
+            var tab = new Button { Style = (Style)FindResource("Flat"), Padding = new(13, 0, 13, 0), FontSize = 15.5, Tag = new CornerRadius(15), Content = PhaseNames[(int)phase] };
+            tab.Click += (_, _) => { _focus.Select(phase); _focusTask = null; UpdateFocus(); };
             Phases.Children.Add(tab);
         }
 
-        AddControl("Wi-Fi", "M0.5,5 A10,10 0 0 1 14.5,5 M3,8 A6.5,6.5 0 0 1 12,8 M5.8,10.9 A2.6,2.6 0 0 1 9.2,10.9", () => SystemStatus.Open("ms-settings:network-wifi"));
-        AddControl("Bluetooth", "M1,4 L9,11 L5,14.5 V0.5 L9,4 L1,11", () => SystemStatus.Open("ms-settings:bluetooth"));
-        AddControl("Layar", "M0,1 H15 V10.5 H0 Z M7.5,10.5 V14 M4,14 H11", () => SystemStatus.Open("ms-settings:display"));
-        AddControl("Notifikasi", "M2,10.5 C3.5,9 3,7 3,5.5 A4.5,4.5 0 0 1 12,5.5 C12,7 11.5,9 13,10.5 Z M6,13.5 H9", SystemStatus.OpenNotifications);
-        AddControl("Tangkap layar", "M3,0 V11 H14 M0,3 H11 V14", SystemStatus.TakeScreenshot);
-        AddControl("Kunci laptop", "M1,6.5 H12 V14 H1 Z M3.5,6.5 V4 A3,3 0 0 1 9.5,4 V6.5", SystemStatus.Lock);
-        AddControl("Setelan cepat", "M0,3 H7 M11,3 H15 M9,1 V5 M0,10 H3 M7,10 H15 M5,8 V12", SystemStatus.OpenQuickSettings);
-        AddControl("Penyimpanan", "M1,2 H14 V7 H1 Z M1,8.5 H14 V13.5 H1 Z M11,4.5 H11.5 M11,11 H11.5", () => SystemStatus.Open("ms-settings:storagesense"));
+        // Dua baris kartu, ditambah tombol kecil di kanan bawah.
+        ControlsTop.Children.Add(_wifi = Tile("Wi-Fi", "M0.5,5 A10,10 0 0 1 14.5,5 M3,8 A6.5,6.5 0 0 1 12,8 M5.8,10.9 A2.6,2.6 0 0 1 9.2,10.9", () => SystemStatus.Open("ms-settings:network-wifi")));
+        ControlsTop.Children.Add(_bluetooth = Tile("Bluetooth", "M1,4 L9,11 L5,14.5 V0.5 L9,4 L1,11", () => SystemStatus.Open("ms-settings:bluetooth")));
+        ControlsTop.Children.Add(Tile("Notifikasi", "M2,10.5 C3.5,9 3,7 3,5.5 A4.5,4.5 0 0 1 12,5.5 C12,7 11.5,9 13,10.5 Z M6,13.5 H9", SystemStatus.OpenNotifications, "Buka panel"));
+        ControlsBottom.Children.Add(Tile("Layar", "M0,1 H15 V10.5 H0 Z M7.5,10.5 V14 M4,14 H11", () => SystemStatus.Open("ms-settings:display"), "Setelan layar"));
+        ControlsBottom.Children.Add(_storage = Tile("Penyimpanan", "M1,2 H14 V7 H1 Z M1,8.5 H14 V13.5 H1 Z M11,4.5 H11.5 M11,11 H11.5", () => SystemStatus.Open("ms-settings:storagesense")));
+        var small = new UniformGrid { Rows = 1 };
+        AddSmall("Kunci laptop", "M1,6.5 H12 V14 H1 Z M3.5,6.5 V4 A3,3 0 0 1 9.5,4 V6.5", SystemStatus.Lock);
+        AddSmall("Tangkap layar", "M3,0 V11 H14 M0,3 H11 V14", SystemStatus.TakeScreenshot);
+        AddSmall("Setelan cepat", "M0,3 H7 M11,3 H15 M9,1 V5 M0,10 H3 M7,10 H15 M5,8 V12", SystemStatus.OpenQuickSettings);
+        ControlsBottom.Children.Add(small);
 
-        void AddControl(string name, string shape, Action run)
+        ControlTile Tile(string name, string shape, Action run, string note = "Buka setelan")
         {
-            var icon = new Path { Style = (Style)FindResource("Icon"), Data = Geometry.Parse(shape), Width = 18 };
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, new TextBlock { Text = name, FontSize = 12, Margin = new(9, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } } };
-            var button = new Button { Style = (Style)FindResource("CardButton"), Margin = new(4), Padding = new(12, 0, 6, 0), HorizontalContentAlignment = HorizontalAlignment.Left, Content = row };
-            button.Click += (_, _) => { run(); SetOpen(false); };
-            Controls.Children.Add(button);
+            var tile = new ControlTile(name, Geometry.Parse(shape), note, (Style)FindResource("Icon")) { Style = (Style)FindResource("Flat"), Background = Brush("Chip"), Margin = new(5, 0, 5, 0), Tag = new CornerRadius(24) };
+            tile.Click += (_, _) => { SetOpen(false); run(); };
+            return tile;
+        }
+
+        void AddSmall(string name, string shape, Action run)
+        {
+            var button = new Button { Style = (Style)FindResource("Flat"), Background = Brush("Chip"), Margin = new(5, 0, 5, 0), Tag = new CornerRadius(24), ToolTip = name, Content = new Path { Style = (Style)FindResource("Icon"), Data = Geometry.Parse(shape) } };
+            System.Windows.Automation.AutomationProperties.SetName(button, name);
+            button.Click += (_, _) => { SetOpen(false); run(); };
+            small.Children.Add(button);
         }
     }
+
+    /// <summary>Judul (bagian kedua berwarna), ikon di bar, dan warna khas tiap halaman.</summary>
+    private static (string First, string Second, Geometry Icon, string Color) About(Page page) => page switch
+    {
+        Page.Beranda => ("Beranda", "", NotchIcons.Home, "Blue"),
+        Page.Musik => ("Musik", "", NotchIcons.Music, "Pink"),
+        Page.Fokus => ("Fokus", "", NotchIcons.Stopwatch, "Orange"),
+        Page.Tugas => ("Daftar", "Tugas", NotchIcons.Tasks, "Green"),
+        Page.Kalender => ("Kalender", "", NotchIcons.Calendar, "Red"),
+        Page.Salat => ("Jadwal", "Salat", NotchIcons.Moon, "Teal"),
+        _ => ("Pusat", "Kontrol", NotchIcons.Sliders, "Purple"),
+    };
 
     private Brush Brush(string key) => (Brush)FindResource(key);
 
@@ -138,7 +177,27 @@ public partial class NotchWindow : Window
     {
         _focus.SetLengths(_settings.Focus);
         UpdateBars();
+        ApplySize();
         if (_open) RefreshPage();
+    }
+
+    private void ApplySize()
+    {
+        // Ringkas: satu titik kanvas per piksel layar, tapi tidak lebih kecil dari ukuran di layar 150%.
+        double scale = _settings.LargeNotch ? LargeScale : Math.Clamp(1 / VisualTreeHelper.GetDpi(this).DpiScaleX, 2 / 3.0, 0.8);
+        SizeIcon.Data = _settings.LargeNotch ? NotchIcons.Shrink : NotchIcons.Grow;
+        SizeButton.ToolTip = _settings.LargeNotch ? "Kecilkan panel" : "Besarkan panel";
+        System.Windows.Automation.AutomationProperties.SetName(SizeButton, (string)SizeButton.ToolTip);
+        if (scale == PanelScale.ScaleX) return;
+        PanelScale.ScaleX = PanelScale.ScaleY = scale;
+        if (_open) Morph();
+    }
+
+    private void OnSize(object sender, RoutedEventArgs e)
+    {
+        _settings.LargeNotch = !_settings.LargeNotch;
+        _store.Save(_settings);
+        ApplySize();
     }
 
     /// <summary>Membuka halaman tertentu dari dock. False kalau notch sedang tidak ditampilkan.</summary>
@@ -174,13 +233,17 @@ public partial class NotchWindow : Window
         if (open == _open) return;
         _open = open;
         if (open) RefreshPage();
-        else Keyboard.ClearFocus();
+        else
+        {
+            Keyboard.ClearFocus();
+            _addingTask = _editingTasks = false;
+        }
         Morph();
     }
 
     private void Morph()
     {
-        var (width, height) = _open ? (OpenWidth, OpenHeight) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
+        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, PanelHeight * PanelScale.ScaleY) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
         var time = TimeSpan.FromMilliseconds(_open ? 420 : 300);
         IEasingFunction ease = _open ? new BackEase { Amplitude = 0.22, EasingMode = EasingMode.EaseOut } : new CubicEase { EasingMode = EasingMode.EaseOut };
         bool still = !SystemParameters.ClientAreaAnimation; // pengguna mematikan animasi di Windows
@@ -200,8 +263,8 @@ public partial class NotchWindow : Window
 
     private void OnShellSize(object sender, SizeChangedEventArgs e)
     {
-        double grown = Math.Clamp((Shell.ActualHeight - ClosedHeight) / (OpenHeight - ClosedHeight), 0, 1);
-        double radius = Math.Min(14 + 20 * grown, Shell.ActualHeight / 2 + 1);
+        double scale = PanelScale.ScaleY, grown = Math.Clamp((Shell.ActualHeight - ClosedHeight) / (PanelHeight * scale - ClosedHeight), 0, 1);
+        double radius = Math.Min(14 + (50 * scale - 14) * grown, Shell.ActualHeight / 2 + 1);
         Shell.CornerRadius = new(0, 0, radius, radius);
         FlareLeft.Visibility = FlareRight.Visibility = Shell.ActualHeight < 20 ? Visibility.Collapsed : Visibility.Visible;
     }
@@ -222,27 +285,42 @@ public partial class NotchWindow : Window
         // Touchpad mengirim banyak langkah sekaligus; satu gerakan cukup satu halaman.
         if (!_open || DateTime.Now - _lastWheel < TimeSpan.FromMilliseconds(260)) return;
         _lastWheel = DateTime.Now;
+        Step(e.Delta < 0 ? 1 : -1);
+    }
+
+    private void OnPreviousPage(object sender, RoutedEventArgs e) => Step(-1);
+    private void OnNextPage(object sender, RoutedEventArgs e) => Step(1);
+
+    private void Step(int by)
+    {
         int count = Enum.GetValues<Page>().Length;
-        Show((Page)(((int)_page + (e.Delta < 0 ? 1 : count - 1)) % count));
+        Show((Page)(((int)_page + by + count) % count));
     }
 
     // ---- Halaman ----
 
     private void Show(Page page)
     {
+        bool changed = page != _page, animate = changed && _open && SystemParameters.ClientAreaAnimation;
         _page = page;
-        PageTitle.Text = page.ToString();
+        var (first, second, _, color) = About(page);
+        TitleFirst.Text = second.Length == 0 ? first : first + " ";
+        TitleSecond.Text = second;
+        TitleSecond.Foreground = Brush(color);
         for (int i = 0; i < Pages.Children.Count; i++)
         {
             bool current = i == (int)page;
             Pages.Children[i].Visibility = current ? Visibility.Visible : Visibility.Collapsed;
-            var dot = (Border)((Button)Dots.Children[i]).Content;
-            dot.Width = current ? 22 : 6;
-            dot.Background = current ? Brushes.White : new SolidColorBrush(Color.FromArgb(0x59, 255, 255, 255));
+            ((Path)((Button)Tabs.Children[i]).Content).Fill = Brush(current ? color : "Soft");
         }
+        var time = animate ? TimeSpan.FromMilliseconds(240) : TimeSpan.Zero;
+        TabShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(TabWidth * (int)page, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+        if (animate) Pages.Children[(int)page].BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
         if (page != Page.Tugas) Keyboard.ClearFocus();
+        if (changed) _addingTask = _editingTasks = false;
         _month = DateOnly.FromDateTime(DateTime.Now);
         RefreshPage();
+        if (page == Page.Kontrol) _ = UpdateTilesAsync();
     }
 
     private void RefreshPage()
@@ -269,19 +347,23 @@ public partial class NotchWindow : Window
         if (DateOnly.FromDateTime(now) != _drawnDay)
         {
             _drawnDay = DateOnly.FromDateTime(now);
-            OpenDate.Text = now.ToString("ddd, d MMM yyyy", Indonesia);
+            OpenDate.Text = now.ToString("ddd d MMM yyyy", Indonesia);
             RefreshPage();
         }
         UpdateBattery();
         var moment = new DateTimeOffset(now);
         if (Prayers?.Due(_lastTick, moment, _settings.PrayerReminder) is not null) Alert(Page.Salat, _settings.PrayerSound);
         _lastTick = moment;
-        if (finished) Alert(Page.Fokus, _settings.FocusSound);
+        if (finished)
+        {
+            _focusTask = null;
+            Alert(Page.Fokus, _settings.FocusSound);
+        }
         if (!_open) return;
         if (_page is Page.Beranda or Page.Musik) UpdateProgress();
         if (_page == Page.Fokus) UpdateFocus();
         if (_page == Page.Salat) UpdatePrayers();
-        if (_page == Page.Kontrol && !VolumeMeter.IsMouseCaptured) UpdateVolume();
+        if (_page == Page.Kontrol && !VolumeSlider.IsMouseCaptured) UpdateVolume();
         Place();
     }
 
@@ -300,7 +382,7 @@ public partial class NotchWindow : Window
     private void UpdateBattery()
     {
         var battery = SystemStatus.Battery();
-        var color = Brush(battery is ( <= 20, false) ? "Coral" : "Mint");
+        var color = Brush(battery is ( <= 20, false) ? "Red" : "Green");
         foreach (var ring in (Ring[])[ClosedBattery, OpenBattery, HomeBattery])
         {
             ring.Value = (battery?.Percent ?? 100) / 100.0;
@@ -315,32 +397,44 @@ public partial class NotchWindow : Window
     private void UpdateHome()
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
+        HomeMonth.Text = today.ToString("MMM", Indonesia);
         Week.Children.Clear();
         for (int i = -2; i <= 2; i++)
         {
             var day = today.AddDays(i);
             bool now = i == 0;
-            Week.Children.Add(new StackPanel
+            Week.Children.Add(new Grid
             {
+                Height = 52,
                 Children =
                 {
-                    new TextBlock { Text = day.ToString("ddd", Indonesia), FontSize = 11, Foreground = Brush(now ? "Sky" : "Soft"), HorizontalAlignment = HorizontalAlignment.Center },
-                    new TextBlock { Text = day.Day.ToString(), FontSize = now ? 22 : 16, FontWeight = now ? FontWeights.Bold : FontWeights.Normal, Foreground = now ? Brushes.White : Brush("Soft"), HorizontalAlignment = HorizontalAlignment.Center, Height = 30, Padding = new(0, now ? 0 : 5, 0, 0) },
+                    new TextBlock { Text = now ? day.ToString("ddd", Indonesia).ToUpper(Indonesia) : "", FontSize = 11.5, FontWeight = FontWeights.Bold, Foreground = Brush("Blue"), HorizontalAlignment = HorizontalAlignment.Center },
+                    new TextBlock { Text = day.Day.ToString(), FontSize = now ? 23 : 16.5, FontWeight = now ? FontWeights.Bold : FontWeights.Normal, Foreground = Brush(now ? "Blue" : "Soft"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+                    new Ellipse { Width = 5, Height = 5, Fill = now ? Brush("Blue") : null, VerticalAlignment = VerticalAlignment.Bottom },
                 },
             });
         }
-
-        HomeTasks.Children.Clear();
-        var open = _settings.Tasks.Where(t => !t.Done).Take(2).ToList();
-        foreach (var task in open)
-            HomeTasks.Children.Add(new DockPanel
-            {
-                Margin = new(0, 0, 0, 6),
-                Children = { new Ellipse { Width = 7, Height = 7, Fill = Brush("Mint"), Margin = new(2, 1, 9, 0) }, new TextBlock { Text = task.Text, TextTrimming = TextTrimming.CharacterEllipsis } },
-            });
-        var link = new Button { Style = (Style)FindResource("Flat"), Foreground = Brush("Sky"), Height = 26, Padding = new(8, 0, 8, 0), Margin = new(-8, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Content = open.Count == 0 ? "Tambah tugas" : "Lihat semua tugas" };
+        FillAgenda(HomeAgenda, 2);
+        var link = new Button { Style = (Style)FindResource("Flat"), Foreground = Brush("Blue"), FontSize = 15.5, FontWeight = FontWeights.SemiBold, Height = 28, Padding = new(10, 0, 10, 0), Margin = new(-10, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Content = "Buka tugas →" };
         link.Click += (_, _) => Show(Page.Tugas);
-        HomeTasks.Children.Add(link);
+        HomeAgenda.Children.Add(link);
+    }
+
+    /// <summary>Salat berikutnya kalau kotanya sudah dipilih, lalu tugas yang belum selesai.</summary>
+    private void FillAgenda(Panel list, int max)
+    {
+        list.Children.Clear();
+        if (Prayers?.Next(DateTimeOffset.Now) is { } next) Add("Teal", next.Prayer.ToString(), Hour(next.Time));
+        foreach (var task in _settings.Tasks.Where(t => !t.Done).Take(max - list.Children.Count).ToList()) Add("Green", task.Text, null);
+        if (list.Children.Count == 0) list.Children.Add(new TextBlock { Text = "Tidak ada tugas tersisa", FontSize = 16, Foreground = Brush("Soft"), Margin = new(0, 0, 0, 7) });
+
+        void Add(string color, string text, string? time)
+        {
+            var row = new DockPanel { Margin = new(0, 0, 0, 7), Children = { new Border { Width = 4, Height = 18, CornerRadius = new(2), Background = Brush(color), Margin = new(1, 0, 10, 0) } } };
+            if (time is not null) row.Children.Add(new TextBlock { Text = time, FontSize = 16, FontWeight = FontWeights.SemiBold, Foreground = Brush(color), Margin = new(0, 0, 9, 0) });
+            row.Children.Add(new TextBlock { Text = text, FontSize = 16, FontWeight = FontWeights.Medium, TextTrimming = TextTrimming.CharacterEllipsis });
+            list.Children.Add(row);
+        }
     }
 
     // Musik
@@ -356,7 +450,7 @@ public partial class NotchWindow : Window
         MusicTitle.Text = track?.Title;
         MusicArtist.Text = track?.Artist;
         HomePlay.Data = MusicPlay.Data = (Geometry)FindResource(track?.Playing == true ? "PauseShape" : "PlayShape");
-        Brush art = track?.Art is { } image ? new ImageBrush(image) { Stretch = Stretch.UniformToFill } : Brush("Card");
+        Brush art = track?.Art is { } image ? new ImageBrush(image) { Stretch = Stretch.UniformToFill } : Brush("Chip");
         HomeArt.Background = MusicArt.Background = ClosedArt.Background = art;
         UpdateProgress();
         UpdateBars();
@@ -390,52 +484,111 @@ public partial class NotchWindow : Window
     private void UpdateFocus()
     {
         var now = DateTime.Now;
-        FocusTime.Text = _focus.Remaining(now).ToString(@"mm\:ss");
-        FocusMeter.Segments = (int)Math.Min(30, _focus.Total.TotalMinutes);
-        FocusMeter.Value = 1 - _focus.Progress(now);
+        // Garisnya selalu kelipatan satu jam, jadi 25 menit mengisi 5 dari 12 kotak.
+        double hours = Math.Ceiling(_focus.Total.TotalHours);
+        FocusTime.Text = _focus.Remaining(now).ToString(_focus.Total.TotalHours > 1 ? @"h\:mm\:ss" : @"mm\:ss");
+        FocusMeter.Value = _focus.Remaining(now).TotalHours / hours;
         FocusStart.Content = _focus.Running ? "Jeda" : "Mulai";
-        FocusDone.Text = $"{_focus.DoneToday} fokus selesai hari ini";
+        FocusNote.Text = _focusTask ?? PhaseNames[(int)_focus.Phase];
         for (int i = 0; i < Phases.Children.Count; i++)
         {
             var tab = (Button)Phases.Children[i];
             bool current = i == (int)_focus.Phase;
-            tab.Foreground = current ? Brush("Coral") : Brush("Soft");
+            tab.Background = current ? new SolidColorBrush(Color.FromRgb(0x5B, 0x5B, 0x62)) : Brushes.Transparent;
+            tab.Foreground = current ? Brushes.White : Brush("Soft");
             tab.FontWeight = current ? FontWeights.SemiBold : FontWeights.Normal;
         }
+
+        FocusScale.Children.Clear();
+        for (int i = 1; i <= 4; i++) FocusScale.Children.Add(new TextBlock { Text = $"{hours * 15 * i:0}", FontSize = 14, FontWeight = FontWeights.SemiBold, Foreground = Brush("Soft"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new(0, 0, 8, 0) });
+
+        FocusStats.Children.Clear();
+        AddStat("Istirahat", $"{_settings.Focus.ShortBreak} mnt");
+        AddStat("Istirahat panjang", $"{_settings.Focus.LongBreak} mnt");
+        AddStat("Ke istirahat panjang", $"{FocusTimer.RoundsPerLongBreak - _focus.DoneToday % FocusTimer.RoundsPerLongBreak} fokus");
+        AddStat("Selesai hari ini", _focus.DoneToday.ToString());
+
+        void AddStat(string name, string value) => FocusStats.Children.Add(new StackPanel
+        {
+            Children =
+            {
+                new TextBlock { Text = name, FontSize = 14.5, Foreground = Brush("Soft") },
+                new TextBlock { Text = value, FontSize = 17, FontWeight = FontWeights.SemiBold, Foreground = Brush("Orange") },
+            },
+        });
     }
 
     private void OnFocusToggle(object sender, RoutedEventArgs e) { _focus.Toggle(DateTime.Now); UpdateFocus(); }
-    private void OnFocusReset(object sender, RoutedEventArgs e) { _focus.Select(_focus.Phase); UpdateFocus(); }
+    private void OnFocusReset(object sender, RoutedEventArgs e) { _focus.Select(_focus.Phase); _focusTask = null; UpdateFocus(); }
+
+    /// <summary>Memulai fokus dari sebuah tugas; namanya tampil di bawah hitungan waktu.</summary>
+    private void FocusOn(TodoItem task)
+    {
+        _focus.Select(FocusPhase.Focus);
+        _focus.Toggle(DateTime.Now);
+        _focusTask = task.Text;
+        Show(Page.Fokus);
+    }
 
     // Tugas
 
     private void UpdateTasks()
     {
         int done = _settings.Tasks.Count(t => t.Done), all = _settings.Tasks.Count;
+        if (all == 0) _editingTasks = false;
         TaskCount.Text = $"{done}/{all}";
         TaskRing.Value = all == 0 ? 0 : (double)done / all;
+        TaskEmpty.Visibility = all == 0 && !_addingTask ? Visibility.Visible : Visibility.Collapsed;
+        TaskEntry.Visibility = _addingTask ? Visibility.Visible : Visibility.Collapsed;
+        TaskAddIcon.Data = NotchIcons.Plus;
+        TaskEditIcon.Data = _editingTasks ? NotchIcons.Check : NotchIcons.Pencil;
+        TaskEdit.ToolTip = _editingTasks ? "Selesai mengubah" : "Ubah daftar";
+        System.Windows.Automation.AutomationProperties.SetName(TaskEdit, (string)TaskEdit.ToolTip);
+        TaskEdit.IsEnabled = all > 0;
+        TaskEdit.Opacity = all > 0 ? 1 : 0.45;
         TaskList.Children.Clear();
-        if (all == 0) TaskList.Children.Add(new TextBlock { Text = "Belum ada tugas. Tulis yang pertama di bawah.", Foreground = Brush("Soft"), Margin = new(4, 34, 0, 0) });
-        foreach (var task in _settings.Tasks.OrderBy(t => t.Done))
+        foreach (var task in _settings.Tasks.OrderBy(t => t.Done)) TaskList.Children.Add(_editingTasks ? EditRow(task) : TaskRow(task));
+    }
+
+    private Grid TaskRow(TodoItem task)
+    {
+        var check = new Grid
         {
-            var check = new Grid
+            Width = 24, Height = 24,
+            Children =
             {
-                Width = 20, Height = 20,
-                Children =
-                {
-                    new Ellipse { Stroke = Brush(task.Done ? "Mint" : "Soft"), StrokeThickness = 1.8, Fill = task.Done ? Brush("Mint") : null },
-                    new Path { Style = (Style)FindResource("Icon"), Stroke = Brushes.Black, StrokeThickness = 2, Data = Geometry.Parse("M0,3.5 L3,6.5 L8.5,0"), Visibility = task.Done ? Visibility.Visible : Visibility.Collapsed },
-                },
-            };
-            var text = new TextBlock { Text = task.Text, Margin = new(11, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = task.Done ? Brush("Soft") : Brushes.White, TextDecorations = task.Done ? TextDecorations.Strikethrough : null };
-            var toggle = new Button { Style = (Style)FindResource("CardButton"), Height = 34, Padding = new(10, 0, 8, 0), HorizontalContentAlignment = HorizontalAlignment.Left, ToolTip = task.Text, Content = new DockPanel { Children = { check, text } } };
-            toggle.Click += (_, _) => EditTasks(s => s.ToggleTask(task.Id));
-            var remove = new Button { Style = (Style)FindResource("Flat"), Width = 34, Height = 34, ToolTip = "Hapus tugas", Content = new Path { Style = (Style)FindResource("Icon"), Stroke = Brush("Soft"), Data = Geometry.Parse("M0,0 L8,8 M8,0 L0,8") } };
-            System.Windows.Automation.AutomationProperties.SetName(remove, "Hapus " + task.Text);
-            remove.Click += (_, _) => EditTasks(s => s.RemoveTask(task.Id));
-            DockPanel.SetDock(remove, Dock.Right);
-            TaskList.Children.Add(new DockPanel { Margin = new(0, 0, 0, 5), Children = { remove, toggle } });
-        }
+                new Ellipse { Stroke = Brush(task.Done ? "Green" : "Soft"), StrokeThickness = 2, Fill = task.Done ? Brush("Green") : null },
+                new Path { Style = (Style)FindResource("Icon"), Stroke = Brush("Card"), StrokeThickness = 2.4, Data = Geometry.Parse("M0,4 L3.5,7.5 L10,0"), Visibility = task.Done ? Visibility.Visible : Visibility.Collapsed },
+            },
+        };
+        var text = new TextBlock { Text = task.Text, FontSize = 17, FontWeight = FontWeights.Medium, Margin = new(12, 0, task.Done ? 0 : 84, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = task.Done ? Brush("Soft") : Brushes.White, TextDecorations = task.Done ? TextDecorations.Strikethrough : null };
+        var toggle = new Button { Style = (Style)FindResource("Flat"), Background = Brush(task.Done ? "Chip" : "Raised"), Padding = new(11, 0, 11, 0), Tag = new CornerRadius(18), HorizontalContentAlignment = HorizontalAlignment.Left, ToolTip = task.Text.Length > 30 ? task.Text : null, Content = new DockPanel { Children = { check, text } } };
+        toggle.Click += (_, _) => EditTasks(s => s.ToggleTask(task.Id));
+        var row = new Grid { Height = 42, Margin = new(0, 0, 0, 7), Children = { toggle } };
+        if (task.Done) return row;
+        var focus = new Button { Style = (Style)FindResource("Pill"), Background = new SolidColorBrush(Color.FromRgb(0x5B, 0x5B, 0x62)), Height = 28, FontSize = 14.5, Padding = new(12, 0, 12, 0), Tag = new CornerRadius(14), Margin = new(0, 0, 9, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Content = "Fokus", ToolTip = "Mulai fokus untuk tugas ini" };
+        focus.Click += (_, _) => FocusOn(task);
+        row.Children.Add(focus);
+        return row;
+    }
+
+    private DockPanel EditRow(TodoItem task)
+    {
+        var remove = new Button { Style = (Style)FindResource("Round"), Background = Brush("Raised"), Margin = new(8, 0, 2, 0), ToolTip = "Hapus tugas", Content = new Path { Style = (Style)FindResource("Icon"), Stroke = Brush("Red"), Data = Geometry.Parse("M0,0 L9,9 M9,0 L0,9") } };
+        System.Windows.Automation.AutomationProperties.SetName(remove, "Hapus " + task.Text);
+        remove.Click += (_, _) => EditTasks(s => s.RemoveTask(task.Id));
+        DockPanel.SetDock(remove, Dock.Right);
+        var input = new TextBox { Text = task.Text, FontSize = 17, Foreground = Brushes.White, CaretBrush = Brush("Green"), Background = Brushes.Transparent, BorderThickness = new(0), VerticalContentAlignment = VerticalAlignment.Center, MaxLength = 140 };
+        System.Windows.Automation.AutomationProperties.SetName(input, "Ubah " + task.Text);
+        input.PreviewMouseDown += OnTypingWanted;
+        // Daftarnya tidak disusun ulang di sini, supaya kotak lain yang baru diklik tidak ikut hilang.
+        input.LostKeyboardFocus += (_, _) => { if (_settings.RenameTask(task.Id, input.Text)) _store.Save(_settings); };
+        input.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) input.Text = task.Text;
+            if (e.Key is Key.Enter or Key.Escape) Keyboard.ClearFocus();
+        };
+        return new() { Height = 42, Margin = new(0, 0, 0, 7), Children = { remove, new Border { Background = Brush("Raised"), CornerRadius = new(18), Padding = new(14, 0, 10, 0), Child = input } } };
     }
 
     private void EditTasks(Action<DockSettings> edit)
@@ -445,9 +598,32 @@ public partial class NotchWindow : Window
         UpdateTasks();
     }
 
+    private void OnTaskAdd(object sender, RoutedEventArgs e)
+    {
+        _addingTask = sender == TaskEmpty || !_addingTask;
+        _editingTasks = false;
+        UpdateTasks();
+        if (_addingTask) Type(TaskInput);
+        else Keyboard.ClearFocus();
+    }
+
+    private void OnTaskEdit(object sender, RoutedEventArgs e)
+    {
+        Keyboard.ClearFocus(); // menyimpan nama yang sedang diketik
+        _editingTasks = !_editingTasks;
+        _addingTask = false;
+        UpdateTasks();
+    }
+
     private void OnTaskKey(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape) { TaskInput.Clear(); SetOpen(false); }
+        if (e.Key == Key.Escape)
+        {
+            TaskInput.Clear();
+            _addingTask = false;
+            Keyboard.ClearFocus();
+            UpdateTasks();
+        }
         if (e.Key != Key.Enter) return;
         EditTasks(s => s.AddTask(TaskInput.Text));
         TaskInput.Clear();
@@ -458,16 +634,18 @@ public partial class NotchWindow : Window
         TaskHint.Visibility = TaskInput.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>Notch biasanya tidak mengambil fokus; untuk mengetik, fokus harus diminta sendiri.</summary>
-    private void OnTaskFocus(object sender, MouseButtonEventArgs e)
+    private void OnTypingWanted(object sender, MouseButtonEventArgs e) => Type((TextBox)sender);
+
+    private void Type(TextBox input)
     {
         Native.SetForegroundWindow(_hwnd);
-        TaskInput.Focus();
+        Dispatcher.BeginInvoke(() => input.Focus(), DispatcherPriority.Input);
     }
 
     private void OnTaskWheel(object sender, MouseWheelEventArgs e)
     {
         if (TaskScroll.ScrollableHeight <= 0) return; // daftar pendek: scroll tetap mengganti halaman
-        TaskScroll.ScrollToVerticalOffset(TaskScroll.VerticalOffset - Math.Sign(e.Delta) * 39);
+        TaskScroll.ScrollToVerticalOffset(TaskScroll.VerticalOffset - Math.Sign(e.Delta) * 49);
         e.Handled = true;
     }
 
@@ -476,28 +654,33 @@ public partial class NotchWindow : Window
     private void UpdateCalendar()
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
-        MonthName.Text = _month.ToString("MMMM yyyy", Indonesia);
+        MonthName.Text = _month.ToString(_month.Year == today.Year ? "MMMM" : "MMMM yyyy", Indonesia);
         Month.Children.Clear();
         foreach (string name in (string[])["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"])
-            Month.Children.Add(new TextBlock { Text = name, FontSize = 10.5, Foreground = Brush(name == "Min" ? "Coral" : "Soft"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
+            Month.Children.Add(new TextBlock { Text = name, FontSize = 13, Foreground = Brush(name == "Min" ? "Red" : "Soft"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center });
         foreach (var (date, inMonth) in MonthGrid.Build(_month.Year, _month.Month))
         {
             bool now = date == today;
             Month.Children.Add(new Border
             {
-                Width = 26, Height = 19, CornerRadius = new(9.5), Background = now ? Brush("Sky") : null,
+                Width = 23, Height = 23, CornerRadius = new(11.5), Background = now ? Brush("Red") : null,
                 Child = new TextBlock
                 {
-                    Text = date.Day.ToString(), FontSize = 12, FontWeight = now ? FontWeights.Bold : FontWeights.Normal, Opacity = inMonth ? 1 : 0.35,
-                    Foreground = now ? Brushes.Black : date.DayOfWeek == DayOfWeek.Sunday ? Brush("Coral") : Brushes.White,
+                    Text = date.Day.ToString(), FontSize = 15, FontWeight = now ? FontWeights.Bold : FontWeights.Medium, Opacity = inMonth ? 1 : 0.3,
+                    Foreground = date.DayOfWeek == DayOfWeek.Sunday && !now ? Brush("Red") : Brushes.White,
                     HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 },
             });
         }
-        TodayName.Text = today.ToString("dddd", Indonesia);
-        TodayNumber.Text = today.Day.ToString();
         int open = _settings.Tasks.Count(t => !t.Done);
-        TodayNote.Text = $"{today.ToString("MMMM yyyy", Indonesia)}\n{(open == 0 ? "Tidak ada tugas tersisa" : $"{open} tugas belum selesai")}";
+        TodayNote.Text = open == 0 ? "" : $"{open} tugas";
+        FillAgenda(TodayAgenda, 3);
+    }
+
+    private void OnTodayTask(object sender, RoutedEventArgs e)
+    {
+        Show(Page.Tugas);
+        OnTaskAdd(TaskEmpty, e);
     }
 
     private void OnPreviousMonth(object sender, RoutedEventArgs e) { _month = _month.AddMonths(-1); UpdateCalendar(); }
@@ -528,17 +711,17 @@ public partial class NotchWindow : Window
         {
             var time = day[(int)prayer];
             bool current = prayer == focus.Prayer;
-            var ink = current ? new SolidColorBrush(Color.FromRgb(0x06, 0x25, 0x1A)) : null;
+            var ink = current ? new SolidColorBrush(Color.FromRgb(0x06, 0x25, 0x1F)) : null;
             PrayerCards.Children.Add(new Border
             {
-                Margin = new(4, 0, 4, 0), CornerRadius = new(14), Background = Brush(current ? "Mint" : "Card"), Opacity = !current && time <= now ? 0.65 : 1,
+                Margin = new(5, 0, 5, 0), CornerRadius = new(22), Background = Brush(current ? "Teal" : "Card"), Opacity = !current && time <= now ? 0.65 : 1,
                 Child = new StackPanel
                 {
                     VerticalAlignment = VerticalAlignment.Center,
                     Children =
                     {
-                        new TextBlock { Text = prayer.ToString(), FontSize = 12.5, Foreground = ink ?? Brush("Soft"), FontWeight = current ? FontWeights.SemiBold : FontWeights.Normal, HorizontalAlignment = HorizontalAlignment.Center },
-                        new TextBlock { Text = Hour(time), FontSize = 19, Foreground = ink ?? Brushes.White, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center },
+                        new TextBlock { Text = prayer.ToString(), FontSize = 15.5, Foreground = ink ?? Brush("Soft"), FontWeight = current ? FontWeights.SemiBold : FontWeights.Normal, HorizontalAlignment = HorizontalAlignment.Center },
+                        new TextBlock { Text = Hour(time), FontSize = 23, Foreground = ink ?? Brushes.White, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center },
                     },
                 },
             });
@@ -556,12 +739,22 @@ public partial class NotchWindow : Window
     {
         var volume = SystemStatus.Volume();
         var (level, muted) = volume ?? (0, true);
-        VolumeMeter.Value = level / 100.0;
-        VolumeMeter.Opacity = muted ? 0.4 : 1;
-        VolumeText.Text = volume is null ? "-" : muted ? "Bisu" : $"{level}%";
+        VolumeSlider.Value = level / 100.0;
+        VolumeSlider.Opacity = muted ? 0.45 : 1;
+        VolumeSlider.ToolTip = volume is null ? "Tidak ada perangkat suara" : muted ? "Bisu" : $"Volume {level}%";
+        // Ikonnya ada di dasar penggeser, jadi menggelap saat bagian putihnya sudah sampai di sana.
+        VolumeIcon.Stroke = level >= 20 ? Brush("Card") : Brushes.White;
         VolumeIcon.Data = Geometry.Parse(SpeakerShape + (muted ? "M10,5.5 L14,9.5 M14,5.5 L10,9.5" : level < 50 ? "M9.8,5 A3.4,3.4 0 0 1 9.8,10" : "M9.8,5 A3.4,3.4 0 0 1 9.8,10 M12,2.8 A6.4,6.4 0 0 1 12,12.2"));
         MuteButton.ToolTip = muted ? "Bunyikan" : "Bisukan";
         System.Windows.Automation.AutomationProperties.SetName(MuteButton, muted ? "Bunyikan" : "Bisukan");
+    }
+
+    private async Task UpdateTilesAsync()
+    {
+        _storage.SetNote(SystemStatus.FreeSpace() is { } free ? $"{free} GB kosong" : null);
+        var (wifi, bluetooth) = await SystemStatus.RadiosAsync();
+        _wifi.SetOn(wifi, Brush("Chip"));
+        _bluetooth.SetOn(bluetooth, Brush("Chip"));
     }
 
     private void OnMute(object sender, RoutedEventArgs e)

@@ -10,7 +10,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
 ![Pengaturan tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu contoh.
+Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -23,7 +23,10 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Yang dilakukan | Hasilnya |
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
-| Scroll di notch, atau klik titiknya | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Kontrol |
+| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Kontrol |
+| Klik panah serong di kanan atas notch | Panelnya membesar atau kembali ringkas |
+| Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
+| Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
 | Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
@@ -49,7 +52,7 @@ Kemenag menghitung Magrib lebih lambat dan Terbit lebih awal di dataran tinggi s
 
 ## Pengaturan
 
-Buka lewat tombol di kanan atas notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 
@@ -77,8 +80,10 @@ dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugTyp
 
 `ConcertoDock.exe --contoh` menampilkan lagu contoh, untuk melihat tampilan tanpa memutar musik.
 
-## Sumber data
+## Sumber data dan font
 
 Letak dan ketinggian 514 kabupaten/kota di `src/ConcertoDock.Core/Data/kota.txt` diringkas dari paket [geografis](https://github.com/drizki/geografis) (lisensi MIT, penulisnya meminta datanya tidak diperjualbelikan). Letak Kota Tual dan Kabupaten Barito Utara dari [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+
+Tulisannya memakai font [Inter](https://github.com/rsms/inter) yang mirip font macOS, ditanam di `src/ConcertoDock/Fonts` dengan lisensi SIL Open Font License 1.1 (`OFL.txt` di folder yang sama).
 
 Kode di folder ini ditulis dari nol dan bukan bagian dari aplikasi ReyLand; lisensi di akar repo ini berlaku untuk ReyLand.

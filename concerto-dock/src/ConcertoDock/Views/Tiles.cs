@@ -13,10 +13,12 @@ namespace ConcertoDock.Views;
 internal static class Tiles
 {
     private const int Pixels = 128;
-    private const double Radius = 23;
 
     /// <summary>Tempat kotaknya di kanvas; sisanya untuk bayangan.</summary>
     private static readonly Rect Tile = new(3, 2, 94, 94);
+
+    /// <summary>Sudutnya melengkung halus seperti ikon macOS, bukan potongan lingkaran biasa.</summary>
+    private static readonly Geometry Squircle = Smooth(Tile);
 
     private sealed record Layer(string Path, string? Fill = null, string? Fill2 = null, string? Stroke = null, double Width = 0);
     private sealed record Art(string Top, string Bottom, params Layer[] Layers);
@@ -147,19 +149,40 @@ internal static class Tiles
         using (var draw = visual.RenderOpen())
         {
             for (int i = 0; i < 4; i++) // bayangan tipis di bawah kotak
-                draw.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(14, 24, 32, 72)), null, Rect.Offset(Rect.Inflate(Tile, 1.5 - i, 1.5 - i), 0, 2.5), Radius, Radius);
-            var shape = new RectangleGeometry(Tile, Radius, Radius);
-            draw.DrawGeometry(Paint(top, bottom), null, shape);
-            draw.PushClip(shape);
+                draw.DrawGeometry(new SolidColorBrush(Color.FromArgb(14, 24, 32, 72)), null, Smooth(Rect.Offset(Rect.Inflate(Tile, 1.5 - i, 1.5 - i), 0, 2.5)));
+            draw.DrawGeometry(Paint(top, bottom), null, Squircle);
+            draw.PushClip(Squircle);
             paint(draw);
             draw.Pop();
-            draw.DrawRoundedRectangle(null, new Pen(new SolidColorBrush(Color.FromArgb(0x59, 255, 255, 255)), 1.6), Rect.Inflate(Tile, -0.8, -0.8), Radius - 0.8, Radius - 0.8);
+            draw.DrawGeometry(null, new Pen(new SolidColorBrush(Color.FromArgb(0x59, 255, 255, 255)), 1.6), Smooth(Rect.Inflate(Tile, -0.8, -0.8)));
         }
         visual.Transform = new ScaleTransform(Pixels / 100.0, Pixels / 100.0);
         var image = new RenderTargetBitmap(Pixels, Pixels, 96, 96, PixelFormats.Pbgra32);
         image.Render(visual);
         image.Freeze();
         return image;
+    }
+
+    /// <summary>Superelips pangkat 5, bentuk yang paling dekat dengan ikon macOS.</summary>
+    private static Geometry Smooth(Rect box)
+    {
+        const int steps = 120;
+        var center = new Point(box.X + box.Width / 2, box.Y + box.Height / 2);
+        var points = Enumerable.Range(0, steps).Select(i =>
+        {
+            var (sin, cos) = Math.SinCos(2 * Math.PI * i / steps);
+            return new Point(center.X + box.Width / 2 * Bend(cos), center.Y + box.Height / 2 * Bend(sin));
+        }).ToList();
+        var shape = new StreamGeometry();
+        using (var draw = shape.Open())
+        {
+            draw.BeginFigure(points[0], true, true);
+            draw.PolyLineTo(points[1..], true, true);
+        }
+        shape.Freeze();
+        return shape;
+
+        static double Bend(double x) => Math.Sign(x) * Math.Pow(Math.Abs(x), 2 / 5.0);
     }
 
     private static Brush Paint(string color, string? to = null) => to is null

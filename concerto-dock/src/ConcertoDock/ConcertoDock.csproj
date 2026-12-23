@@ -19,6 +19,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="app.ico" />
+    <!-- Font mirip macOS, ditanam supaya tampilannya sama di semua laptop. -->
+    <Resource Include="Fonts\*.otf" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="5" />
     <ProjectReference Include="..\ConcertoDock.Core\ConcertoDock.Core.csproj" />
   </ItemGroup>

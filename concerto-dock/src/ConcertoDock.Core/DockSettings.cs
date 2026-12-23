@@ -31,6 +31,9 @@ public sealed class DockSettings
     /// <summary>Notch terbuka saat disentuh kursor. Kalau mati, notch dibuka dengan klik.</summary>
     public bool NotchOnHover { get; set; } = true;
 
+    /// <summary>Panel notch yang terbuka tampil lebih besar.</summary>
+    public bool LargeNotch { get; set; }
+
     /// <summary>Notch menipis saat jendela memenuhi layar.</summary>
     public bool SlimNotch { get; set; } = true;
 
@@ -80,6 +83,16 @@ public sealed class DockSettings
     {
         int at = Tasks.FindIndex(t => t.Id == id);
         if (at >= 0) Tasks[at] = Tasks[at] with { Done = !Tasks[at].Done };
+    }
+
+    /// <summary>Tulisan kosong diabaikan, supaya tugas tidak hilang karena salah hapus huruf.</summary>
+    public bool RenameTask(Guid id, string text)
+    {
+        text = text.Trim();
+        int at = Tasks.FindIndex(t => t.Id == id);
+        if (at < 0 || text.Length == 0 || Tasks[at].Text == text) return false;
+        Tasks[at] = Tasks[at] with { Text = text };
+        return true;
     }
 
     public void RemoveTask(Guid id) => Tasks.RemoveAll(t => t.Id == id);
