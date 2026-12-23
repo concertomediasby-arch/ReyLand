@@ -118,7 +118,7 @@ internal static class ShellItems
         }
         else if (Directory.Exists(file)) name = new DirectoryInfo(file).Name;
         else if (!File.Exists(file)) return null;
-        return new PinnedApp(AppKey.FromTarget(target), name, target, arguments);
+        return BuiltinApps.Resolve(new PinnedApp(AppKey.FromTarget(target), name, target, arguments));
     }
 
     /// <summary>Aplikasi bawaan Windows yang terpasang di laptop ini.</summary>
@@ -131,9 +131,7 @@ internal static class ShellItems
     /// <summary>Isi awal dock: sematan taskbar Windows yang sekarang, ditambah Pengaturan.</summary>
     public static List<PinnedApp> ImportTaskbarPins()
     {
-        var pins = new List<PinnedApp>();
-        string explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-        pins.Add(new(AppKey.FromPath(explorer), "File Explorer", explorer));
+        var pins = new List<PinnedApp> { BuiltinApps.Explorer };
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             @"Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar");
         if (Directory.Exists(folder))

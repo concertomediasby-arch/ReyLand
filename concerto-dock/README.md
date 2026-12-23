@@ -127,6 +127,10 @@ Salinan yang ditandai rahasia oleh aplikasi asalnya tidak dicatat (`ExcludeClipb
 
 Buka lewat Kwek di ujung kiri dock, ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Widget, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
+## Kalau taskbar Windows masih tampil di bawah dock
+
+Klik kanan Kwek, lalu pilih **Gantikan taskbar Windows**. Dock turun ke tepi bawah layar. Klik pilihan yang sama untuk mengembalikan taskbar.
+
 ## Kalau taskbar Windows tidak kembali
 
 Taskbar kembali sendiri saat dock ditutup. Kalau tidak, jalankan ini di folder aplikasinya, atau mulai ulang Windows Explorer lewat Task Manager:

@@ -86,7 +86,7 @@ public partial class ModuleBar : UserControl
     private void UpdateMusic()
     {
         var track = _media.Current;
-        SongTitle.Text = track?.Title ?? "Tidak ada musik";
+        SongTitle.Text = track?.Title ?? "Musik";
         SongArtist.Text = track?.Artist ?? "Putar lagu dulu";
         SongControls.IsEnabled = track is not null;
         PlayIcon.Data = (Geometry)FindResource(track?.Playing == true ? "PauseShape" : "PlayShape");

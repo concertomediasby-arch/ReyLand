@@ -41,6 +41,17 @@ public static class BuiltinApps
         }.Select(id => AppKey.AppsFolder + id),
     ];
 
+    /// <summary>File Explorer, yang selalu ada di folder Windows.</summary>
+    public static PinnedApp Explorer { get; } = Pin(Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\explorer.exe");
+
+    private static PinnedApp Pin(string target) => new(AppKey.FromPath(target), "File Explorer", target);
+
+    /// <summary>
+    /// Pintasan File Explorer di taskbar Windows tidak menyebut letak aplikasinya, jadi dulu tersemat sebagai aplikasi lain
+    /// di samping File Explorer yang sebenarnya. Di sini keduanya disatukan.
+    /// </summary>
+    public static PinnedApp Resolve(PinnedApp pin) => pin.Target.EndsWith(@"\File Explorer.lnk", StringComparison.OrdinalIgnoreCase) ? Explorer : pin;
+
     public static TileArt? ArtFor(string key)
     {
         foreach (var (part, art) in Known)

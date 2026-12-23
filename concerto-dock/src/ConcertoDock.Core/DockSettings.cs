@@ -173,7 +173,7 @@ public sealed class SettingsStore(string path)
             var loaded = JsonSerializer.Deserialize<DockSettings>(File.ReadAllText(path), Json);
             if (loaded is not null)
             {
-                loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).ToList();
+                loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).Select(BuiltinApps.Resolve).DistinctBy(p => p.Key).ToList();
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
                 loaded.Shelf = (loaded.Shelf ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Take(Shelf.Limit).ToList();
                 loaded.Focus ??= new();

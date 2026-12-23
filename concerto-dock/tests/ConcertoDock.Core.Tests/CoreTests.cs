@@ -422,4 +422,23 @@ public class ModuleTests
         static int[] Draw(Func<int, int, bool> inside) =>
             [.. Enumerable.Range(0, 64 * 64).Select(i => inside(i % 64, i / 64) ? unchecked((int)0xFF336699) : 0)];
     }
+
+    [Fact]
+    public void Pintasan_File_Explorer_dari_taskbar_tidak_jadi_sematan_kedua()
+    {
+        const string link = @"C:\Users\Kamu\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\File Explorer.lnk";
+        var pinned = new PinnedApp(AppKey.FromPath(link), "File Explorer", link);
+        var chrome = new PinnedApp(AppKey.FromPath(@"C:\Chrome\chrome.exe"), "Google Chrome", @"C:\Chrome\chrome.exe");
+        Assert.Equal(BuiltinApps.Explorer, BuiltinApps.Resolve(pinned));
+        Assert.Equal(TileArt.Folder, BuiltinApps.ArtFor(@"path:c:\windows\explorer.exe"));
+        string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            new SettingsStore(file).Save(new() { Pins = [BuiltinApps.Explorer, pinned, chrome] });
+            Assert.Equal([BuiltinApps.Explorer, chrome], new SettingsStore(file).Load()!.Pins);
+            new SettingsStore(file).Save(new() { Pins = [chrome, pinned] });
+            Assert.Equal([chrome, BuiltinApps.Explorer], new SettingsStore(file).Load()!.Pins);
+        }
+        finally { File.Delete(file); }
+    }
 }
