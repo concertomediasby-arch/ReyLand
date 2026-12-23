@@ -90,7 +90,7 @@ public partial class SettingsWindow : Window
             if (page.Group != group)
             {
                 group = page.Group;
-                Nav.Children.Add(new TextBlock { Text = group, Tag = group, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new(6, 9, 0, 4) }.With(TextBlock.ForegroundProperty, "Muted"));
+                Nav.Children.Add(new TextBlock { Text = group, Tag = group, FontSize = 11.5, FontWeight = FontWeights.SemiBold, Margin = new(6, 8, 0, 3) }.With(TextBlock.ForegroundProperty, "Muted"));
             }
             Nav.Children.Add(page.Nav);
         }

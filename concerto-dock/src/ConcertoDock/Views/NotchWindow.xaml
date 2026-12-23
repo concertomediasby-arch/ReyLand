@@ -24,6 +24,7 @@
     <SolidColorBrush x:Key="Pink" Color="#FF5C86" />
     <SolidColorBrush x:Key="Teal" Color="#40D0B5" />
     <SolidColorBrush x:Key="Yellow" Color="#FFC93C" />
+    <SolidColorBrush x:Key="Indigo" Color="#8A8BFF" />
     <SolidColorBrush x:Key="Purple" Color="#B58CFF" />
 
     <Style x:Key="Icon" TargetType="Path">
@@ -380,6 +381,32 @@
                   <TextBlock x:Name="WeatherEmptyTitle" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
                   <TextBlock x:Name="WeatherEmptyNote" FontSize="16" TextAlignment="Center" Foreground="{StaticResource Soft}" Margin="0,5,0,0" HorizontalAlignment="Center" />
                   <Button x:Name="WeatherEmptyButton" Style="{StaticResource Pill}" Background="{StaticResource Yellow}" Foreground="#2A1F03" HorizontalAlignment="Center" Margin="0,14,0,0" Click="OnWeatherButton" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <!-- Clipboard -->
+            <Grid>
+              <Grid x:Name="ClipBody" Background="Transparent" PreviewMouseWheel="OnClipWheel">
+                <!-- Kanvas tidak memotong isinya sendiri, jadi deretan kartu bisa digeser dengan halus -->
+                <Canvas x:Name="ClipView" ClipToBounds="True" Height="138" VerticalAlignment="Top">
+                  <StackPanel x:Name="ClipCards" Orientation="Horizontal">
+                    <StackPanel.RenderTransform>
+                      <TranslateTransform x:Name="ClipShift" />
+                    </StackPanel.RenderTransform>
+                  </StackPanel>
+                </Canvas>
+                <TextBlock x:Name="ClipNote" Style="{StaticResource Note}" VerticalAlignment="Bottom" Margin="2,0,0,3" />
+                <Button Style="{StaticResource Flat}" Foreground="{StaticResource Soft}" FontSize="14" FontWeight="SemiBold" Height="26" Padding="11,0" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-4,-1"
+                        Content="Kosongkan" ToolTip="Hapus semua salinan dari riwayat" Click="OnClipClear">
+                  <Button.Tag><CornerRadius>13</CornerRadius></Button.Tag>
+                </Button>
+              </Grid>
+              <Border x:Name="ClipEmpty" Background="{StaticResource Card}" CornerRadius="28">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock x:Name="ClipEmptyTitle" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock x:Name="ClipEmptyNote" FontSize="16" TextAlignment="Center" Foreground="{StaticResource Soft}" Margin="0,5,0,0" HorizontalAlignment="Center" />
+                  <Button x:Name="ClipEmptyButton" Style="{StaticResource Pill}" Background="{StaticResource Indigo}" Foreground="#0E0E2B" HorizontalAlignment="Center" Margin="0,14,0,0" Content="Nyalakan" Click="OnClipEnable" />
                 </StackPanel>
               </Border>
             </Grid>

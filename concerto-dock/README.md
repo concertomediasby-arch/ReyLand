@@ -6,12 +6,13 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Notch dan dock](pratinjau/desktop.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
+![Riwayat clipboard di notch](pratinjau/clipboard.png)
 ![Enam halaman notch lainnya](pratinjau/halaman.png)
 ![Jendela Pengaturan](pratinjau/pengaturan.png)
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
-![Pengaturan tampilan terang](pratinjau/pengaturan-terang.png)
+![Pengaturan clipboard, tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu dan cuaca contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
+Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, dan salinan contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -24,10 +25,11 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Yang dilakukan | Hasilnya |
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
-| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Kontrol |
+| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Clipboard, Kontrol |
 | Klik panah serong di kanan atas notch | Panelnya membesar atau kembali ringkas |
 | Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
 | Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
+| Klik kartu di halaman Clipboard | Isinya disalin lagi, lalu tempel dengan Ctrl + V |
 | Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat, Cuaca |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
@@ -59,9 +61,17 @@ Datanya dari [Open-Meteo](https://open-meteo.com/), diambil tiap 30 menit. Yang 
 
 Layanan gratis Open-Meteo hanya untuk pemakaian non-komersial, dan jatahnya dihitung per alamat internet. Kalau aplikasi ini mau dijual atau diberi iklan, perlu [paket berbayar](https://open-meteo.com/en/pricing) dari mereka.
 
+## Clipboard
+
+Riwayat clipboard mati sampai dinyalakan di halaman **Clipboard** pada notch atau di Pengaturan. Setelah itu teks, tautan, gambar, dan file yang disalin muncul sebagai kartu, yang terbaru di kiri. Klik kartunya untuk menyalin lagi, atau klik silang di pojoknya untuk menghapus. Teks disalin lagi tanpa huruf tebal, warna, dan format lainnya.
+
+Yang disimpan 20 salinan, bisa diubah jadi 10 atau 50, dan semuanya dibatasi 40 MB. Isinya hanya ada di memori: tidak pernah ditulis ke disk atau dikirim ke internet, dan hilang saat aplikasi ditutup atau fiturnya dimatikan.
+
+Salinan yang ditandai rahasia oleh aplikasi asalnya tidak dicatat (`ExcludeClipboardContentFromMonitorProcessing`, `CanIncludeInClipboardHistory` bernilai 0, atau `Clipboard Viewer Ignore`). Tidak semua aplikasi memberi tanda itu, jadi kata sandi yang disalin dari tempat lain bisa ikut tercatat.
+
 ## Pengaturan
 
-Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Cuaca, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 
@@ -73,7 +83,7 @@ ConcertoDock.exe --pulihkan
 
 ## Data
 
-Pengaturan, sematan, tugas, dan kota disimpan di `%AppData%\ConcertoDock\settings.json`. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
+Pengaturan, sematan, tugas, dan kota disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
 
 ## Membangun dari kode
 
@@ -84,10 +94,10 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, riwayat clipboard, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
-`ConcertoDock.exe --contoh` menampilkan lagu dan cuaca contoh, untuk melihat tampilan tanpa musik dan internet.
+`ConcertoDock.exe --contoh` menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.
 
 ## Sumber data dan font
 

@@ -42,8 +42,7 @@
     <Style x:Key="NavItem" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{DynamicResource Text}" />
       <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
-      <Setter Property="Height" Value="32" />
-      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">

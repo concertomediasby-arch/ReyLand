@@ -5,6 +5,7 @@ namespace ConcertoDock.Views;
 /// <summary>Ikon padat untuk bar di bawah notch, digambar sendiri di kotak 22x22.</summary>
 internal static class NotchIcons
 {
+    private const string ClipShape = "M8.9,1.2 H13.1 A1.5,1.5 0 0 1 14.6,2.7 V4.3 A1.5,1.5 0 0 1 13.1,5.8 H8.9 A1.5,1.5 0 0 1 7.4,4.3 V2.7 A1.5,1.5 0 0 1 8.9,1.2 Z";
     private const string CloudShape = "M5.4,20 A4.4,4.4 0 0 1 5,11.3 A5.4,5.4 0 0 1 15.1,10.9 A4.6,4.6 0 0 1 15.2,20 Z";
 
     public static readonly Geometry Home = Build("M11,1.8 L20.4,10.1 A1.1,1.1 0 0 1 19.7,12 H18.6 V18.8 A1.7,1.7 0 0 1 16.9,20.5 H13.6 V15 A1,1 0 0 0 12.6,14 H9.4 A1,1 0 0 0 8.4,15 V20.5 H5.1 A1.7,1.7 0 0 1 3.4,18.8 V12 H2.3 A1.1,1.1 0 0 1 1.6,10.1 Z");
@@ -16,6 +17,9 @@ internal static class NotchIcons
     public static readonly Geometry Weather = Geometry.Combine(
         Build("M11.5,6.6 A3.7,3.7 0 1 1 18.9,6.6 A3.7,3.7 0 1 1 11.5,6.6 Z", "M15.2,0.9 V1.3 M20.9,6.6 H20.5 M19.2,2.6 L18.9,2.9 M11.2,2.6 L11.5,2.9 M19.2,10.6 L18.9,10.3", 1.7, CloudShape, 3),
         Geometry.Parse(CloudShape), GeometryCombineMode.Union, null, 0.01, ToleranceType.Absolute);
+    public static readonly Geometry Clipboard = Geometry.Combine(
+        Build("M6.4,3 H15.6 A3.4,3.4 0 0 1 19,6.4 V17.2 A3.4,3.4 0 0 1 15.6,20.6 H6.4 A3.4,3.4 0 0 1 3,17.2 V6.4 A3.4,3.4 0 0 1 6.4,3 Z", cut: ClipShape + " M7.4,11.4 H14.6 M7.4,15.2 H11.8", cutWidth: 1.9),
+        Geometry.Parse(ClipShape), GeometryCombineMode.Union, null, 0.01, ToleranceType.Absolute);
     public static readonly Geometry Sliders = Build("", "M1.6,6.8 H10.4 M16.6,6.8 H20.4 M10.4,6.8 A3.1,3.1 0 1 1 16.6,6.8 A3.1,3.1 0 1 1 10.4,6.8 M1.6,15.2 H5.4 M11.6,15.2 H20.4 M5.4,15.2 A3.1,3.1 0 1 1 11.6,15.2 A3.1,3.1 0 1 1 5.4,15.2", 2);
     public static readonly Geometry Gear = Build("M4.4,11 A6.6,6.6 0 1 1 17.6,11 A6.6,6.6 0 1 1 4.4,11 Z", "M11,2.9 V19.1 M2.9,11 H19.1 M5.27,5.27 L16.73,16.73 M16.73,5.27 L5.27,16.73", 3.4, "M11,11 H11.01", 5.6);
 

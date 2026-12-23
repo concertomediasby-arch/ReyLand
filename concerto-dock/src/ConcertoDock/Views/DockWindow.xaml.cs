@@ -63,6 +63,7 @@ public partial class DockWindow : Window
         // Ditunda sampai WPF selesai mengubah ukuran jendela; kalau tidak, posisinya ditimpa lagi.
         Modules.Attach(settings, media, notch.Timer, () => notch.Prayers, notch.Weather);
         notch.Weather.Changed += () => _settingsWindow?.Sync();
+        notch.Clips.Changed += () => _settingsWindow?.Sync();
         Modules.StartRequested += SystemStatus.OpenStart;
         Modules.AddRequested += OpenModuleMenu;
         Modules.PageRequested += OpenPage;
@@ -357,6 +358,7 @@ public partial class DockWindow : Window
 
     internal PrayerSchedule? Prayers => _notch.Prayers;
     internal WeatherService Weather => _notch.Weather;
+    internal ClipboardService Clips => _notch.Clips;
 
     internal void OpenPage(NotchWindow.Page page)
     {
@@ -452,6 +454,13 @@ internal static class OverlayWindow
     {
         nint ex = Native.GetWindowLongPtrW(hwnd, Native.GWL_EXSTYLE);
         Native.SetWindowLongPtrW(hwnd, Native.GWL_EXSTYLE, ex | (nint)(Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW));
+        // Kursor ketik harus tetap di aplikasi yang sedang dipakai, misalnya supaya Ctrl+V setelah memilih salinan masuk ke sana.
+        HwndSource.FromHwnd(hwnd)!.AddHook((nint _, int msg, nint _, nint _, ref bool handled) =>
+        {
+            if (msg != Native.WM_MOUSEACTIVATE) return 0;
+            handled = true;
+            return Native.MA_NOACTIVATE;
+        });
     }
 
     public static void MoveTo(nint hwnd, int x, int y)

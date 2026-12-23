@@ -51,6 +51,12 @@ public sealed class DockSettings
     /// <summary>Satu-satunya fitur yang memakai internet, jadi bisa dimatikan.</summary>
     public bool Weather { get; set; } = true;
 
+    /// <summary>Riwayat clipboard. Mati sampai dinyalakan sendiri, karena yang disalin bisa bersifat pribadi.</summary>
+    public bool Clipboard { get; set; }
+
+    public bool ClipboardImages { get; set; } = true;
+    public int ClipboardLimit { get; set; } = 20;
+
     /// <summary>Menit sebelum waktu salat. 0 berarti tanpa pengingat.</summary>
     public int PrayerReminder { get; set; }
 
@@ -140,6 +146,7 @@ public sealed class SettingsStore(string path)
                 loaded.Focus ??= new();
                 if (loaded.City is { IsValid: false }) loaded.City = null;
                 loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
+                if (!ClipHistory.Limits.Contains(loaded.ClipboardLimit)) loaded.ClipboardLimit = 20;
                 loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }

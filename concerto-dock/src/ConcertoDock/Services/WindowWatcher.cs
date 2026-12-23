@@ -111,6 +111,9 @@ internal sealed class WindowWatcher : IDisposable
         return title.Length > 0;
     }
 
+    /// <summary>Nama aplikasi pemilik jendela, seperti yang tertulis di dock.</summary>
+    public static string? AppName(nint hwnd, uint pid) => Identify(hwnd, pid)?.Name;
+
     private static Identity? Identify(nint hwnd, uint pid)
     {
         // Aplikasi Store lama dibungkus ApplicationFrameHost; proses aslinya ada di jendela anak.

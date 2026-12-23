@@ -11,7 +11,8 @@ internal static class Native
     public const long WS_CAPTION = 0x00C00000, WS_MAXIMIZE = 0x01000000;
     public const long WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_NOACTIVATE = 0x08000000;
     public const int SW_HIDE = 0, SW_MINIMIZE = 6, SW_SHOWNA = 8, SW_RESTORE = 9;
-    public const uint WM_CLOSE = 0x10, WM_GETICON = 0x7F;
+    public const uint WM_CLOSE = 0x10, WM_GETICON = 0x7F, WM_MOUSEACTIVATE = 0x21;
+    public const nint MA_NOACTIVATE = 3;
     public const uint GW_OWNER = 4, SWP_NOSIZE = 1, SWP_NOACTIVATE = 0x10;
     public static readonly nint HWND_TOPMOST = -1;
 
@@ -96,6 +97,9 @@ internal static class Native
     [DllImport("kernel32.dll")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
     [DllImport("kernel32.dll")] public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUS status);
     [DllImport("user32.dll")] public static extern bool LockWorkStation();
+    [DllImport("user32.dll")] public static extern bool AddClipboardFormatListener(nint hwnd);
+    [DllImport("user32.dll")] public static extern bool RemoveClipboardFormatListener(nint hwnd);
+    [DllImport("user32.dll")] public static extern nint GetClipboardOwner();
     [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(nint hwnd, int attr, ref int value, int size);
     [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(nint hwnd, int attr, out int value, int size);
 

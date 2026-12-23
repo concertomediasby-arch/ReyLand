@@ -18,7 +18,7 @@ namespace ConcertoDock.Views;
 /// <summary>Notch di tepi atas layar: kecil saat diam, melebar jadi panel berhalaman saat disentuh.</summary>
 public partial class NotchWindow : Window
 {
-    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Kontrol }
+    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Clipboard, Kontrol }
 
     private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, PanelWidth = 682, PanelHeight = 276, TabWidth = 41;
 
@@ -38,12 +38,14 @@ public partial class NotchWindow : Window
     private readonly DispatcherTimer _hover = new() { Interval = TimeSpan.FromMilliseconds(220) };
     private readonly DispatcherTimer _leave = new();
     private readonly DispatcherTimer _bars = new() { Interval = TimeSpan.FromMilliseconds(260) };
+    private readonly DispatcherTimer _copied = new() { Interval = TimeSpan.FromSeconds(4) };
     private readonly Random _random = new();
     private Page _page = Page.Beranda;
     private bool _addingTask, _editingTasks;
-    private string? _focusTask;
+    private string? _focusTask, _copiedKey;
+    private int _firstClip;
     private DateOnly _month, _drawnDay;
-    private DateTime _lastWheel;
+    private DateTime _lastWheel, _lastClipWheel;
     private DateTimeOffset _lastTick = DateTimeOffset.Now;
     private PrayerSchedule? _prayers;
     private ControlTile _wifi = null!, _bluetooth = null!, _storage = null!;
@@ -53,9 +55,9 @@ public partial class NotchWindow : Window
     /// <summary>Isinya nama halaman Pengaturan yang diminta, atau null untuk halaman pertama.</summary>
     public event Action<string?>? SettingsRequested;
 
-    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather)
+    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather, ClipboardService clips)
     {
-        Weather = weather;
+        (Weather, Clips) = (weather, clips);
         _settings = settings;
         _store = store;
         _media = media;
@@ -70,10 +72,16 @@ public partial class NotchWindow : Window
         _bars.Tick += (_, _) => { foreach (Rectangle bar in Bars.Children) bar.Height = _random.Next(4, 14); };
         _media.Changed += UpdateMusic;
         Weather.Changed += () => { if (_open && _page is Page.Beranda or Page.Cuaca) RefreshPage(); };
+        Clips.Changed += () =>
+        {
+            if (_open && _page is Page.Clipboard) UpdateClips();
+            else ClipCards.Children.Clear(); // kartu lama masih memegang isi yang mungkin baru saja dihapus
+        };
+        _copied.Tick += (_, _) => { _copied.Stop(); _copiedKey = null; UpdateClips(); };
         VolumeSlider.Edited += value => { SystemStatus.SetVolume((int)Math.Round(value * 100)); UpdateVolume(); };
         Deactivated += (_, _) => { if (!Shell.IsMouseOver) SetOpen(false); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
-        Loaded += (_, _) => { ApplySize(); OnTick(); UpdateMusic(); Show(_page); Place(); _tick.Start(); };
+        Loaded += (_, _) => { Clips.Apply(_settings); ApplySize(); OnTick(); UpdateMusic(); Show(_page); Place(); _tick.Start(); };
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -149,6 +157,7 @@ public partial class NotchWindow : Window
         Page.Kalender => ("Kalender", "", NotchIcons.Calendar, "Red"),
         Page.Salat => ("Jadwal", "Salat", NotchIcons.Moon, "Teal"),
         Page.Cuaca => ("Cuaca", "", NotchIcons.Weather, "Yellow"),
+        Page.Clipboard => ("Clipboard", "", NotchIcons.Clipboard, "Indigo"),
         _ => ("Pusat", "Kontrol", NotchIcons.Sliders, "Purple"),
     };
 
@@ -166,6 +175,7 @@ public partial class NotchWindow : Window
 
     internal FocusTimer Timer => _focus;
     internal WeatherService Weather { get; }
+    internal ClipboardService Clips { get; }
 
     /// <summary>Jadwal untuk kota yang dipilih, atau null kalau belum ada kota. Dipakai bersama oleh notch dan baris modul.</summary>
     internal PrayerSchedule? Prayers
@@ -180,6 +190,7 @@ public partial class NotchWindow : Window
     internal void ApplySettings()
     {
         _focus.SetLengths(_settings.Focus);
+        Clips.Apply(_settings);
         UpdateBars();
         ApplySize();
         if (_open) RefreshPage();
@@ -236,7 +247,7 @@ public partial class NotchWindow : Window
         _hover.Stop();
         if (open == _open) return;
         _open = open;
-        if (open) RefreshPage();
+        if (open) { ScrollClips(0, false); RefreshPage(); }
         else
         {
             Keyboard.ClearFocus();
@@ -338,6 +349,7 @@ public partial class NotchWindow : Window
             case Page.Kalender: UpdateCalendar(); break;
             case Page.Salat: UpdatePrayers(); break;
             case Page.Cuaca: UpdateWeather(); break;
+            case Page.Clipboard: UpdateClips(); break;
             case Page.Kontrol: UpdateVolume(); break;
         }
     }
@@ -819,6 +831,104 @@ public partial class NotchWindow : Window
         Weather.Retry();
         Weather.Tick(_settings.City, true);
         UpdateWeather();
+    }
+
+    // Clipboard
+
+    private const double ClipWidth = 140, ClipGap = 10;
+    private const int ClipsVisible = 4;
+
+    private void UpdateClips()
+    {
+        int count = Clips.Items.Count;
+        ClipBody.Visibility = count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ClipEmpty.Visibility = count > 0 ? Visibility.Collapsed : Visibility.Visible;
+        ClipEmptyButton.Visibility = _settings.Clipboard ? Visibility.Collapsed : Visibility.Visible;
+        (ClipEmptyTitle.Text, ClipEmptyNote.Text) = _settings.Clipboard
+            ? ("Belum ada salinan", "Salin teks, gambar, atau file. Nanti muncul di sini.")
+            : ("Riwayat clipboard masih mati", "Kalau dinyalakan, yang kamu salin dicatat di memori saja\ndan hilang saat aplikasi ditutup.");
+        ClipCards.Children.Clear();
+        if (count == 0) return;
+        foreach (var item in Clips.Items) ClipCards.Children.Add(ClipCard(item));
+        ClipNote.Text = _copiedKey is null ? $"{count} salinan. Klik kartunya untuk menyalin lagi." : "Disalin. Tempel dengan Ctrl + V.";
+        ClipNote.Foreground = Brush(_copiedKey is null ? "Soft" : "Green");
+        ScrollClips(_firstClip, false);
+    }
+
+    private Grid ClipCard(ClipItem item)
+    {
+        bool copied = item.Key == _copiedKey;
+        var (shape, color) = copied ? ("M1,6 L4.6,9.4 L11,2.4", "Green") : item.Kind switch
+        {
+            ClipKind.Tautan => ("M5,7 A2.6,2.6 0 0 0 8.7,7 L10.6,5.1 A2.6,2.6 0 0 0 6.9,1.4 L6,2.3 M7,5 A2.6,2.6 0 0 0 3.3,5 L1.4,6.9 A2.6,2.6 0 0 0 5.1,10.6 L6,9.7", "Blue"),
+            ClipKind.Gambar => ("M1,1.5 H11 V10.5 H1 Z M1.4,9 L4.6,5.8 L7,8.2 L8.4,6.8 L10.8,9.2", "Orange"),
+            ClipKind.File => ("M2.4,1 H7 L9.8,3.8 V11 H2.4 Z M6.8,1.2 V4 H9.6", "Teal"),
+            _ => ("M1.5,2 H10.5 M1.5,6 H10.5 M1.5,10 H7", "Indigo"),
+        };
+        var icon = new Path { Style = (Style)FindResource("Icon"), Stroke = Brush(color), StrokeThickness = copied ? 2.2 : 1.6, Data = Geometry.Parse(shape), Width = 13, Height = 13, HorizontalAlignment = HorizontalAlignment.Left };
+        var age = new TextBlock { Text = copied ? "Disalin" : item.Age(DateTimeOffset.Now), FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = Brush(copied ? "Green" : "Soft"), Margin = new(19, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var top = new Grid { Height = 18, VerticalAlignment = VerticalAlignment.Top, Children = { icon, age } };
+        var detail = new TextBlock { Text = item.Detail, FontSize = 12.5, Foreground = Brush("Soft"), VerticalAlignment = VerticalAlignment.Bottom, TextTrimming = TextTrimming.CharacterEllipsis };
+        FrameworkElement body = item.Thumbnail is ImageSource picture
+            ? new Border { CornerRadius = new(9), Background = new ImageBrush(picture) { Stretch = Stretch.UniformToFill } }
+            : new TextBlock { Text = item.Preview, FontSize = 14, LineHeight = 17.5, LineStackingStrategy = LineStackingStrategy.BlockLineHeight, FontWeight = item.Kind is ClipKind.Teks ? FontWeights.Medium : FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis };
+        body.Margin = new(0, 23, 0, 20);
+        string name = item.Kind is ClipKind.Gambar ? $"Gambar {item.Text}" : item.Preview;
+        var copy = new Button
+        {
+            Style = (Style)FindResource("Flat"), Background = Brush("Chip"), Tag = new CornerRadius(18), Padding = new(12, 11, 12, 9),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            Content = new Grid { Height = 118, Children = { top, body, detail } },
+        };
+        System.Windows.Automation.AutomationProperties.SetName(copy, "Salin lagi: " + name);
+        copy.Click += async (_, _) =>
+        {
+            bool done = await Clips.CopyAsync(item);
+            _copiedKey = done ? item.Key : null;
+            _copied.Stop();
+            if (done) { _copied.Start(); ScrollClips(0, true); }
+            UpdateClips();
+            if (!done) ClipNote.Text = "Clipboard sedang dipakai aplikasi lain. Coba lagi.";
+        };
+        var remove = new Button { Style = (Style)FindResource("Round"), Width = 24, Height = 24, Background = Brush("Raised"), Tag = new CornerRadius(12), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 7, 7, 0), Visibility = Visibility.Collapsed, ToolTip = "Hapus dari riwayat", Content = new Path { Style = (Style)FindResource("Icon"), StrokeThickness = 1.8, Data = Geometry.Parse("M0,0 L7,7 M7,0 L0,7") } };
+        System.Windows.Automation.AutomationProperties.SetName(remove, "Hapus dari riwayat: " + name);
+        remove.Click += (_, _) => Clips.Remove(item);
+        var card = new Grid { Width = ClipWidth, Height = 138, Margin = new(0, 0, ClipGap, 0), Children = { copy, remove } };
+        card.MouseEnter += (_, _) => remove.Visibility = Visibility.Visible;
+        card.MouseLeave += (_, _) => remove.Visibility = Visibility.Collapsed;
+        return card;
+    }
+
+    private void ScrollClips(int first, bool smooth)
+    {
+        _firstClip = Math.Clamp(first, 0, Math.Max(0, Clips.Items.Count - ClipsVisible));
+        // Di ujung kanan, kartu terakhir dirapatkan ke tepi.
+        double shift = Math.Min(_firstClip * (ClipWidth + ClipGap), Math.Max(0, Clips.Items.Count * (ClipWidth + ClipGap) - ClipGap - (PanelWidth - 72)));
+        var time = smooth && SystemParameters.ClientAreaAnimation ? TimeSpan.FromMilliseconds(220) : TimeSpan.Zero;
+        ClipShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-shift, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+    }
+
+    /// <summary>Scroll menggeser kartu dulu. Halaman baru berganti kalau sudah di ujung dan scroll-nya sempat berhenti.</summary>
+    private void OnClipWheel(object sender, MouseWheelEventArgs e)
+    {
+        var now = DateTime.Now;
+        var pause = TimeSpan.FromMilliseconds(260);
+        if (now - _lastWheel < pause) return; // baru saja sampai di halaman ini
+        int before = _firstClip;
+        if (now - _lastClipWheel > TimeSpan.FromMilliseconds(60)) ScrollClips(_firstClip + (e.Delta < 0 ? 1 : -1), true);
+        if (before == _firstClip && now - _lastClipWheel >= pause) return;
+        _lastClipWheel = now;
+        e.Handled = true;
+    }
+
+    private void OnClipClear(object sender, RoutedEventArgs e) => Clips.Clear();
+
+    private void OnClipEnable(object sender, RoutedEventArgs e)
+    {
+        _settings.Clipboard = true;
+        _store.Save(_settings);
+        Clips.Apply(_settings);
+        UpdateClips();
     }
 
     // Kontrol
