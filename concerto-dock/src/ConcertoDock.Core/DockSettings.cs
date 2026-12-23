@@ -38,6 +38,9 @@ public sealed class DockSettings
     /// <summary>Notch terbuka saat disentuh kursor. Kalau mati, notch dibuka dengan klik.</summary>
     public bool NotchOnHover { get; set; } = true;
 
+    /// <summary>Bar ikon di notch hanya muncul saat kursor diarahkan ke tempatnya.</summary>
+    public bool HideNotchBar { get; set; } = true;
+
     /// <summary>Detik sampai halaman notch berganti sendiri selama terbuka. 0 berarti tidak berganti.</summary>
     public int PageSeconds { get; set; } = 8;
 

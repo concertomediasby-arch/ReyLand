@@ -43,6 +43,7 @@ public partial class SettingsWindow
                 Switch("Tampilkan notch", "Berisi jam, musik, fokus, air minum, tugas, kalender, jadwal salat, cuaca, rak file, clipboard, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
+                Switch("Sembunyikan bar ikon", "Muncul saat kursor diarahkan ke bagian bawah notch.", s => s.HideNotchBar, (s, on) => s.HideNotchBar = on, s => s.ShowNotch),
                 Choice("Ganti halaman otomatis", "Selama notch terbuka. Klik, scroll, dan ketikan mengulang hitungannya.",
                     [.. PageTurn.Choices.Select(n => (n == 0 ? "Mati" : $"{n} detik", n))], s => s.PageSeconds, (s, n) => s.PageSeconds = n, s => s.ShowNotch),
                 Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),

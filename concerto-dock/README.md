@@ -11,13 +11,13 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Air minum: halamannya di notch, pengingatnya, dan kartunya di baris modul](pratinjau/air.png)
 ![Rak file di notch: saat file diseret masuk, dan setelah dilepas](pratinjau/rak.png)
 ![Riwayat clipboard di notch](pratinjau/clipboard.png)
-![Geseran antarhalaman notch](pratinjau/geser.gif)
+![Bar ikon muncul saat didekati, dan geseran antarhalaman](pratinjau/geser.gif)
 ![Enam halaman notch lainnya](pratinjau/halaman.png)
 ![Jendela Pengaturan](pratinjau/pengaturan.png)
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
 ![Pengaturan clipboard, tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Sebagian gambar diambil sebelum ada Kwek. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
+Gambar di atas menampilkan bar ikon karena kursornya sedang di bagian bawah notch. Semuanya diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Sebagian gambar diambil sebelum ada Kwek. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -30,7 +30,8 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Yang dilakukan | Hasilnya |
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
-| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Air Minum, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol |
+| Arahkan kursor ke bagian bawah notch | Bar ikonnya muncul |
+| Klik ikon di bar itu, klik panah di tepi notch, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Air Minum, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol |
 | Klik panah serong di kanan atas notch | Panelnya membesar atau kembali ringkas |
 | Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
 | Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
@@ -57,6 +58,8 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 Dock sembunyi saat areanya ditempati jendela, misalnya browser yang dimaksimalkan, sehingga jendelanya bisa memakai layar sampai ke bawah. Arahkan kursor ke tepi bawah layar untuk menaikkannya, lengkap dengan baris modul; dock turun lagi setelah ditinggalkan. File yang diseret ke tepi bawah juga menaikkannya.
 
 Kalau lebih suka dock yang selalu terlihat, buka Pengaturan, halaman **Dock**, lalu ganti **Saat areanya ditempati jendela**: **Mengecil** membuat dock jadi satu baris di ruang bekas taskbar, dan **Tetap besar** membiarkannya menutupi bagian bawah jendela. Pilihan **Sembunyi otomatis** juga ada di menu klik kanan Kwek. Di halaman yang sama ada tombol untuk menyematkan aplikasi bawaan Windows.
+
+Bar ikon di notch sembunyi sampai kursor diarahkan ke bagian bawahnya. Kalau lebih suka bar yang selalu terlihat, matikan **Sembunyikan bar ikon** di Pengaturan, halaman **Notch**.
 
 Selama notch terbuka dan kursor ada di atasnya, halamannya berganti sendiri tiap 8 detik. Klik, scroll, dan ketikan mengulang hitungannya, dan halaman tidak berganti saat tugas sedang ditulis, file sedang diseret, atau kursor sedang bergerak. Jedanya bisa diubah jadi 5 atau 15 detik, atau dimatikan, di Pengaturan, halaman **Notch**, pilihan **Ganti halaman otomatis**.
 

@@ -571,4 +571,21 @@ public class ModuleTests
         }
         finally { File.Delete(file); }
     }
+
+    [Fact]
+    public void Bar_ikon_notch_mulai_sembunyi_dan_muncul_saat_didekati()
+    {
+        var bar = new DockReveal(TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(400), up: false);
+        var start = new DateTime(2026, 12, 24, 9, 0, 0);
+        bool At(int ms, bool hide, bool near) { bar.Step(start.AddMilliseconds(ms), hide, near); return bar.IsUp; }
+
+        Assert.False(At(0, hide: true, near: false));
+        Assert.False(At(5000, hide: true, near: false)); // kursor di isi halaman
+        Assert.False(At(5050, hide: true, near: true));
+        Assert.True(At(5150, hide: true, near: true));
+        Assert.True(At(5200, hide: true, near: false)); // baru saja ditinggalkan
+        Assert.False(At(5600, hide: true, near: false));
+        Assert.True(At(5650, hide: false, near: false)); // pilihannya dimatikan: selalu tampil
+        Assert.True(new DockSettings().HideNotchBar);
+    }
 }

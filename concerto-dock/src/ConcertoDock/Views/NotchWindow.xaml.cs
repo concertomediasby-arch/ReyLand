@@ -70,6 +70,7 @@ public partial class NotchWindow : Window
         StartShelf();
         StartWater();
         StartTurning();
+        _barTimer.Tick += (_, _) => FollowBar();
         MakeDraggable(ShelfAll, () => _settings.Shelf);
         ApplySize();
 
@@ -84,7 +85,14 @@ public partial class NotchWindow : Window
             }
             SetOpen(true);
         };
-        _leave.Tick += (_, _) => { _leave.Stop(); if (!(Shell.IsMouseOver && CursorInside()) && !Panel.IsKeyboardFocusWithin) SetOpen(false); };
+        _leave.Tick += (_, _) =>
+        {
+            _leave.Stop();
+            if (Panel.IsKeyboardFocusWithin || (Shell.IsMouseOver && CursorInside())) return;
+            // Notch baru memanjang ke bawah kursor yang diam. WPF baru tahu setelah kursornya bergerak, jadi tunggu lagi.
+            if (_open && _barReveal.IsUp && CursorAtBar()) CloseAfter(TimeSpan.FromMilliseconds(450));
+            else SetOpen(false);
+        };
         _bars.Tick += (_, _) => { foreach (Rectangle bar in Bars.Children) bar.Height = _random.Next(4, 14); };
         _media.Changed += UpdateMusic;
         Weather.Changed += () => { if (_open && _page is Page.Beranda or Page.Cuaca) RefreshPage(); };
@@ -274,13 +282,14 @@ public partial class NotchWindow : Window
             _addingTask = _editingTasks = false;
             _shelfMessage = null;
         }
+        WatchBar();
         Morph();
         ScheduleTurn();
     }
 
     private void Morph()
     {
-        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, PanelHeight * PanelScale.ScaleY) : _nudging ? (NudgeWidth, NudgeHeight) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
+        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, OpenHeight * PanelScale.ScaleY) : _nudging ? (NudgeWidth, NudgeHeight) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
         var time = TimeSpan.FromMilliseconds(_open ? 420 : 300);
         IEasingFunction ease = _open ? new BackEase { Amplitude = 0.22, EasingMode = EasingMode.EaseOut } : new CubicEase { EasingMode = EasingMode.EaseOut };
         bool still = !SystemParameters.ClientAreaAnimation; // pengguna mematikan animasi di Windows
@@ -301,7 +310,7 @@ public partial class NotchWindow : Window
 
     private void OnShellSize(object sender, SizeChangedEventArgs e)
     {
-        double scale = PanelScale.ScaleY, grown = Math.Clamp((Shell.ActualHeight - ClosedHeight) / (PanelHeight * scale - ClosedHeight), 0, 1);
+        double scale = PanelScale.ScaleY, grown = Math.Clamp((Shell.ActualHeight - ClosedHeight) / (ShortHeight * scale - ClosedHeight), 0, 1);
         double radius = Math.Min(14 + (50 * scale - 14) * grown, Shell.ActualHeight / 2 + 1);
         Shell.CornerRadius = new(0, 0, radius, radius);
         FlareLeft.Visibility = FlareRight.Visibility = Shell.ActualHeight < 20 ? Visibility.Collapsed : Visibility.Visible;
@@ -500,8 +509,8 @@ public partial class NotchWindow : Window
         MusicBody.Visibility = track is null ? Visibility.Collapsed : Visibility.Visible;
         MusicEmpty.Visibility = track is null ? Visibility.Visible : Visibility.Collapsed;
         HomeControls.Visibility = HomeProgress.Visibility = MusicBody.Visibility;
-        HomeTitle.Text = track?.Title ?? "Tidak ada musik";
-        HomeArtist.Text = track?.Artist ?? "Putar lagu untuk mulai";
+        HomeTitle.Text = track?.Title ?? "Musik";
+        HomeArtist.Text = track?.Artist ?? "Putar lagu dulu";
         MusicTitle.Text = track?.Title;
         MusicArtist.Text = track?.Artist;
         HomePlay.Data = MusicPlay.Data = (Geometry)FindResource(track?.Playing == true ? "PauseShape" : "PlayShape");
