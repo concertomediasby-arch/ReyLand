@@ -15,7 +15,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
 ![Pengaturan clipboard, tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Sebagian gambar masih memperlihatkan ikon lama, sebelum diganti Kwek. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
+Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Sebagian gambar diambil sebelum ada Kwek. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -42,11 +42,12 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Klik widget | Membuka halamannya di notch, atau fotonya untuk widget Foto |
 | Klik widget Catatan | Menulis langsung di desktop |
 | Klik kanan widget | Mengubah ukuran atau menghapusnya |
+| Klik Kwek di ujung kiri dock | Membuka Pengaturan. Klik lagi untuk mengecilkannya |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
 | Shift + klik, atau klik tengah | Buka jendela baru |
 | Klik kanan ikon | Daftar jendela, sematkan, geser, tutup |
-| Klik kanan baris modul, atau tombol di sisi kanan dock | Pengaturan dan keluar |
+| Klik kanan Kwek, baris modul, atau tombol di sisi kanan dock | Pengaturan dan keluar |
 | Seret aplikasi ke dock | Sematkan |
 | Tombol panah di dock | Taskbar Windows muncul sebentar, untuk ikon tray |
 
@@ -124,7 +125,7 @@ Salinan yang ditandai rahasia oleh aplikasi asalnya tidak dicatat (`ExcludeClipb
 
 ## Pengaturan
 
-Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Widget, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat Kwek di ujung kiri dock, ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Widget, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 

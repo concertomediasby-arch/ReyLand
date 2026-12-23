@@ -28,7 +28,7 @@ public partial class DockWindow : Window
     private readonly ObservableCollection<DockEntry> _entries = [];
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly uint _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
-    private readonly TileEntry _startTile, _calendarTile, _peekTile, _togglesTile;
+    private readonly TileEntry _kwekTile, _startTile, _calendarTile, _peekTile, _togglesTile;
     private readonly WidgetHost _widgets;
     private bool _picking;
     private SettingsWindow? _settingsWindow;
@@ -46,13 +46,14 @@ public partial class DockWindow : Window
         FontFamily = (FontFamily)FindResource("UiFont");
 
         _day = DateOnly.FromDateTime(DateTime.Now);
+        _kwekTile = new TileEntry("Pengaturan Concerto Dock", Tiles.Wrap(Tiles.AppIcon()), ToggleSettings);
         _startTile = new TileEntry("Start", Tiles.Of(TileArt.Launcher), SystemStatus.OpenStart);
         _calendarTile = new TileEntry("Kalender", Tiles.Calendar(_day), () => OpenPage(NotchWindow.Page.Kalender));
         _togglesTile = new TileEntry("Pengaturan cepat (Wi-Fi, Bluetooth, suara)", Tiles.Of(TileArt.Toggles), SystemStatus.OpenQuickSettings);
         _peekTile = new TileEntry("Tampilkan taskbar Windows sebentar (untuk ikon tray)", Tiles.Of(TileArt.Peek), Peek);
         foreach (var entry in (DockEntry[])
         [
-            _startTile, _calendarTile, new SeparatorEntry(), _togglesTile, new SeparatorEntry(),
+            _kwekTile, _startTile, _calendarTile, new SeparatorEntry(), _togglesTile, new SeparatorEntry(),
             new TileEntry("Unduhan", Tiles.Of(TileArt.Downloads), () => SystemStatus.Open("shell:Downloads")),
             new TileEntry("Tempat sampah", Tiles.Of(TileArt.Trash), () => SystemStatus.Open("shell:RecycleBinFolder")),
         ]) _entries.Add(entry);
@@ -164,13 +165,29 @@ public partial class DockWindow : Window
         _settingsWindow.Activate();
     }
 
+    /// <summary>Tombol Kwek: membuka Pengaturan, atau mengecilkannya kalau sedang di depan.</summary>
+    private void ToggleSettings()
+    {
+        _watcher.SyncForeground();
+        if (SettingsInFront) _settingsWindow!.WindowState = WindowState.Minimized;
+        else OpenSettings();
+    }
+
+    private bool SettingsInFront => _settingsWindow is { WindowState: not WindowState.Minimized } window && _watcher.Foreground == new WindowInteropHelper(window).Handle;
+
     // ---- Isi dan letak dock ----
+
+    private bool StartInDock => _entries[1] == _startTile;
+
+    /// <summary>Concerto Dock sendiri tidak ikut di daftar aplikasi, karena sudah diwakili tombol Kwek.</summary>
+    private static bool IsSelf(string target) => string.Equals(target, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase);
 
     private void Refresh()
     {
         _watcher.SyncForeground();
-        var items = _tracker.Update(_settings.Pins, _watcher.Snapshot(), _watcher.Foreground);
-        int first = _entries[0] == _startTile ? 1 : 0;
+        var items = _tracker.Update([.. _settings.Pins.Where(p => !IsSelf(p.Target))], [.. _watcher.Snapshot().Where(w => !IsSelf(w.Target))], _watcher.Foreground);
+        _kwekTile.SetWindow(_settingsWindow is not null, SettingsInFront);
+        int first = StartInDock ? 2 : 1;
         int LastApp() => _entries.IndexOf(_calendarTile); // aplikasi selalu tepat sebelum kalender
         for (int i = 0; i < items.Count; i++)
         {
@@ -218,10 +235,10 @@ public partial class DockWindow : Window
     {
         _big = ShouldBeBig();
         bool startInDock = !(_big && _settings.ShowModules);
-        if (startInDock != (_entries[0] == _startTile))
+        if (startInDock != StartInDock)
         {
-            if (startInDock) _entries.Insert(0, _startTile);
-            else _entries.RemoveAt(0);
+            if (startInDock) _entries.Insert(1, _startTile);
+            else _entries.RemoveAt(1);
         }
         if (_size != (_big ? 1 : 0)) Animate();
         ApplyShape();

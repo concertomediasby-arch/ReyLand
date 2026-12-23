@@ -38,8 +38,18 @@
 
     <DataTemplate DataType="{x:Type v:TileEntry}">
       <Button Style="{StaticResource Slot}" Width="{Binding Width}" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Tip}" Click="OnTile">
-        <Image Source="{Binding Icon}" Width="{Binding IconSize}" Height="{Binding IconSize}" Margin="{Binding Lift}" RenderOptions.BitmapScalingMode="HighQuality" />
+        <Grid>
+          <Image Source="{Binding Icon}" Width="{Binding IconSize}" Height="{Binding IconSize}" Margin="{Binding Lift}" RenderOptions.BitmapScalingMode="HighQuality" />
+          <Ellipse x:Name="Dot" Width="4.5" Height="4.5" Fill="{DynamicResource Text}" Opacity="0.75" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                   Margin="{Binding DotLift}" Visibility="{Binding IsRunning, Converter={StaticResource Vis}}" />
+        </Grid>
       </Button>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding IsActive}" Value="True">
+          <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Accent}" />
+          <Setter TargetName="Dot" Property="Opacity" Value="1" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
     </DataTemplate>
 
     <DataTemplate DataType="{x:Type v:AppEntry}">

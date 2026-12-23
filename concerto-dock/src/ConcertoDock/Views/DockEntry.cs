@@ -62,6 +62,18 @@ internal sealed class TileEntry(string tip, ImageSource icon, Action run) : Dock
     public ImageSource Icon { get; private set; } = icon;
     public Action Run { get; } = run;
 
+    /// <summary>Titik di bawah ikon, hanya dipakai tombol yang punya jendela sendiri.</summary>
+    public bool IsRunning { get; private set; }
+    public bool IsActive { get; private set; }
+
+    public void SetWindow(bool running, bool active)
+    {
+        if (running == IsRunning && active == IsActive) return;
+        (IsRunning, IsActive) = (running, active);
+        Raise(nameof(IsRunning));
+        Raise(nameof(IsActive));
+    }
+
     public void SetIcon(ImageSource image)
     {
         Icon = image;

@@ -89,7 +89,7 @@ internal static class Tiles
     private static readonly Dictionary<TileArt, ImageSource> Drawn = [];
 
     /// <summary>Ikon aplikasinya sendiri: Kwek, maskot Concerto. Gambar aslinya ada di folder gambar.</summary>
-    public static ImageSource AppIcon()
+    public static BitmapSource AppIcon()
     {
         var icon = BitmapDecoder.Create(new Uri("pack://application:,,,/app.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         return icon.Frames.Where(f => f.PixelWidth <= 128).MaxBy(f => f.PixelWidth)!;
