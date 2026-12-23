@@ -14,6 +14,10 @@ public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas, Salat, Cuaca
 [JsonConverter(typeof(JsonStringEnumConverter<MagnifyLevel>))]
 public enum MagnifyLevel { Mati, Kecil, Sedang, Besar }
 
+/// <summary>Yang dilakukan dock saat areanya ditempati jendela.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<WhenCovered>))]
+public enum WhenCovered { Sembunyi, Mengecil, Tetap }
+
 public sealed record TodoItem(Guid Id, string Text, bool Done);
 
 public sealed class DockSettings
@@ -23,8 +27,11 @@ public sealed class DockSettings
     public bool ShowNotch { get; set; } = true;
     public bool ShowModules { get; set; } = true;
 
-    /// <summary>Dock mengecil dan baris modul sembunyi saat jendela aktif menempati area dock.</summary>
-    public bool ShrinkForWindows { get; set; } = true;
+    public WhenCovered WhenCovered { get; set; }
+
+    /// <summary>Nama lama dari pilihan di atas, hanya dibaca dari pengaturan versi 0.14 ke bawah.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? ShrinkForWindows { get; set; }
 
     public MagnifyLevel Magnify { get; set; } = MagnifyLevel.Sedang;
 
@@ -176,6 +183,8 @@ public sealed class SettingsStore(string path)
                 loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).Select(BuiltinApps.Resolve).DistinctBy(p => p.Key).ToList();
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
                 loaded.Shelf = (loaded.Shelf ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Take(Shelf.Limit).ToList();
+                if (loaded.ShrinkForWindows == false) loaded.WhenCovered = WhenCovered.Tetap;
+                loaded.ShrinkForWindows = null;
                 loaded.Focus ??= new();
                 (loaded.Water ??= new()).Clean();
                 if (loaded.City is { IsValid: false }) loaded.City = null;

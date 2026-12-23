@@ -4,6 +4,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 
 ![Dock tema terang dan gelap](pratinjau/dock.png)
 ![Notch dan dock](pratinjau/desktop.png)
+![Dock turun saat browser memenuhi layar, dan naik saat kursor di tepi bawah](pratinjau/sembunyi.png)
 ![Tiga belas widget di desktop](pratinjau/widget.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
@@ -47,11 +48,14 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
 | Shift + klik, atau klik tengah | Buka jendela baru |
 | Klik kanan ikon | Daftar jendela, sematkan, geser, tutup |
+| Arahkan kursor ke tepi bawah layar, di tengah | Dock naik kalau sedang sembunyi |
 | Klik kanan Kwek, baris modul, atau tombol di sisi kanan dock | Pengaturan dan keluar |
 | Seret aplikasi ke dock | Sematkan |
 | Tombol panah di dock | Taskbar Windows muncul sebentar, untuk ikon tray |
 
-Dock mengecil jadi satu baris saat jendela aktif menempati areanya, misalnya jendela yang dimaksimalkan, supaya isinya tidak tertutup. Ini bisa dimatikan di Pengaturan. Di sana juga ada tombol untuk menyematkan aplikasi bawaan Windows.
+Dock sembunyi saat areanya ditempati jendela, misalnya browser yang dimaksimalkan, sehingga jendelanya bisa memakai layar sampai ke bawah. Arahkan kursor ke tepi bawah layar untuk menaikkannya, lengkap dengan baris modul; dock turun lagi setelah ditinggalkan. File yang diseret ke tepi bawah juga menaikkannya.
+
+Kalau lebih suka dock yang selalu terlihat, buka Pengaturan, halaman **Dock**, lalu ganti **Saat areanya ditempati jendela**: **Mengecil** membuat dock jadi satu baris di ruang bekas taskbar, dan **Tetap besar** membiarkannya menutupi bagian bawah jendela. Pilihan **Sembunyi otomatis** juga ada di menu klik kanan Kwek. Di halaman yang sama ada tombol untuk menyematkan aplikasi bawaan Windows.
 
 Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
 
@@ -133,11 +137,13 @@ Klik kanan Kwek, lalu pilih **Gantikan taskbar Windows**. Dock turun ke tepi baw
 
 ## Kalau taskbar Windows tidak kembali
 
-Taskbar kembali sendiri saat dock ditutup. Kalau tidak, jalankan ini di folder aplikasinya, atau mulai ulang Windows Explorer lewat Task Manager:
+Taskbar kembali sendiri saat dock ditutup. Kalau tidak, buka lalu tutup lagi Concerto Dock, atau jalankan ini di folder aplikasinya:
 
 ```
 ConcertoDock.exe --pulihkan
 ```
+
+Selama dock menggantikan taskbar dan sembunyi otomatis, setelan taskbar Windows ikut diubah jadi sembunyi otomatis, karena hanya itu yang membebaskan ruangnya. Setelan semula dikembalikan saat dock ditutup. Kalau taskbar tetap turun sendiri, matikan **Automatically hide the taskbar** di Settings Windows, bagian Personalization, Taskbar, Taskbar behaviors.
 
 ## Data
 

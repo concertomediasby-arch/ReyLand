@@ -83,6 +83,20 @@ internal static class Native
     [DllImport("user32.dll")] public static extern nint SetWindowLongPtrW(nint hwnd, int index, nint value);
     [DllImport("user32.dll")] public static extern nint GetClassLongPtrW(nint hwnd, int index);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(nint hwnd, out RECT rect);
+    /// <summary>Pesan ke taskbar Windows, di sini hanya untuk membaca dan mengubah setelan sembunyi otomatisnya.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct APPBARDATA
+    {
+        public int Size;
+        public nint Window;
+        public uint Callback, Edge;
+        public RECT Rect;
+        public nint Param;
+    }
+
+    public const uint ABM_GETSTATE = 4, ABM_SETSTATE = 10;
+    public const int ABS_AUTOHIDE = 1, ABS_ALWAYSONTOP = 2;
+    [DllImport("shell32.dll")] public static extern nuint SHAppBarMessage(uint message, ref APPBARDATA data);
     [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT point);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
     [DllImport("user32.dll")] public static extern nint MonitorFromWindow(nint hwnd, uint flags);

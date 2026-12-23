@@ -48,10 +48,12 @@ public partial class SettingsWindow
             Card("Rak file",
                 Switch("Lepas dari rak setelah diseret keluar", "File aslinya tidak pernah dipindah atau dihapus.", s => s.ShelfRemoveUsed, (s, on) => s.ShelfRemoveUsed = on, s => s.ShowNotch)));
 
+        _words.Add("auto hide otomatis turun naik muncul hilang");
         AddPage("PERANGKAT", "Dock", "Baris ikon di bawah layar.",
             "M3,3 H15 A1.5,1.5 0 0 1 16.5,4.5 V13.5 A1.5,1.5 0 0 1 15,15 H3 A1.5,1.5 0 0 1 1.5,13.5 V4.5 A1.5,1.5 0 0 1 3,3 Z M5.5,11.5 H12.5",
-            Card("Ukuran",
-                Switch("Kecilkan dock saat ada jendela di areanya", "Kalau dimatikan, dock selalu besar dan bisa menutupi bagian bawah jendela.", s => s.ShrinkForWindows, (s, on) => s.ShrinkForWindows = on),
+            Card("Perilaku",
+                Choice("Saat areanya ditempati jendela", "Sembunyi: dock naik saat kursor menyentuh tepi bawah layar.",
+                    [("Sembunyi", WhenCovered.Sembunyi), ("Mengecil", WhenCovered.Mengecil), ("Tetap besar", WhenCovered.Tetap)], s => s.WhenCovered, (s, when) => s.WhenCovered = when),
                 Choice("Pembesaran ikon", "Saat kursor melewati dock.", [.. Enum.GetValues<MagnifyLevel>().Select(l => (l.ToString(), l))], s => s.Magnify, (s, level) => s.Magnify = level)),
             Card("Sematan", BuiltinsRow(),
                 Info("Menyematkan aplikasi lain", "Seret aplikasi, folder, atau pintasan ke dock. Klik kanan ikonnya untuk menggeser atau melepas sematan.")));
@@ -59,7 +61,7 @@ public partial class SettingsWindow
         AddPage("PERANGKAT", "Baris modul", "Kartu di atas dock. Bisa juga dipilih lewat tombol + di baris itu.",
             "M3,2 H7 V7 H2 V3 A1,1 0 0 1 3,2 Z M11,2 H15 A1,1 0 0 1 16,3 V7 H11 Z M2,11 H7 V16 H3 A1,1 0 0 1 2,15 Z M11,11 H16 V15 A1,1 0 0 1 15,16 H11 Z",
             Card(null,
-                Switch("Tampilkan baris modul", "Muncul di atas dock selama areanya tidak ditempati jendela.", s => s.ShowModules, (s, on) => s.ShowModules = on)),
+                Switch("Tampilkan baris modul", "Muncul di atas dock, selama dock tidak mengecil.", s => s.ShowModules, (s, on) => s.ShowModules = on)),
             Card("Kartu yang tampil",
                 Module(ModuleKind.Jam, "Klik untuk membuka kalender di notch."),
                 Module(ModuleKind.Musik, "Judul, gambar, dan tombol lagu yang sedang diputar."),

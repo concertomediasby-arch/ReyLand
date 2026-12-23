@@ -390,7 +390,7 @@ public class ModuleTests
         var store = new SettingsStore(path);
         var s = store.Load()!;
         Assert.Equal([ModuleKind.Jam, ModuleKind.Musik, ModuleKind.Baterai, ModuleKind.Sistem], s.Modules);
-        Assert.True(s.ShowModules && s.ShrinkForWindows);
+        Assert.True(s.ShowModules && s.WhenCovered == WhenCovered.Sembunyi);
         s.ToggleModule(ModuleKind.Musik);
         s.ToggleModule(ModuleKind.Fokus);
         store.Save(s);
@@ -438,6 +438,69 @@ public class ModuleTests
             Assert.Equal([BuiltinApps.Explorer, chrome], new SettingsStore(file).Load()!.Pins);
             new SettingsStore(file).Save(new() { Pins = [chrome, pinned] });
             Assert.Equal([chrome, BuiltinApps.Explorer], new SettingsStore(file).Load()!.Pins);
+        }
+        finally { File.Delete(file); }
+    }
+
+    [Fact]
+    public void Dock_naik_dari_tepi_bawah_dan_turun_setelah_ditinggalkan()
+    {
+        var dock = new DockReveal(TimeSpan.FromMilliseconds(150), TimeSpan.FromMilliseconds(450));
+        var start = new DateTime(2026, 12, 24, 9, 0, 0);
+        bool At(int ms, bool covered, bool near) => dock.Step(start.AddMilliseconds(ms), covered, near);
+
+        Assert.False(At(0, covered: false, near: false)); // desktop kosong: tampil, tanpa memantau kursor
+        Assert.True(dock.IsUp);
+
+        Assert.True(At(1000, covered: true, near: false)); // jendela dimaksimalkan
+        Assert.True(dock.IsUp);
+        Assert.False(At(1450, covered: true, near: false));
+        Assert.False(dock.IsUp);
+
+        Assert.True(At(2000, covered: true, near: true)); // kursor hanya lewat
+        Assert.False(At(2100, covered: true, near: false));
+        Assert.True(At(2200, covered: true, near: true)); // hitungannya mulai dari awal lagi
+        Assert.True(At(2300, covered: true, near: true));
+        Assert.False(dock.IsUp);
+        Assert.True(At(2350, covered: true, near: true));
+        Assert.True(dock.IsUp);
+
+        Assert.True(At(9000, covered: true, near: true)); // selama dipakai tidak turun
+        Assert.True(At(9100, covered: true, near: false));
+        Assert.True(At(9400, covered: true, near: true)); // kembali sebelum turun
+        Assert.True(At(9800, covered: true, near: false));
+        Assert.True(dock.IsUp);
+        Assert.False(At(10250, covered: true, near: false));
+        Assert.False(dock.IsUp);
+
+        At(10300, covered: false, near: false); // jendelanya ditutup
+        Assert.True(dock.IsUp);
+    }
+
+    [Theory]
+    [InlineData(0x15CF0000, true)]  // browser atau Notepad yang dimaksimalkan
+    [InlineData(0x15000000, false)] // browser layar penuh: tanda maksimal masih ada, bingkainya dilepas
+    [InlineData(0x95000000, true)]  // aplikasi tanpa bingkai yang dimaksimalkan
+    [InlineData(0x94000000, false)] // game atau video layar penuh
+    [InlineData(0x14CF0000, false)] // jendela biasa
+    public void Maksimal_dibedakan_dari_layar_penuh(long style, bool expected) => Assert.Equal(expected, DockLayout.IsMaximized(style));
+
+    [Theory]
+    [InlineData("true", WhenCovered.Sembunyi)]
+    [InlineData("false", WhenCovered.Tetap)]
+    public void Pilihan_mengecil_dari_versi_lama_diteruskan(string old, WhenCovered expected)
+    {
+        string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            File.WriteAllText(file, $$"""{ "ShrinkForWindows": {{old}} }""");
+            var store = new SettingsStore(file);
+            var settings = store.Load()!;
+            Assert.Equal(expected, settings.WhenCovered);
+            settings.WhenCovered = WhenCovered.Mengecil;
+            store.Save(settings);
+            Assert.DoesNotContain("ShrinkForWindows", File.ReadAllText(file));
+            Assert.Equal(WhenCovered.Mengecil, store.Load()!.WhenCovered);
         }
         finally { File.Delete(file); }
     }

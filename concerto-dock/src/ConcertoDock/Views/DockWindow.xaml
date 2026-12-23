@@ -72,19 +72,26 @@
 
   <!-- Jendela selebar layar tapi tembus klik di bagian kosongnya; hanya panelnya yang menerima kursor. -->
   <Grid>
-    <Viewbox x:Name="ModuleHost" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,94" Visibility="Collapsed">
-      <v:ModuleBar x:Name="Modules" />
-    </Viewbox>
-    <Grid x:Name="Root" HorizontalAlignment="Center" VerticalAlignment="Bottom" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+    <Grid x:Name="Body">
       <Grid.RenderTransform>
-        <TranslateTransform x:Name="Shift" />
+        <TranslateTransform x:Name="Slide" />
       </Grid.RenderTransform>
-      <v:GlassPanel x:Name="Panel" VerticalAlignment="Bottom" Height="46" Radius="15" Fill="{DynamicResource Glass}" Line="{DynamicResource GlassLine}" />
-      <ItemsControl x:Name="Row" Margin="7,0" VerticalAlignment="Bottom">
-        <ItemsControl.ItemsPanel>
-          <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-      </ItemsControl>
+      <Viewbox x:Name="ModuleHost" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="16,0,16,94" Visibility="Collapsed">
+        <v:ModuleBar x:Name="Modules" />
+      </Viewbox>
+      <Grid x:Name="Root" HorizontalAlignment="Center" VerticalAlignment="Bottom" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+        <Grid.RenderTransform>
+          <TranslateTransform x:Name="Shift" />
+        </Grid.RenderTransform>
+        <v:GlassPanel x:Name="Panel" VerticalAlignment="Bottom" Height="46" Radius="15" Fill="{DynamicResource Glass}" Line="{DynamicResource GlassLine}" />
+        <ItemsControl x:Name="Row" Margin="7,0" VerticalAlignment="Bottom">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </Grid>
     </Grid>
+    <!-- Garis yang hampir bening di tepi bawah layar. Saat dock turun, kursor yang menyentuhnya menaikkan dock lagi. -->
+    <Border x:Name="Edge" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Center" Background="#01000000" AllowDrop="True" Visibility="Collapsed" />
   </Grid>
 </Window>

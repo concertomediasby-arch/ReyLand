@@ -35,6 +35,11 @@ public partial class DockWindow : Window
     private nint _hwnd;
     private double _strength, _mouse, _size, _smallGap;
     private bool _hidden, _animating, _big, _covered;
+    private readonly DockReveal _reveal = new(TimeSpan.FromMilliseconds(150), TimeSpan.FromMilliseconds(450));
+    private readonly DispatcherTimer _edgeTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private PixelRect _zone;
+    private ContextMenu? _menu;
+    private double _down;
     private DateOnly _day;
 
     internal DockWindow(DockSettings settings, SettingsStore store, NotchWindow notch, MediaService media)
@@ -63,6 +68,9 @@ public partial class DockWindow : Window
         Root.MouseLeave += (_, _) => Animate();
         Root.MouseRightButtonUp += (_, e) => { if (!e.Handled) OpenDockMenu(); };
         Modules.MouseRightButtonUp += (_, _) => OpenDockMenu();
+        Edge.MouseEnter += (_, _) => FollowCursor();
+        Edge.DragEnter += (_, _) => FollowCursor();
+        _edgeTimer.Tick += (_, _) => FollowCursor();
         Loaded += OnLoaded;
         // Ditunda sampai WPF selesai mengubah ukuran jendela; kalau tidak, posisinya ditimpa lagi.
         Modules.Attach(settings, media, notch.Timer, () => notch.Prayers, notch.Weather);
@@ -105,6 +113,7 @@ public partial class DockWindow : Window
     protected override void OnClosing(CancelEventArgs e)
     {
         _tick.Stop();
+        _edgeTimer.Stop();
         _watcher.Dispose();
         _widgets.Dispose();
         SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
@@ -117,7 +126,7 @@ public partial class DockWindow : Window
     private nint OnMessage(nint hwnd, int msg, nint w, nint l, ref bool handled)
     {
         // Explorer dimulai ulang: taskbar baru muncul lagi, jadi terapkan ulang.
-        if (msg == _taskbarCreated) Dispatcher.BeginInvoke(ApplySettings);
+        if (msg == _taskbarCreated) Dispatcher.BeginInvoke(() => { WindowsTaskbar.Renewed(); ApplySettings(); });
         return 0;
     }
 
@@ -144,8 +153,7 @@ public partial class DockWindow : Window
         _widgets.Apply();
         _settingsWindow?.Sync();
         _peek.Cancel();
-        if (_settings.ReplaceTaskbar) WindowsTaskbar.Hide();
-        else WindowsTaskbar.Restore();
+        if (!_settings.ReplaceTaskbar) WindowsTaskbar.Restore();
         Refresh();
         Place();
     }
@@ -216,18 +224,22 @@ public partial class DockWindow : Window
         OverlayWindow.MoveTo(_hwnd, screen.Left, bottom - (int)Math.Round(ActualHeight * scale));
     }
 
-    /// <summary>Menghitung letak dock, lalu bentuknya: besar kalau area yang akan dipakainya tidak ditempati jendela aktif.</summary>
+    private bool AutoHide => _settings.WhenCovered == WhenCovered.Sembunyi;
+
+    /// <summary>Selama Pengaturan dibuka, dock tidak turun supaya perubahannya langsung terlihat.</summary>
+    private bool StaysForSettings => SettingsInFront && _settingsWindow!.WindowState == WindowState.Normal;
+
+    /// <summary>Menghitung letak dock, lalu bentuknya: besar, kecuali kalau harus berbagi tempat dengan jendela.</summary>
     private bool ShouldBeBig()
     {
         double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
         var (screen, work) = Native.PrimaryMonitor();
         (int bottom, _smallGap) = DockLayout.Anchor(screen, work, scale, _settings.ReplaceTaskbar);
-        if (!_settings.ShrinkForWindows) return true;
         double width = Math.Max(BaseWidth / Math.Max(_entries.Max(e => e.Grows ? e.BaseWidth : 0), 1) * DockShape.Big.Cell, _settings.ShowModules ? Modules.ActualWidth : 0);
         int half = (int)(Math.Min(width * scale, screen.Width) / 2), middle = (screen.Left + screen.Right) / 2;
-        var zone = new PixelRect(middle - half, bottom - (int)(DockLayout.BigHeight(_settings.ShowModules) * scale), middle + half, bottom);
-        _covered = _watcher.ForegroundOverlaps(zone) ?? _covered;
-        return !_covered;
+        _zone = new(middle - half, bottom - (int)(DockLayout.BigHeight(_settings.ShowModules) * scale), middle + half, bottom);
+        _covered = _watcher.IsTaken(_zone) ?? _covered;
+        return !_covered || _settings.WhenCovered == WhenCovered.Tetap || (AutoHide && !StaysForSettings);
     }
 
     /// <summary>Tombol Start ada di baris modul; saat baris itu sembunyi, tombolnya pindah ke dock.</summary>
@@ -244,9 +256,29 @@ public partial class DockWindow : Window
         ApplyShape();
     }
 
+    /// <summary>Menaikkan atau menurunkan dock yang areanya ditempati jendela, menurut letak kursor.</summary>
+    private void FollowCursor()
+    {
+        bool up = _reveal.IsUp;
+        _edgeTimer.IsEnabled = _reveal.Step(DateTime.Now, AutoHide && _covered && !StaysForSettings, !_hidden && CursorIsNear());
+        if (up != _reveal.IsUp) Animate();
+    }
+
+    private bool CursorIsNear()
+    {
+        if (_menu is { IsOpen: true }) return true;
+        if (!Native.GetCursorPos(out var at)) return false;
+        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        int top = _reveal.IsUp ? _zone.Top - (int)(12 * scale) : _zone.Bottom - (int)Math.Ceiling(Edge.Height * scale);
+        return at.X >= _zone.Left && at.X < _zone.Right && at.Y >= top && at.Y < _zone.Bottom;
+    }
+
     private void UpdateVisibility()
     {
+        // Windows kadang memunculkan taskbar lagi, misalnya setelah menu Start dibuka.
+        if (_settings.ReplaceTaskbar && !_peek.IsActive) WindowsTaskbar.Hide(freeSpace: AutoHide);
         UpdateSize();
+        FollowCursor();
         bool fullscreen = _watcher.ForegroundIsFullscreen();
         _notch.SetHidden(fullscreen || !_settings.ShowNotch);
         _notch.SetSlim(_settings.SlimNotch && _watcher.ForegroundIsMaximized());
@@ -260,8 +292,6 @@ public partial class DockWindow : Window
     private void OnTick()
     {
         if (_peek.IsActive) _peek.Tick(DateTime.Now, WindowsTaskbar.InUse());
-        // Windows kadang memunculkan taskbar lagi, misalnya setelah menu Start dibuka.
-        if (_settings.ReplaceTaskbar && !_peek.IsActive) WindowsTaskbar.Hide();
         if (_watcher.SyncForeground()) Refresh();
         else UpdateVisibility();
         if (!_hidden) Place();
@@ -299,7 +329,7 @@ public partial class DockWindow : Window
     private void OnFrame(object? sender, EventArgs e)
     {
         bool still = !SystemParameters.ClientAreaAnimation; // pengguna mematikan animasi di Windows
-        bool settled = Ease(ref _strength, Root.IsMouseOver ? 1 : 0, 0.28) & Ease(ref _size, _big ? 1 : 0, 0.2);
+        bool settled = Ease(ref _strength, Root.IsMouseOver ? 1 : 0, 0.28) & Ease(ref _size, _big ? 1 : 0, 0.2) & Ease(ref _down, _reveal.IsUp ? 0 : 1, 0.24);
         ApplyShape();
         if (!settled) return;
         _animating = false;
@@ -335,6 +365,11 @@ public partial class DockWindow : Window
         ModuleHost.Opacity = shown;
         ModuleHost.Margin = new(16, 0, 16, gap + shape.Height + DockLayout.ModuleGap - (1 - shown) * 24);
         ModuleHost.Visibility = shown > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        Slide.Y = _down * (DockLayout.BigHeight(_settings.ShowModules) + 16);
+        Body.Visibility = _down < 1 ? Visibility.Visible : Visibility.Hidden; // yang tersembunyi tidak digambar ulang
+        Edge.Visibility = _reveal.IsUp ? Visibility.Collapsed : Visibility.Visible;
+        Edge.Width = _zone.Width / VisualTreeHelper.GetDpi(this).DpiScaleX;
     }
 
     // ---- Klik ----
@@ -419,6 +454,7 @@ public partial class DockWindow : Window
     {
         var replace = Entry("Gantikan taskbar Windows", () => Change(s => s.ReplaceTaskbar = !s.ReplaceTaskbar));
         replace.IsChecked = _settings.ReplaceTaskbar;
+        var autoHide = Entry("Sembunyi otomatis", () => Change(s => s.WhenCovered = AutoHide ? WhenCovered.Mengecil : WhenCovered.Sembunyi), AutoHide);
         var notch = Entry("Tampilkan notch", () => Change(s => s.ShowNotch = !s.ShowNotch));
         notch.IsChecked = _settings.ShowNotch;
         var modules = Entry("Tampilkan baris modul", () => Change(s => s.ShowModules = !s.ShowModules));
@@ -426,7 +462,7 @@ public partial class DockWindow : Window
         var widgets = _settings.Widgets.Count == 0
             ? Entry("Widget desktop…", () => OpenSettings(SettingsWindow.WidgetPage))
             : Entry("Tampilkan widget desktop", () => Change(s => s.ShowWidgets = !s.ShowWidgets), _settings.ShowWidgets);
-        OpenMenu([replace, notch, modules, widgets, Entry("Pengaturan", () => OpenSettings()), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
+        OpenMenu([replace, autoHide, notch, modules, widgets, Entry("Pengaturan", () => OpenSettings()), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
     }
 
     internal WidgetHost Widgets => _widgets;
@@ -498,6 +534,7 @@ public partial class DockWindow : Window
         var menu = new ContextMenu { PlacementTarget = owner, Placement = atMouse ? PlacementMode.MousePoint : PlacementMode.Top, VerticalOffset = atMouse ? 0 : -6 };
         TextOptions.SetTextFormattingMode(menu, TextFormattingMode.Display); // supaya sama tebalnya, di dock maupun di widget
         foreach (var entry in entries) menu.Items.Add(entry);
+        _menu = menu;
         // Tanpa fokus, menu tidak tahu kapan pengguna mengklik di luar dan tidak akan menutup.
         Native.SetForegroundWindow(_hwnd);
         menu.IsOpen = true;

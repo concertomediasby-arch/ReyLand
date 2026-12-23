@@ -56,9 +56,19 @@ public static class DockLayout
         return (screen.Bottom, band >= DockShape.Small.Height ? (band - DockShape.Small.Height) / 2 : EdgeGap);
     }
 
+    /// <summary>
+    /// Dimaksimalkan, bukan layar penuh. Browser yang layar penuh kadang masih membawa tanda maksimal tapi bingkainya
+    /// dilepas; sebaliknya, aplikasi yang menggambar judulnya sendiri tidak punya bingkai tapi bertanda popup.
+    /// </summary>
+    public static bool IsMaximized(long style)
+    {
+        const long maximize = 0x01000000, caption = 0x00C00000, sizable = 0x00040000, popup = 0x80000000;
+        return (style & maximize) != 0 && ((style & caption) == caption || (style & (sizable | popup)) != 0);
+    }
+
     /// <summary>Jendela biasa yang dimaksimalkan bukan layar penuh, walau ukurannya bisa menutupi monitor.</summary>
-    public static bool IsFullscreen(PixelRect window, PixelRect screen, bool maximizedWithCaption, string className) =>
-        !maximizedWithCaption
+    public static bool IsFullscreen(PixelRect window, PixelRect screen, bool maximized, string className) =>
+        !maximized
         && className is not ("Progman" or "WorkerW" or "Shell_TrayWnd" or "Windows.UI.Core.CoreWindow" or "XamlExplorerHostIslandWindow")
         && window.Covers(screen);
 }

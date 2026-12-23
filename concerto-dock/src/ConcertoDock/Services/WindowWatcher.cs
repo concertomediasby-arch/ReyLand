@@ -199,10 +199,30 @@ internal sealed class WindowWatcher : IDisposable
     /// </summary>
     public bool? ForegroundOverlaps(PixelRect zone)
     {
-        if (Foreground == 0 || Foreground == Native.GetDesktopWindow() || Foreground == Native.GetShellWindow()) return false;
-        if (Native.ClassName(Foreground) is "Progman" or "WorkerW") return false;
+        if (Foreground == 0 || DesktopInFront) return false;
         if (!IsAppWindow(Foreground, out _)) return Native.IsWindowVisible(Foreground) ? null : false;
         return Native.GetWindowRect(Foreground, out var rect) && rect.ToPixelRect().Overlaps(zone);
+    }
+
+    private bool DesktopInFront =>
+        Foreground != 0 && (Foreground == Native.GetDesktopWindow() || Foreground == Native.GetShellWindow() || Native.ClassName(Foreground) is "Progman" or "WorkerW");
+
+    /// <summary>
+    /// Area itu ditempati jendela aktif, atau jendela yang dimaksimalkan di belakangnya. Tanpa yang kedua,
+    /// dock akan naik menutupi browser hanya karena ada jendela kecil di depannya.
+    /// </summary>
+    public bool? IsTaken(PixelRect area)
+    {
+        if (ForegroundOverlaps(area) is not false and var front) return front;
+        bool taken = false;
+        if (!DesktopInFront)
+            Native.EnumWindows((hwnd, _) =>
+            {
+                taken = (Native.GetWindowLongPtrW(hwnd, Native.GWL_STYLE) & Native.WS_MAXIMIZE) != 0 && !Native.IsIconic(hwnd)
+                    && IsAppWindow(hwnd, out string _) && Native.GetWindowRect(hwnd, out var rect) && rect.ToPixelRect().Overlaps(area);
+                return !taken;
+            }, 0);
+        return taken;
     }
 
     /// <summary>Jendela aktif menutupi seluruh area itu, misalnya karena dimaksimalkan.</summary>
@@ -215,8 +235,7 @@ internal sealed class WindowWatcher : IDisposable
         if (hwnd == 0 || hwnd == Native.GetDesktopWindow() || hwnd == Native.GetShellWindow() || !Native.GetWindowRect(hwnd, out var rect)) return false;
         Native.GetWindowThreadProcessId(hwnd, out uint pid);
         if (pid == _ownPid) return false;
-        long style = Native.GetWindowLongPtrW(hwnd, Native.GWL_STYLE);
-        bool maximized = (style & Native.WS_MAXIMIZE) != 0 && (style & Native.WS_CAPTION) == Native.WS_CAPTION;
+        bool maximized = DockLayout.IsMaximized(Native.GetWindowLongPtrW(hwnd, Native.GWL_STYLE));
         return DockLayout.IsFullscreen(rect.ToPixelRect(), Native.PrimaryMonitor().Screen, maximized, Native.ClassName(hwnd));
     }
 
