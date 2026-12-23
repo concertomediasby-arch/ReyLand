@@ -41,6 +41,9 @@ public partial class SettingsWindow : Window
         _pages[0].Nav.IsChecked = true;
     }
 
+    /// <summary>Membuka halaman menurut judulnya.</summary>
+    internal void Open(string title) => _pages.Single(p => p.Title == title).Nav.IsChecked = true;
+
     internal static string AppVersion => Assembly.GetExecutingAssembly().GetName().Version!.ToString(3);
 
     /// <summary>Menyamakan semua sakelar dengan pengaturan, yang juga bisa diubah dari menu dock.</summary>

@@ -114,6 +114,23 @@
       </Setter>
     </Style>
 
+    <!-- Satu baris hasil pencarian yang bisa dipilih -->
+    <Style x:Key="PickRow" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Text}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bg" Background="Transparent" CornerRadius="9" Padding="12,7"><ContentPresenter /></Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bg" Property="Background" Value="{DynamicResource Hover}" /></Trigger>
+              <Trigger Property="IsPressed" Value="True"><Setter TargetName="Bg" Property="Background" Value="{DynamicResource Selected}" /></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- Satu pilihan di deretan, seperti "Mati | 5 mnt | 10 mnt" -->
     <Style x:Key="SegmentItem" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{DynamicResource Text}" />

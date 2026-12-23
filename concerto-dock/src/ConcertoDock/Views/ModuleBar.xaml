@@ -147,6 +147,18 @@
             </StackPanel>
           </Button>
         </Border>
+
+        <Border x:Name="Salat" Style="{StaticResource Card}">
+          <Button Style="{StaticResource Bare}" Click="OnPrayers">
+            <StackPanel Orientation="Horizontal">
+              <v:Ring x:Name="PrayerRing" Width="38" Height="38" Thickness="5" Track="{DynamicResource Track}" />
+              <StackPanel Width="112" Margin="11,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="PrayerTitle" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="PrayerLeft" Style="{StaticResource Small}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </StackPanel>
+          </Button>
+        </Border>
       </StackPanel>
     </StackPanel>
   </Grid>

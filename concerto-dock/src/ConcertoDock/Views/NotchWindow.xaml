@@ -238,6 +238,29 @@
               </StackPanel>
             </Grid>
 
+            <!-- Salat -->
+            <Grid>
+              <Grid x:Name="PrayerBody">
+                <DockPanel VerticalAlignment="Top">
+                  <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <TextBlock x:Name="PrayerCity" FontWeight="SemiBold" TextAlignment="Right" />
+                    <TextBlock x:Name="PrayerDay" FontSize="12" Foreground="{StaticResource Soft}" TextAlignment="Right" />
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="PrayerHead" FontSize="26" FontWeight="Bold" />
+                    <TextBlock x:Name="PrayerLeft" FontSize="14" Foreground="{StaticResource Mint}" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="12,0,0,5" />
+                  </StackPanel>
+                </DockPanel>
+                <UniformGrid x:Name="PrayerCards" Rows="1" Height="66" Margin="-4,18,-4,0" />
+                <TextBlock x:Name="PrayerExtra" FontSize="12" Foreground="{StaticResource Soft}" VerticalAlignment="Bottom" HorizontalAlignment="Center" />
+              </Grid>
+              <StackPanel x:Name="PrayerEmpty" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="Pilih kota untuk melihat jadwal salat" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                <TextBlock Text="Jadwalnya dihitung di laptop ini, tanpa internet." Foreground="{StaticResource Soft}" Margin="0,6,0,14" HorizontalAlignment="Center" />
+                <Button Style="{StaticResource CardButton}" Background="{StaticResource Mint}" Foreground="#06251A" FontWeight="Bold" Padding="24,0" Height="38" HorizontalAlignment="Center" Content="Pilih kota" Click="OnChooseCity" />
+              </StackPanel>
+            </Grid>
+
             <!-- Kontrol -->
             <Grid>
               <Grid.RowDefinitions>

@@ -1,0 +1,514 @@
+Kab. Aceh Barat Daya;Aceh;3.738;96.839;7;;Blangpidie
+Kab. Aceh Barat;Aceh;4.329;96.099;7;;Meulaboh
+Kab. Aceh Besar;Aceh;5.265;95.614;7;;Jantho
+Kab. Aceh Jaya;Aceh;4.632;95.649;7;;Calang
+Kab. Aceh Selatan;Aceh;3.263;97.183;7;;Tapaktuan
+Kab. Aceh Singkil;Aceh;2.296;97.803;7;;Singkil
+Kab. Aceh Tamiang;Aceh;4.339;98.058;7;;Karang Baru
+Kab. Aceh Tengah;Aceh;4.612;96.796;7;T;Takengon
+Kab. Aceh Tenggara;Aceh;3.491;97.806;7;;Kutacane
+Kab. Aceh Timur;Aceh;4.953;97.762;7;;Idi
+Kab. Aceh Utara;Aceh;5.031;97.331;7;;Lhoksukon
+Kab. Bener Meriah;Aceh;4.872;96.754;7;T;Redelong
+Kab. Bireuen;Aceh;5.202;96.707;7;;
+Kab. Gayo Lues;Aceh;3.987;97.343;7;T;Blangkejeren
+Kab. Nagan Raya;Aceh;4.188;96.313;7;;Suka Makmue
+Kab. Pidie Jaya;Aceh;5.233;96.238;7;;Meureudu
+Kab. Pidie;Aceh;5.383;95.957;7;;Sigli
+Kab. Simeulue;Aceh;2.498;96.367;7;;Sinabang
+Kota Banda Aceh;Aceh;5.549;95.321;7;;
+Kota Langsa;Aceh;4.468;97.975;7;;
+Kota Lhokseumawe;Aceh;5.171;97.136;7;;
+Kota Sabang;Aceh;5.863;95.326;7;;
+Kota Subulussalam;Aceh;2.666;97.913;7;;
+Kab. Badung;Bali;-8.730;115.174;8;;Mangupura
+Kab. Bangli;Bali;-8.444;115.357;8;;
+Kab. Buleleng;Bali;-8.124;115.095;8;;Singaraja
+Kab. Gianyar;Bali;-8.531;115.327;8;;
+Kab. Jembrana;Bali;-8.362;114.599;8;;Negara
+Kab. Karangasem;Bali;-8.434;115.620;8;;Amlapura
+Kab. Klungkung;Bali;-8.538;115.405;8;;Semarapura
+Kab. Tabanan;Bali;-8.523;115.128;8;;
+Kota Denpasar;Bali;-8.657;115.221;8;;
+Kab. Lebak;Banten;-6.351;106.272;7;;Rangkasbitung
+Kab. Pandeglang;Banten;-6.325;106.115;7;;
+Kab. Serang;Banten;-6.109;106.238;7;;Ciruas
+Kab. Tangerang;Banten;-6.259;106.471;7;;Tigaraksa
+Kota Cilegon;Banten;-6.016;106.036;7;;
+Kota Serang;Banten;-6.128;106.174;7;;
+Kota Tangerang Selatan;Banten;-6.296;106.710;7;;Tangsel BSD Serpong Ciputat Pamulang Bintaro
+Kota Tangerang;Banten;-6.192;106.654;7;;
+Kab. Bengkulu Selatan;Bengkulu;-4.473;102.939;7;;Manna
+Kab. Bengkulu Tengah;Bengkulu;-3.745;102.416;7;;Karang Tinggi
+Kab. Bengkulu Utara;Bengkulu;-3.435;102.190;7;;Arga Makmur
+Kab. Kaur;Bengkulu;-4.785;103.349;7;;Bintuhan
+Kab. Kepahiang;Bengkulu;-3.643;102.578;7;T;
+Kab. Lebong;Bengkulu;-3.116;102.199;7;;Tubei
+Kab. Mukomuko;Bengkulu;-2.573;101.142;7;;
+Kab. Rejang Lebong;Bengkulu;-3.473;102.524;7;T;Curup
+Kab. Seluma;Bengkulu;-4.076;102.575;7;;Tais
+Kota Bengkulu;Bengkulu;-3.797;102.281;7;;
+Kab. Bantul;DI Yogyakarta;-7.892;110.329;7;;
+Kab. Gunungkidul;DI Yogyakarta;-7.970;110.597;7;;Wonosari
+Kab. Kulon Progo;DI Yogyakarta;-7.895;110.135;7;;Wates
+Kab. Sleman;DI Yogyakarta;-7.697;110.354;7;;
+Kota Yogyakarta;DI Yogyakarta;-7.800;110.370;7;;Jogja Jogjakarta
+Jakarta Barat;DKI Jakarta;-6.158;106.789;7;;
+Jakarta Pusat;DKI Jakarta;-6.177;106.839;7;;
+Jakarta Selatan;DKI Jakarta;-6.248;106.820;7;;
+Jakarta Timur;DKI Jakarta;-6.234;106.883;7;;
+Jakarta Utara;DKI Jakarta;-6.125;106.898;7;;
+Kab. Kepulauan Seribu;DKI Jakarta;-5.645;106.550;7;;Jakarta
+Kab. Boalemo;Gorontalo;0.524;122.344;8;;Tilamuta
+Kab. Bone Bolango;Gorontalo;0.537;123.138;8;;Suwawa
+Kab. Gorontalo Utara;Gorontalo;0.811;122.889;8;;Kwandang
+Kab. Gorontalo;Gorontalo;0.638;122.983;8;;Limboto
+Kab. Pohuwato;Gorontalo;0.469;121.947;8;;Marisa
+Kota Gorontalo;Gorontalo;0.548;123.057;8;;
+Kab. Batanghari;Jambi;-1.704;103.255;7;;Muara Bulian
+Kab. Bungo;Jambi;-1.523;102.117;7;;Muara Bungo
+Kab. Kerinci;Jambi;-1.967;101.342;7;T;Siulak
+Kab. Merangin;Jambi;-2.091;102.280;7;;Bangko
+Kab. Muaro Jambi;Jambi;-1.492;103.502;7;;Sengeti
+Kab. Sarolangun;Jambi;-2.299;102.700;7;;
+Kab. Tanjung Jabung Barat;Jambi;-0.823;103.463;7;;Kuala Tungkal
+Kab. Tanjung Jabung Timur;Jambi;-1.061;103.932;7;;Muara Sabak
+Kab. Tebo;Jambi;-1.471;102.463;7;;Muara Tebo
+Kota Jambi;Jambi;-1.603;103.613;7;;
+Kota Sungai Penuh;Jambi;-2.064;101.404;7;T;
+Kab. Bandung Barat;Jawa Barat;-6.843;107.508;7;T;Ngamprah
+Kab. Bandung;Jawa Barat;-7.034;107.524;7;T;Soreang
+Kab. Bekasi;Jawa Barat;-6.355;107.187;7;;Cikarang
+Kab. Bogor;Jawa Barat;-6.476;106.835;7;T;Cibinong
+Kab. Ciamis;Jawa Barat;-7.330;108.334;7;;
+Kab. Cianjur;Jawa Barat;-6.821;107.137;7;;
+Kab. Cirebon;Jawa Barat;-6.754;108.484;7;;Sumber
+Kab. Garut;Jawa Barat;-7.218;107.909;7;T;
+Kab. Indramayu;Jawa Barat;-6.343;108.330;7;;
+Kab. Karawang;Jawa Barat;-6.285;107.293;7;;
+Kab. Kuningan;Jawa Barat;-6.972;108.495;7;T;
+Kab. Majalengka;Jawa Barat;-6.844;108.228;7;;
+Kab. Pangandaran;Jawa Barat;-7.670;108.516;7;;Parigi
+Kab. Purwakarta;Jawa Barat;-6.543;107.452;7;;
+Kab. Subang;Jawa Barat;-6.564;107.763;7;;
+Kab. Sukabumi;Jawa Barat;-6.978;106.566;7;;Palabuhanratu
+Kab. Sumedang;Jawa Barat;-6.839;107.912;7;;
+Kab. Tasikmalaya;Jawa Barat;-7.350;108.119;7;;Singaparna
+Kota Bandung;Jawa Barat;-6.923;107.621;7;T;
+Kota Banjar;Jawa Barat;-7.373;108.562;7;;
+Kota Bekasi;Jawa Barat;-6.270;106.979;7;;
+Kota Bogor;Jawa Barat;-6.588;106.799;7;T;
+Kota Cimahi;Jawa Barat;-6.884;107.546;7;T;
+Kota Cirebon;Jawa Barat;-6.727;108.559;7;;
+Kota Depok;Jawa Barat;-6.396;106.813;7;;
+Kota Sukabumi;Jawa Barat;-6.933;106.926;7;T;
+Kota Tasikmalaya;Jawa Barat;-7.344;108.213;7;;
+Kab. Banjarnegara;Jawa Tengah;-7.403;109.703;7;;
+Kab. Banyumas;Jawa Tengah;-7.423;109.252;7;;Purwokerto
+Kab. Batang;Jawa Tengah;-6.912;109.731;7;;
+Kab. Blora;Jawa Tengah;-6.967;111.432;7;;
+Kab. Boyolali;Jawa Tengah;-7.520;110.599;7;;
+Kab. Brebes;Jawa Tengah;-6.871;109.050;7;;
+Kab. Cilacap;Jawa Tengah;-7.724;109.016;7;;
+Kab. Demak;Jawa Tengah;-6.874;110.647;7;;
+Kab. Grobogan;Jawa Tengah;-7.105;110.916;7;;Purwodadi
+Kab. Jepara;Jawa Tengah;-6.588;110.670;7;;
+Kab. Karanganyar;Jawa Tengah;-7.605;110.972;7;;
+Kab. Kebumen;Jawa Tengah;-7.680;109.682;7;;
+Kab. Kendal;Jawa Tengah;-6.922;110.204;7;;
+Kab. Klaten;Jawa Tengah;-7.709;110.603;7;;
+Kab. Kudus;Jawa Tengah;-6.806;110.843;7;;
+Kab. Magelang;Jawa Tengah;-7.560;110.243;7;;Mungkid
+Kab. Pati;Jawa Tengah;-6.746;111.049;7;;
+Kab. Pekalongan;Jawa Tengah;-7.041;109.575;7;;Kajen
+Kab. Pemalang;Jawa Tengah;-6.918;109.375;7;;
+Kab. Purbalingga;Jawa Tengah;-7.394;109.368;7;;
+Kab. Purworejo;Jawa Tengah;-7.717;110.023;7;;
+Kab. Rembang;Jawa Tengah;-6.715;111.349;7;;
+Kab. Semarang;Jawa Tengah;-7.130;110.390;7;;Ungaran
+Kab. Sragen;Jawa Tengah;-7.416;111.017;7;;
+Kab. Sukoharjo;Jawa Tengah;-7.687;110.822;7;;
+Kab. Tegal;Jawa Tengah;-6.989;109.137;7;;Slawi
+Kab. Temanggung;Jawa Tengah;-7.319;110.180;7;T;
+Kab. Wonogiri;Jawa Tengah;-7.812;110.947;7;;
+Kab. Wonosobo;Jawa Tengah;-7.362;109.912;7;T;
+Kota Magelang;Jawa Tengah;-7.481;110.223;7;;
+Kota Pekalongan;Jawa Tengah;-6.893;109.676;7;;
+Kota Salatiga;Jawa Tengah;-7.337;110.503;7;T;
+Kota Semarang;Jawa Tengah;-6.999;110.418;7;;
+Kota Surakarta;Jawa Tengah;-7.567;110.822;7;;Solo
+Kota Tegal;Jawa Tengah;-6.876;109.122;7;;
+Kab. Bangkalan;Jawa Timur;-7.034;112.740;7;;
+Kab. Banyuwangi;Jawa Timur;-8.214;114.371;7;;
+Kab. Blitar;Jawa Timur;-8.128;112.198;7;;Kanigoro
+Kab. Bojonegoro;Jawa Timur;-7.152;111.888;7;;
+Kab. Bondowoso;Jawa Timur;-7.917;113.817;7;;
+Kab. Gresik;Jawa Timur;-7.156;112.654;7;;
+Kab. Jember;Jawa Timur;-8.183;113.676;7;;
+Kab. Jombang;Jawa Timur;-7.539;112.233;7;;
+Kab. Kediri;Jawa Timur;-7.800;112.048;7;;Pare
+Kab. Lamongan;Jawa Timur;-7.123;112.397;7;;
+Kab. Lumajang;Jawa Timur;-8.135;113.236;7;;
+Kab. Madiun;Jawa Timur;-7.563;111.669;7;;Caruban
+Kab. Magetan;Jawa Timur;-7.653;111.331;7;;
+Kab. Malang;Jawa Timur;-8.134;112.569;7;;Kepanjen
+Kab. Mojokerto;Jawa Timur;-7.515;112.549;7;;Mojosari
+Kab. Nganjuk;Jawa Timur;-7.600;111.901;7;;
+Kab. Ngawi;Jawa Timur;-7.402;111.457;7;;
+Kab. Pacitan;Jawa Timur;-8.185;111.117;7;;
+Kab. Pamekasan;Jawa Timur;-7.162;113.478;7;;
+Kab. Pasuruan;Jawa Timur;-7.594;112.793;7;;Bangil
+Kab. Ponorogo;Jawa Timur;-7.868;111.466;7;;
+Kab. Probolinggo;Jawa Timur;-7.761;113.429;7;;Kraksaan
+Kab. Sampang;Jawa Timur;-7.183;113.252;7;;
+Kab. Sidoarjo;Jawa Timur;-7.451;112.713;7;;
+Kab. Situbondo;Jawa Timur;-7.701;114.002;7;;
+Kab. Sumenep;Jawa Timur;-7.005;113.868;7;;
+Kab. Trenggalek;Jawa Timur;-8.050;111.718;7;;
+Kab. Tuban;Jawa Timur;-6.895;112.055;7;;
+Kab. Tulungagung;Jawa Timur;-8.066;111.899;7;;
+Kota Batu;Jawa Timur;-7.871;112.539;7;T;
+Kota Blitar;Jawa Timur;-8.100;112.163;7;;
+Kota Kediri;Jawa Timur;-7.823;112.016;7;;
+Kota Madiun;Jawa Timur;-7.629;111.525;7;;
+Kota Malang;Jawa Timur;-7.974;112.632;7;;
+Kota Mojokerto;Jawa Timur;-7.469;112.436;7;;
+Kota Pasuruan;Jawa Timur;-7.643;112.907;7;;
+Kota Probolinggo;Jawa Timur;-7.773;113.209;7;;
+Kota Surabaya;Jawa Timur;-7.270;112.737;7;;
+Kab. Bengkayang;Kalimantan Barat;0.826;109.490;7;;
+Kab. Kapuas Hulu;Kalimantan Barat;0.946;112.929;7;;Putussibau
+Kab. Kayong Utara;Kalimantan Barat;-1.245;109.986;7;;Sukadana
+Kab. Ketapang;Kalimantan Barat;-1.815;109.969;7;;
+Kab. Kubu Raya;Kalimantan Barat;-0.146;109.447;7;;Sungai Raya
+Kab. Landak;Kalimantan Barat;0.418;109.909;7;;Ngabang
+Kab. Melawi;Kalimantan Barat;-0.363;111.748;7;;Nanga Pinoh
+Kab. Mempawah;Kalimantan Barat;0.383;108.957;7;;
+Kab. Sambas;Kalimantan Barat;1.360;109.304;7;;
+Kab. Sanggau;Kalimantan Barat;0.071;110.592;7;;
+Kab. Sekadau;Kalimantan Barat;0.004;110.911;7;;
+Kab. Sintang;Kalimantan Barat;0.079;111.493;7;;
+Kota Pontianak;Kalimantan Barat;-0.033;109.340;7;;
+Kota Singkawang;Kalimantan Barat;0.914;108.999;7;;
+Kab. Balangan;Kalimantan Selatan;-2.313;115.483;8;;Paringin
+Kab. Banjar;Kalimantan Selatan;-3.410;114.854;8;;Martapura
+Kab. Barito Kuala;Kalimantan Selatan;-2.945;114.733;8;;Marabahan
+Kab. Hulu Sungai Selatan;Kalimantan Selatan;-2.773;115.258;8;;Kandangan
+Kab. Hulu Sungai Tengah;Kalimantan Selatan;-2.585;115.386;8;;Barabai
+Kab. Hulu Sungai Utara;Kalimantan Selatan;-2.425;115.247;8;;Amuntai
+Kab. Kotabaru;Kalimantan Selatan;-3.244;116.227;8;;
+Kab. Tabalong;Kalimantan Selatan;-2.133;115.378;8;;Tanjung
+Kab. Tanah Bumbu;Kalimantan Selatan;-3.449;115.969;8;;Batulicin
+Kab. Tanah Laut;Kalimantan Selatan;-3.790;114.767;8;;Pelaihari
+Kab. Tapin;Kalimantan Selatan;-2.919;115.151;8;;Rantau
+Kota Banjarbaru;Kalimantan Selatan;-3.457;114.804;8;;
+Kota Banjarmasin;Kalimantan Selatan;-3.324;114.593;8;;
+Kab. Barito Selatan;Kalimantan Tengah;-1.690;114.839;7;;Buntok
+Kab. Barito Timur;Kalimantan Tengah;-2.104;115.178;7;;Tamiang Layang
+Kab. Barito Utara;Kalimantan Tengah;-0.947;114.896;7;;Muara Teweh
+Kab. Gunung Mas;Kalimantan Tengah;-1.178;113.875;7;;Kuala Kurun
+Kab. Kapuas;Kalimantan Tengah;-3.004;114.384;7;;Kualakapuas
+Kab. Katingan;Kalimantan Tengah;-1.895;113.348;7;;Kasongan
+Kab. Kotawaringin Barat;Kalimantan Tengah;-2.669;111.629;7;;Pangkalan Bun
+Kab. Kotawaringin Timur;Kalimantan Tengah;-2.579;112.952;7;;Sampit
+Kab. Lamandau;Kalimantan Tengah;-2.123;111.420;7;;Nanga Bulik
+Kab. Murung Raya;Kalimantan Tengah;-0.701;114.557;7;;Puruk Cahu
+Kab. Pulang Pisau;Kalimantan Tengah;-2.751;114.243;7;;
+Kab. Seruyan;Kalimantan Tengah;-3.291;112.442;7;;Kuala Pembuang
+Kab. Sukamara;Kalimantan Tengah;-2.667;111.199;7;;
+Kota Palangkaraya;Kalimantan Tengah;-2.146;113.796;7;;
+Kab. Berau;Kalimantan Timur;2.147;117.495;8;;Tanjung Redeb
+Kab. Kutai Barat;Kalimantan Timur;-0.206;115.693;8;;Sendawar
+Kab. Kutai Kartanegara;Kalimantan Timur;-0.413;116.976;8;;Tenggarong
+Kab. Kutai Timur;Kalimantan Timur;0.545;117.580;8;;Sangatta
+Kab. Mahakam Ulu;Kalimantan Timur;0.510;115.265;8;;Ujoh Bilang
+Kab. Paser;Kalimantan Timur;-1.893;116.215;8;;Tanah Grogot
+Kab. Penajam Paser Utara;Kalimantan Timur;-1.295;116.712;8;;Penajam
+Kota Balikpapan;Kalimantan Timur;-1.240;116.849;8;;
+Kota Bontang;Kalimantan Timur;0.130;117.482;8;;
+Kota Samarinda;Kalimantan Timur;-0.500;117.150;8;;
+Kab. Bulungan;Kalimantan Utara;2.787;117.457;8;;Tanjung Selor
+Kab. Malinau;Kalimantan Utara;3.571;116.655;8;;
+Kab. Nunukan;Kalimantan Utara;4.118;117.653;8;;
+Kab. Tana Tidung;Kalimantan Utara;3.550;116.917;8;;Tideng Pale
+Kota Tarakan;Kalimantan Utara;3.307;117.592;8;;
+Kab. Bangka Barat;Kepulauan Bangka Belitung;-2.046;105.176;7;;Muntok
+Kab. Bangka Selatan;Kepulauan Bangka Belitung;-2.956;106.476;7;;Toboali
+Kab. Bangka Tengah;Kepulauan Bangka Belitung;-2.490;106.359;7;;Koba
+Kab. Bangka;Kepulauan Bangka Belitung;-1.873;106.117;7;;Sungailiat
+Kab. Belitung Timur;Kepulauan Bangka Belitung;-2.863;108.273;7;;Manggar
+Kab. Belitung;Kepulauan Bangka Belitung;-2.736;107.655;7;;Tanjung Pandan
+Kota Pangkal Pinang;Kepulauan Bangka Belitung;-2.124;106.113;7;;
+Kab. Bintan;Kepulauan Riau;0.854;104.587;7;;Kijang
+Kab. Karimun;Kepulauan Riau;0.996;103.433;7;;Tanjung Balai
+Kab. Kepulauan Anambas;Kepulauan Riau;3.217;106.222;7;;Tarempa
+Kab. Lingga;Kepulauan Riau;-0.228;104.626;7;;Daik
+Kab. Natuna;Kepulauan Riau;3.915;108.360;7;;Ranai
+Kota Batam;Kepulauan Riau;1.062;104.010;7;;
+Kota Tanjung Pinang;Kepulauan Riau;0.922;104.462;7;;
+Kab. Lampung Barat;Lampung;-5.021;104.096;7;T;Liwa
+Kab. Lampung Selatan;Lampung;-5.713;105.600;7;;Kalianda
+Kab. Lampung Tengah;Lampung;-4.994;105.208;7;;Gunung Sugih
+Kab. Lampung Timur;Lampung;-5.073;105.560;7;;Sukadana
+Kab. Lampung Utara;Lampung;-4.821;104.882;7;;Kotabumi
+Kab. Mesuji;Lampung;-3.898;105.498;7;;
+Kab. Pesawaran;Lampung;-5.384;105.108;7;;Gedong Tataan
+Kab. Pesisir Barat;Lampung;-5.188;103.939;7;;Krui
+Kab. Pringsewu;Lampung;-5.350;104.970;7;;
+Kab. Tanggamus;Lampung;-5.490;104.625;7;;Kota Agung
+Kab. Tulang Bawang Barat;Lampung;-4.556;105.132;7;;Panaragan
+Kab. Tulang Bawang;Lampung;-4.523;105.226;7;;Menggala
+Kab. Way Kanan;Lampung;-4.538;104.487;7;;Blambangan Umpu
+Kota Bandar Lampung;Lampung;-5.409;105.260;7;;
+Kota Metro;Lampung;-5.122;105.304;7;;
+Kab. Buru Selatan;Maluku;-3.791;126.736;9;;Namrole
+Kab. Buru;Maluku;-3.253;127.056;9;;Namlea
+Kab. Kepulauan Aru;Maluku;-5.774;134.295;9;;Dobo
+Kab. Kepulauan Tanimbar;Maluku;-7.946;131.302;9;;Saumlaki Maluku Tenggara Barat
+Kab. Maluku Barat Daya;Maluku;-8.174;127.883;9;;Tiakur
+Kab. Maluku Tengah;Maluku;-3.299;128.961;9;;Masohi
+Kab. Maluku Tenggara;Maluku;-5.656;132.719;9;;Langgur
+Kab. Seram Bagian Barat;Maluku;-3.041;128.212;9;;Piru
+Kab. Seram Bagian Timur;Maluku;-3.119;130.486;9;;Bula
+Kota Ambon;Maluku;-3.697;128.192;9;;
+Kota Tual;Maluku;-5.629;132.752;9;;
+Kab. Halmahera Barat;Maluku Utara;1.064;127.471;9;;Jailolo
+Kab. Halmahera Selatan;Maluku Utara;-0.595;127.473;9;;Labuha
+Kab. Halmahera Tengah;Maluku Utara;0.327;127.859;9;;Weda
+Kab. Halmahera Timur;Maluku Utara;0.718;128.181;9;;Maba
+Kab. Halmahera Utara;Maluku Utara;1.727;128.010;9;;Tobelo
+Kab. Kepulauan Sula;Maluku Utara;-2.065;125.961;9;;Sanana
+Kab. Pulau Morotai;Maluku Utara;2.088;128.308;9;;Daruba
+Kab. Pulau Taliabu;Maluku Utara;-1.951;124.378;9;;Bobong
+Kota Ternate;Maluku Utara;0.792;127.371;9;;
+Kota Tidore Kepulauan;Maluku Utara;0.654;127.552;9;;
+Kab. Bima;Nusa Tenggara Barat;-8.579;118.673;8;;Woha
+Kab. Dompu;Nusa Tenggara Barat;-8.531;118.468;8;;
+Kab. Lombok Barat;Nusa Tenggara Barat;-8.682;116.123;8;;Gerung
+Kab. Lombok Tengah;Nusa Tenggara Barat;-8.686;116.278;8;;Praya
+Kab. Lombok Timur;Nusa Tenggara Barat;-8.658;116.531;8;;Selong
+Kab. Lombok Utara;Nusa Tenggara Barat;-8.403;116.156;8;;Tanjung
+Kab. Sumbawa Barat;Nusa Tenggara Barat;-8.749;116.844;8;;Taliwang
+Kab. Sumbawa;Nusa Tenggara Barat;-8.496;117.429;8;;Sumbawa Besar
+Kota Bima;Nusa Tenggara Barat;-8.463;118.751;8;;
+Kota Mataram;Nusa Tenggara Barat;-8.586;116.110;8;;
+Kab. Alor;Nusa Tenggara Timur;-8.219;124.524;8;;Kalabahi
+Kab. Belu;Nusa Tenggara Timur;-9.099;124.899;8;;Atambua
+Kab. Ende;Nusa Tenggara Timur;-8.838;121.655;8;;
+Kab. Flores Timur;Nusa Tenggara Timur;-8.330;122.985;8;;Larantuka
+Kab. Kupang;Nusa Tenggara Timur;-10.109;123.816;8;;Oelamasi
+Kab. Lembata;Nusa Tenggara Timur;-8.405;123.406;8;;Lewoleba
+Kab. Malaka;Nusa Tenggara Timur;-9.581;124.936;8;;Betun
+Kab. Manggarai Barat;Nusa Tenggara Timur;-8.561;119.877;8;;Labuan Bajo
+Kab. Manggarai Timur;Nusa Tenggara Timur;-8.719;120.629;8;;Borong
+Kab. Manggarai;Nusa Tenggara Timur;-8.616;120.465;8;T;Ruteng
+Kab. Nagekeo;Nusa Tenggara Timur;-8.569;121.272;8;;Mbay
+Kab. Ngada;Nusa Tenggara Timur;-8.787;120.972;8;T;Bajawa
+Kab. Rote Ndao;Nusa Tenggara Timur;-10.775;123.067;8;;Baa
+Kab. Sabu Raijua;Nusa Tenggara Timur;-10.532;121.844;8;;Seba
+Kab. Sikka;Nusa Tenggara Timur;-8.611;122.210;8;;Maumere
+Kab. Sumba Barat Daya;Nusa Tenggara Timur;-9.434;119.225;8;;Tambolaka
+Kab. Sumba Barat;Nusa Tenggara Timur;-9.635;119.425;8;;Waikabubak
+Kab. Sumba Tengah;Nusa Tenggara Timur;-9.590;119.551;8;;Waibakul
+Kab. Sumba Timur;Nusa Tenggara Timur;-9.666;120.247;8;;Waingapu
+Kab. Timor Tengah Selatan;Nusa Tenggara Timur;-9.864;124.282;8;T;Soe
+Kab. Timor Tengah Utara;Nusa Tenggara Timur;-9.460;124.482;8;;Kefamenanu
+Kota Kupang;Nusa Tenggara Timur;-10.172;123.594;8;;
+Kab. Biak Numfor;Papua;-1.184;136.097;9;;Biak
+Kab. Jayapura;Papua;-2.584;140.513;9;;Sentani
+Kab. Keerom;Papua;-2.944;140.748;9;;Arso
+Kab. Kepulauan Yapen;Papua;-1.883;136.235;9;;Serui
+Kab. Mamberamo Raya;Papua;-2.325;138.124;9;;Burmeso
+Kab. Sarmi;Papua;-1.862;138.751;9;;
+Kab. Supiori;Papua;-0.745;135.722;9;;Sorendiweri
+Kab. Waropen;Papua;-2.211;136.441;9;;Botawa
+Kota Jayapura;Papua;-2.596;140.710;9;;
+Kab. Fak Fak;Papua Barat;-2.916;132.300;9;;
+Kab. Kaimana;Papua Barat;-3.645;133.962;9;;
+Kab. Manokwari Selatan;Papua Barat;-1.473;134.132;9;;Ransiki
+Kab. Manokwari;Papua Barat;-0.862;134.044;9;;
+Kab. Pegunungan Arfak;Papua Barat;-1.301;133.911;9;T;Anggi
+Kab. Teluk Bintuni;Papua Barat;-2.118;133.584;9;;Bintuni
+Kab. Teluk Wondama;Papua Barat;-2.719;134.554;9;;Rasiei
+Kab. Maybrat;Papua Barat Daya;-1.240;132.471;9;;Kumurkek
+Kab. Raja Ampat;Papua Barat Daya;-0.402;130.828;9;;Waisai
+Kab. Sorong Selatan;Papua Barat Daya;-1.437;132.013;9;;Teminabuan
+Kab. Sorong;Papua Barat Daya;-0.972;131.315;9;;Aimas
+Kab. Tambrauw;Papua Barat Daya;-0.804;132.435;9;T;Fef
+Kota Sorong;Papua Barat Daya;-0.880;131.283;9;;
+Kab. Jayawijaya;Papua Pegunungan;-4.092;138.930;9;T;Wamena
+Kab. Lanny Jaya;Papua Pegunungan;-3.918;138.452;9;T;Tiom
+Kab. Mamberamo Tengah;Papua Pegunungan;-3.672;139.058;9;T;Kobakma
+Kab. Nduga;Papua Pegunungan;-4.609;138.383;9;;Kenyam
+Kab. Pegunungan Bintang;Papua Pegunungan;-4.902;140.643;9;T;Oksibil
+Kab. Tolikara;Papua Pegunungan;-3.686;138.477;9;T;Karubaga
+Kab. Yahukimo;Papua Pegunungan;-4.847;139.524;9;;Dekai
+Kab. Yalimo;Papua Pegunungan;-3.786;139.391;9;;Elelim
+Kab. Asmat;Papua Selatan;-5.562;138.124;9;;Agats
+Kab. Boven Digoel;Papua Selatan;-6.100;140.307;9;;Tanah Merah
+Kab. Mappi;Papua Selatan;-6.517;139.381;9;;Kepi
+Kab. Merauke;Papua Selatan;-8.497;140.409;9;;
+Kab. Deiyai;Papua Tengah;-4.046;136.274;9;T;Waghete
+Kab. Dogiyai;Papua Tengah;-4.053;136.013;9;T;Kigamani
+Kab. Intan Jaya;Papua Tengah;-3.736;136.998;9;T;Sugapa
+Kab. Mimika;Papua Tengah;-4.544;136.876;9;;Timika
+Kab. Nabire;Papua Tengah;-3.367;135.507;9;;
+Kab. Paniai;Papua Tengah;-3.942;136.515;9;T;Enarotali
+Kab. Puncak Jaya;Papua Tengah;-3.705;137.970;9;T;Mulia
+Kab. Puncak;Papua Tengah;-3.956;137.656;9;T;Ilaga
+Kab. Bengkalis;Riau;1.459;102.136;7;;
+Kab. Indragiri Hilir;Riau;-0.315;103.164;7;;Tembilahan
+Kab. Indragiri Hulu;Riau;-0.374;102.548;7;;Rengat
+Kab. Kampar;Riau;0.390;101.021;7;;Bangkinang
+Kab. Kepulauan Meranti;Riau;1.002;102.702;7;;Selat Panjang
+Kab. Kuantan Singingi;Riau;-0.544;101.571;7;;Teluk Kuantan
+Kab. Pelalawan;Riau;0.394;101.842;7;;Pangkalan Kerinci
+Kab. Rokan Hilir;Riau;2.145;100.836;7;;Bagansiapiapi
+Kab. Rokan Hulu;Riau;0.869;100.294;7;;Pasir Pengaraian
+Kab. Siak;Riau;0.824;102.019;7;;Siak Sri Indrapura
+Kota Dumai;Riau;1.667;101.435;7;;
+Kota Pekanbaru;Riau;0.522;101.444;7;;
+Kab. Majene;Sulawesi Barat;-3.540;118.942;8;;
+Kab. Mamasa;Sulawesi Barat;-2.933;119.368;8;T;
+Kab. Mamuju Tengah;Sulawesi Barat;-2.136;119.397;8;;Tobadak
+Kab. Mamuju;Sulawesi Barat;-2.691;118.956;8;;
+Kab. Pasangkayu;Sulawesi Barat;-1.190;119.410;8;;Mamuju Utara
+Kab. Polewali Mandar;Sulawesi Barat;-3.420;119.330;8;;Polewali
+Kab. Bantaeng;Sulawesi Selatan;-5.541;119.964;8;;
+Kab. Barru;Sulawesi Selatan;-4.408;119.651;8;;
+Kab. Bone;Sulawesi Selatan;-4.535;120.329;8;;Watampone
+Kab. Bulukumba;Sulawesi Selatan;-5.554;120.193;8;;
+Kab. Enrekang;Sulawesi Selatan;-3.536;119.783;8;;
+Kab. Gowa;Sulawesi Selatan;-5.203;119.462;8;;Sungguminasa
+Kab. Jeneponto;Sulawesi Selatan;-5.674;119.730;8;;
+Kab. Kepulauan Selayar;Sulawesi Selatan;-6.118;120.461;8;;Benteng
+Kab. Luwu Timur;Sulawesi Selatan;-2.631;121.082;8;;Malili
+Kab. Luwu Utara;Sulawesi Selatan;-2.541;120.336;8;;Masamba
+Kab. Luwu;Sulawesi Selatan;-3.389;120.361;8;;Belopa
+Kab. Maros;Sulawesi Selatan;-5.006;119.577;8;;Turikale
+Kab. Pangkajene dan Kepulauan;Sulawesi Selatan;-4.840;119.545;8;;Pangkajene
+Kab. Pinrang;Sulawesi Selatan;-3.757;119.597;8;;
+Kab. Sidenreng Rappang;Sulawesi Selatan;-3.925;119.796;8;;Sidenreng
+Kab. Sinjai;Sulawesi Selatan;-5.118;120.244;8;;
+Kab. Soppeng;Sulawesi Selatan;-4.356;119.866;8;;Watansoppeng
+Kab. Takalar;Sulawesi Selatan;-5.423;119.445;8;;
+Kab. Tana Toraja;Sulawesi Selatan;-3.095;119.851;8;T;Makale
+Kab. Toraja Utara;Sulawesi Selatan;-2.972;119.896;8;T;Rantepao
+Kab. Wajo;Sulawesi Selatan;-4.131;120.033;8;;Sengkang
+Kota Makassar;Sulawesi Selatan;-5.140;119.425;8;;Ujung Pandang
+Kota Palopo;Sulawesi Selatan;-2.995;120.189;8;;
+Kota Parepare;Sulawesi Selatan;-4.014;119.631;8;;
+Kab. Banggai Kepulauan;Sulawesi Tengah;-1.316;123.290;8;;Salakan
+Kab. Banggai Laut;Sulawesi Tengah;-1.593;123.505;8;;Banggai
+Kab. Banggai;Sulawesi Tengah;-0.941;122.794;8;;Luwuk
+Kab. Buol;Sulawesi Tengah;1.171;121.417;8;;
+Kab. Donggala;Sulawesi Tengah;-0.696;119.751;8;;Banawa
+Kab. Morowali Utara;Sulawesi Tengah;-1.978;121.340;8;;Kolonodale
+Kab. Morowali;Sulawesi Tengah;-2.539;121.954;8;;Bungku
+Kab. Parigi Moutong;Sulawesi Tengah;-0.813;120.176;8;;Parigi
+Kab. Poso;Sulawesi Tengah;-1.397;120.745;8;;
+Kab. Sigi;Sulawesi Tengah;-1.011;119.926;8;;Sigi Biromaru
+Kab. Tojo Una Una;Sulawesi Tengah;-0.892;121.560;8;;Ampana
+Kab. Toli-Toli;Sulawesi Tengah;1.018;120.811;8;;
+Kota Palu;Sulawesi Tengah;-0.890;119.870;8;;
+Kab. Bombana;Sulawesi Tenggara;-4.777;122.035;8;;Rumbia
+Kab. Buton Selatan;Sulawesi Tenggara;-5.606;122.627;8;;Batauga
+Kab. Buton Tengah;Sulawesi Tenggara;-5.297;122.532;8;;Labungkari
+Kab. Buton Utara;Sulawesi Tenggara;-4.779;123.174;8;;Buranga
+Kab. Buton;Sulawesi Tenggara;-5.482;122.843;8;;Pasarwajo
+Kab. Kolaka Timur;Sulawesi Tenggara;-4.032;121.910;8;;Tirawuta
+Kab. Kolaka Utara;Sulawesi Tenggara;-3.522;120.931;8;;Lasusua
+Kab. Kolaka;Sulawesi Tenggara;-4.050;121.642;8;;
+Kab. Konawe Kepulauan;Sulawesi Tenggara;-4.024;123.000;8;;Langara
+Kab. Konawe Selatan;Sulawesi Tenggara;-4.326;122.255;8;;Andoolo
+Kab. Konawe Utara;Sulawesi Tenggara;-3.484;122.083;8;;Wanggudu
+Kab. Konawe;Sulawesi Tenggara;-3.861;122.057;8;;Unaaha
+Kab. Muna Barat;Sulawesi Tenggara;-4.796;122.487;8;;Laworo
+Kab. Muna;Sulawesi Tenggara;-4.835;122.721;8;;Raha
+Kab. Wakatobi;Sulawesi Tenggara;-5.284;123.544;8;;Wangi-Wangi
+Kota Bau Bau;Sulawesi Tenggara;-5.458;122.616;8;;
+Kota Kendari;Sulawesi Tenggara;-3.982;122.546;8;;
+Kab. Bolaang Mongondow Selatan;Sulawesi Utara;0.374;123.977;8;;Molibagu
+Kab. Bolaang Mongondow Timur;Sulawesi Utara;0.770;124.586;8;;Tutuyan
+Kab. Bolaang Mongondow Utara;Sulawesi Utara;0.905;123.267;8;;Boroko
+Kab. Bolaang Mongondow;Sulawesi Utara;0.848;124.002;8;;Lolak
+Kab. Kepulauan Sangihe;Sulawesi Utara;3.619;125.482;8;;Tahuna
+Kab. Kepulauan Siau Tagulandang Biaro;Sulawesi Utara;2.754;125.427;8;;Ondong Siau
+Kab. Kepulauan Talaud;Sulawesi Utara;4.016;126.696;8;;Melonguane
+Kab. Minahasa Selatan;Sulawesi Utara;1.171;124.581;8;;Amurang
+Kab. Minahasa Tenggara;Sulawesi Utara;1.052;124.798;8;;Ratahan
+Kab. Minahasa Utara;Sulawesi Utara;1.425;124.969;8;;Airmadidi
+Kab. Minahasa;Sulawesi Utara;1.300;124.941;8;T;Tondano
+Kota Bitung;Sulawesi Utara;1.454;125.178;8;;
+Kota Kotamobagu;Sulawesi Utara;0.732;124.316;8;;
+Kota Manado;Sulawesi Utara;1.489;124.846;8;;
+Kota Tomohon;Sulawesi Utara;1.322;124.833;8;T;
+Kab. Agam;Sumatera Barat;-0.301;100.001;7;;Lubuk Basung
+Kab. Dharmasraya;Sumatera Barat;-0.975;101.519;7;;Pulau Punjung
+Kab. Kepulauan Mentawai;Sumatera Barat;-2.082;99.602;7;;Tuapejat
+Kab. Lima Puluh Kota;Sumatera Barat;-0.185;100.589;7;T;Sarilamak
+Kab. Padang Pariaman;Sumatera Barat;-0.632;100.257;7;;Parit Malintang
+Kab. Pasaman Barat;Sumatera Barat;0.143;99.836;7;;Simpang Ampek
+Kab. Pasaman;Sumatera Barat;0.138;100.176;7;T;Lubuk Sikaping
+Kab. Pesisir Selatan;Sumatera Barat;-1.283;100.584;7;;Painan
+Kab. Sijunjung;Sumatera Barat;-0.699;100.994;7;;
+Kab. Solok Selatan;Sumatera Barat;-1.560;101.271;7;T;Padang Aro
+Kab. Solok;Sumatera Barat;-0.931;100.642;7;T;Arosuka
+Kab. Tanah Datar;Sumatera Barat;-0.469;100.541;7;T;Batusangkar
+Kota Bukittinggi;Sumatera Barat;-0.305;100.377;7;T;
+Kota Padang Panjang;Sumatera Barat;-0.467;100.405;7;T;
+Kota Padang;Sumatera Barat;-0.944;100.378;7;;
+Kota Pariaman;Sumatera Barat;-0.619;100.134;7;;
+Kota Payakumbuh;Sumatera Barat;-0.226;100.630;7;T;
+Kota Sawahlunto;Sumatera Barat;-0.675;100.763;7;;
+Kota Solok;Sumatera Barat;-0.792;100.656;7;;
+Kab. Banyuasin;Sumatera Selatan;-2.907;104.403;7;;Pangkalan Balai
+Kab. Empat Lawang;Sumatera Selatan;-3.606;103.084;7;;Tebing Tinggi
+Kab. Lahat;Sumatera Selatan;-3.784;103.541;7;;
+Kab. Muara Enim;Sumatera Selatan;-3.657;103.773;7;;
+Kab. Musi Banyuasin;Sumatera Selatan;-2.900;103.842;7;;Sekayu
+Kab. Musi Rawas Utara;Sumatera Selatan;-2.726;102.868;7;;Rupit
+Kab. Musi Rawas;Sumatera Selatan;-3.244;102.982;7;;Muara Beliti
+Kab. Ogan Ilir;Sumatera Selatan;-3.247;104.686;7;;Indralaya
+Kab. Ogan Komering Ilir;Sumatera Selatan;-3.386;104.833;7;;Kayu Agung
+Kab. Ogan Komering Ulu Selatan;Sumatera Selatan;-4.540;104.056;7;;Muaradua
+Kab. Ogan Komering Ulu Timur;Sumatera Selatan;-4.312;104.349;7;;Martapura
+Kab. Ogan Komering Ulu;Sumatera Selatan;-4.124;104.183;7;;Baturaja
+Kab. Penukal Abab Lematang Ilir;Sumatera Selatan;-3.284;103.864;7;;Talang Ubi
+Kota Lubuk Linggau;Sumatera Selatan;-3.287;102.870;7;;
+Kota Pagar Alam;Sumatera Selatan;-4.042;103.246;7;T;
+Kota Palembang;Sumatera Selatan;-2.984;104.759;7;;
+Kota Prabumulih;Sumatera Selatan;-3.431;104.241;7;;
+Kab. Asahan;Sumatera Utara;2.979;99.643;7;;Kisaran
+Kab. Batu Bara;Sumatera Utara;3.165;99.421;7;;Limapuluh
+Kab. Dairi;Sumatera Utara;2.753;98.315;7;T;Sidikalang
+Kab. Deli Serdang;Sumatera Utara;3.556;98.874;7;;Lubuk Pakam
+Kab. Humbang Hasundutan;Sumatera Utara;2.259;98.744;7;T;Dolok Sanggul
+Kab. Karo;Sumatera Utara;3.102;98.494;7;T;Kabanjahe
+Kab. Labuhanbatu Selatan;Sumatera Utara;1.863;100.045;7;;Kota Pinang
+Kab. Labuhanbatu Utara;Sumatera Utara;2.570;99.676;7;;Aek Kanopan
+Kab. Labuhanbatu;Sumatera Utara;2.099;99.826;7;;Rantauprapat
+Kab. Langkat;Sumatera Utara;3.748;98.473;7;;Stabat
+Kab. Mandailing Natal;Sumatera Utara;0.870;99.562;7;;Panyabungan
+Kab. Nias Barat;Sumatera Utara;0.981;97.504;7;;Lahomi
+Kab. Nias Selatan;Sumatera Utara;0.589;97.829;7;;Telukdalam
+Kab. Nias Utara;Sumatera Utara;1.401;97.365;7;;Lotu
+Kab. Nias;Sumatera Utara;1.119;97.717;7;;Gido
+Kab. Padang Lawas Utara;Sumatera Utara;1.551;99.587;7;;Gunung Tua
+Kab. Padang Lawas;Sumatera Utara;1.061;99.724;7;;Sibuhuan
+Kab. Pakpak Bharat;Sumatera Utara;2.537;98.323;7;T;Salak
+Kab. Samosir;Sumatera Utara;2.635;98.703;7;T;Pangururan
+Kab. Serdang Bedagai;Sumatera Utara;3.468;99.106;7;;Sei Rampah
+Kab. Simalungun;Sumatera Utara;2.959;98.862;7;T;Pematang Raya
+Kab. Tapanuli Selatan;Sumatera Utara;1.597;99.292;7;T;Sipirok
+Kab. Tapanuli Tengah;Sumatera Utara;1.683;98.833;7;;Pandan
+Kab. Tapanuli Utara;Sumatera Utara;2.020;98.972;7;T;Tarutung
+Kab. Toba;Sumatera Utara;2.327;99.080;7;T;Balige Toba Samosir
+Kota Binjai;Sumatera Utara;3.607;98.490;7;;
+Kota Gunungsitoli;Sumatera Utara;1.258;97.609;7;;
+Kota Medan;Sumatera Utara;3.587;98.680;7;;
+Kota Padangsidimpuan;Sumatera Utara;1.384;99.279;7;;
+Kota Pematangsiantar;Sumatera Utara;2.956;99.066;7;;Siantar
+Kota Sibolga;Sumatera Utara;1.736;98.785;7;;
+Kota Tanjungbalai;Sumatera Utara;2.968;99.801;7;;
+Kota Tebing Tinggi;Sumatera Utara;3.329;99.158;7;;

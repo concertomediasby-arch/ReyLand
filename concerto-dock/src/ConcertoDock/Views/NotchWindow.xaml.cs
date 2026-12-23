@@ -17,7 +17,7 @@ namespace ConcertoDock.Views;
 /// <summary>Notch di tepi atas layar: kecil saat diam, melebar jadi panel berhalaman saat disentuh.</summary>
 public partial class NotchWindow : Window
 {
-    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Kontrol }
+    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Kontrol }
 
     private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, OpenWidth = 640, OpenHeight = 236;
     private const string SpeakerShape = "M0,5 H3 L7,1.5 V13.5 L3,10 H0 Z ";
@@ -37,10 +37,13 @@ public partial class NotchWindow : Window
     private Page _page = Page.Beranda;
     private DateOnly _month, _drawnDay;
     private DateTime _lastWheel;
+    private DateTimeOffset _lastTick = DateTimeOffset.Now;
+    private PrayerSchedule? _prayers;
     private nint _hwnd;
     private bool _open, _slim, _hidden;
 
-    public event Action? SettingsRequested;
+    /// <summary>Isinya nama halaman Pengaturan yang diminta, atau null untuk halaman pertama.</summary>
+    public event Action<string?>? SettingsRequested;
 
     internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media)
     {
@@ -120,6 +123,16 @@ public partial class NotchWindow : Window
     }
 
     internal FocusTimer Timer => _focus;
+
+    /// <summary>Jadwal untuk kota yang dipilih, atau null kalau belum ada kota. Dipakai bersama oleh notch dan baris modul.</summary>
+    internal PrayerSchedule? Prayers
+    {
+        get
+        {
+            if (_prayers?.City != _settings.City) _prayers = _settings.City is { } city ? new(city) : null;
+            return _prayers;
+        }
+    }
 
     internal void ApplySettings()
     {
@@ -241,6 +254,7 @@ public partial class NotchWindow : Window
             case Page.Fokus: UpdateFocus(); break;
             case Page.Tugas: UpdateTasks(); break;
             case Page.Kalender: UpdateCalendar(); break;
+            case Page.Salat: UpdatePrayers(); break;
             case Page.Kontrol: UpdateVolume(); break;
         }
     }
@@ -259,17 +273,26 @@ public partial class NotchWindow : Window
             RefreshPage();
         }
         UpdateBattery();
-        if (finished)
-        {
-            if (_settings.FocusSound) SystemSounds.Asterisk.Play();
-            Show(Page.Fokus);
-            if (!_hidden) { SetOpen(true); CloseAfter(TimeSpan.FromSeconds(6)); }
-        }
+        var moment = new DateTimeOffset(now);
+        if (Prayers?.Due(_lastTick, moment, _settings.PrayerReminder) is not null) Alert(Page.Salat, _settings.PrayerSound);
+        _lastTick = moment;
+        if (finished) Alert(Page.Fokus, _settings.FocusSound);
         if (!_open) return;
         if (_page is Page.Beranda or Page.Musik) UpdateProgress();
         if (_page == Page.Fokus) UpdateFocus();
+        if (_page == Page.Salat) UpdatePrayers();
         if (_page == Page.Kontrol && !VolumeMeter.IsMouseCaptured) UpdateVolume();
         Place();
+    }
+
+    /// <summary>Membuka halaman itu beberapa detik sebagai tanda. Saat notch sembunyi, hanya suaranya yang terdengar.</summary>
+    private void Alert(Page page, bool sound)
+    {
+        if (sound) SystemSounds.Asterisk.Play();
+        Show(page);
+        if (_hidden) return;
+        SetOpen(true);
+        CloseAfter(TimeSpan.FromSeconds(6));
     }
 
     private static string Clock(TimeSpan t) => t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
@@ -480,6 +503,53 @@ public partial class NotchWindow : Window
     private void OnPreviousMonth(object sender, RoutedEventArgs e) { _month = _month.AddMonths(-1); UpdateCalendar(); }
     private void OnNextMonth(object sender, RoutedEventArgs e) { _month = _month.AddMonths(1); UpdateCalendar(); }
 
+    // Salat
+
+    private void UpdatePrayers()
+    {
+        PrayerBody.Visibility = Prayers is null ? Visibility.Collapsed : Visibility.Visible;
+        PrayerEmpty.Visibility = Prayers is null ? Visibility.Visible : Visibility.Collapsed;
+        if (Prayers is not { } schedule) return;
+
+        var now = DateTimeOffset.Now;
+        var focus = schedule.Focus(now);
+        bool isTime = schedule.IsTime(now);
+        // Setelah Isya, yang ditampilkan jadwal besok, karena Subuh berikutnya ada di sana.
+        var day = schedule.Day(DateOnly.FromDateTime(focus.Time.DateTime));
+        bool tomorrow = focus.Time.Date > now.ToOffset(focus.Time.Offset).Date;
+        PrayerHead.Text = isTime ? $"Waktunya {focus.Prayer}" : $"{focus.Prayer} {Hour(focus.Time)}";
+        PrayerLeft.Text = isTime ? "" : PrayerSchedule.Left(focus.Time - now);
+        PrayerCity.Text = schedule.City.Name;
+        PrayerDay.Text = $"{(tomorrow ? "Besok" : "Hari ini")}, {schedule.City.ZoneName}";
+        PrayerExtra.Text = string.Join("   ·   ", new[] { Prayer.Imsak, Prayer.Terbit, Prayer.Duha }.Select(p => $"{p} {Hour(day[(int)p])}"));
+
+        PrayerCards.Children.Clear();
+        foreach (var prayer in PrayerSchedule.Daily)
+        {
+            var time = day[(int)prayer];
+            bool current = prayer == focus.Prayer;
+            var ink = current ? new SolidColorBrush(Color.FromRgb(0x06, 0x25, 0x1A)) : null;
+            PrayerCards.Children.Add(new Border
+            {
+                Margin = new(4, 0, 4, 0), CornerRadius = new(14), Background = Brush(current ? "Mint" : "Card"), Opacity = !current && time <= now ? 0.65 : 1,
+                Child = new StackPanel
+                {
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
+                    {
+                        new TextBlock { Text = prayer.ToString(), FontSize = 12.5, Foreground = ink ?? Brush("Soft"), FontWeight = current ? FontWeights.SemiBold : FontWeights.Normal, HorizontalAlignment = HorizontalAlignment.Center },
+                        new TextBlock { Text = Hour(time), FontSize = 19, Foreground = ink ?? Brushes.White, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Center },
+                    },
+                },
+            });
+        }
+    }
+
+    /// <summary>Jam di kota itu, dengan format jam Windows.</summary>
+    internal static string Hour(DateTimeOffset time) => time.DateTime.ToShortTimeString();
+
+    private void OnChooseCity(object sender, RoutedEventArgs e) => RequestSettings(SettingsWindow.PrayerPage);
+
     // Kontrol
 
     private void UpdateVolume()
@@ -500,5 +570,11 @@ public partial class NotchWindow : Window
         UpdateVolume();
     }
 
-    private void OnSettings(object sender, RoutedEventArgs e) { SetOpen(false); SettingsRequested?.Invoke(); }
+    private void OnSettings(object sender, RoutedEventArgs e) => RequestSettings(null);
+
+    private void RequestSettings(string? page)
+    {
+        SetOpen(false);
+        SettingsRequested?.Invoke(page);
+    }
 }

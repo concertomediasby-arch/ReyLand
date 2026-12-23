@@ -8,7 +8,7 @@ public enum DockTheme { Terang, Gelap, Windows }
 
 /// <summary>Kartu di baris modul, sesuai urutan tampilnya.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ModuleKind>))]
-public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas }
+public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas, Salat }
 
 /// <summary>Seberapa besar ikon dock membesar di bawah kursor.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<MagnifyLevel>))]
@@ -40,6 +40,14 @@ public sealed class DockSettings
     public FocusLengths Focus { get; set; } = new();
     public bool FocusSound { get; set; } = true;
 
+    /// <summary>Null selama kota belum dipilih; jadwal salat tidak menebak kota.</summary>
+    public City? City { get; set; }
+
+    public bool PrayerSound { get; set; } = true;
+
+    /// <summary>Menit sebelum waktu salat. 0 berarti tanpa pengingat.</summary>
+    public int PrayerReminder { get; set; }
+
     /// <summary>Tampilan gelap untuk jendela Pengaturan, terpisah dari tema dock.</summary>
     public bool DarkSettings { get; set; } = true;
 
@@ -51,6 +59,13 @@ public sealed class DockSettings
     public void ToggleModule(ModuleKind module)
     {
         if (!Modules.Remove(module)) Modules.Add(module);
+    }
+
+    /// <summary>Kartu Salat ikut tampil saat kota pertama kali dipilih, dan tidak dipaksakan lagi setelah itu.</summary>
+    public void ChooseCity(City city)
+    {
+        if (City is null && !Modules.Contains(ModuleKind.Salat)) Modules.Add(ModuleKind.Salat);
+        City = city;
     }
 
     public bool AddTask(string text)
@@ -107,6 +122,8 @@ public sealed class SettingsStore(string path)
                 loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).ToList();
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
                 loaded.Focus ??= new();
+                if (loaded.City is { IsValid: false }) loaded.City = null;
+                loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
                 loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }

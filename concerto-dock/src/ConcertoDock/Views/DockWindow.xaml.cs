@@ -61,7 +61,7 @@ public partial class DockWindow : Window
         Modules.MouseRightButtonUp += (_, _) => OpenDockMenu();
         Loaded += OnLoaded;
         // Ditunda sampai WPF selesai mengubah ukuran jendela; kalau tidak, posisinya ditimpa lagi.
-        Modules.Attach(settings, media, notch.Timer);
+        Modules.Attach(settings, media, notch.Timer, () => notch.Prayers);
         Modules.StartRequested += SystemStatus.OpenStart;
         Modules.AddRequested += OpenModuleMenu;
         Modules.PageRequested += OpenPage;
@@ -133,7 +133,8 @@ public partial class DockWindow : Window
         Place();
     }
 
-    public void OpenSettings()
+    /// <param name="page">Judul halaman yang langsung dibuka, atau null untuk halaman terakhir.</param>
+    public void OpenSettings(string? page = null)
     {
         if (_settingsWindow is null)
         {
@@ -143,6 +144,7 @@ public partial class DockWindow : Window
             _settingsWindow.Show();
         }
         else if (_settingsWindow.WindowState == WindowState.Minimized) _settingsWindow.WindowState = WindowState.Normal;
+        if (page is not null) _settingsWindow.Open(page);
         _settingsWindow.Activate();
     }
 
@@ -352,9 +354,13 @@ public partial class DockWindow : Window
         OpenMenu(entries, (UIElement)sender);
     }
 
+    internal PrayerSchedule? Prayers => _notch.Prayers;
+
     internal void OpenPage(NotchWindow.Page page)
     {
-        if (!_notch.OpenPage(page)) SystemStatus.OpenNotifications();
+        if (_notch.OpenPage(page)) return;
+        if (page == NotchWindow.Page.Salat) OpenSettings(SettingsWindow.PrayerPage); // jadwal hari ini juga tertulis di sana
+        else SystemStatus.OpenNotifications();
     }
 
     /// <summary>Tombol "+": memilih kartu yang tampil di baris modul.</summary>
@@ -364,7 +370,7 @@ public partial class DockWindow : Window
     internal static readonly Dictionary<ModuleKind, string> ModuleNames = new()
     {
         [ModuleKind.Jam] = "Jam", [ModuleKind.Musik] = "Musik", [ModuleKind.Baterai] = "Baterai",
-        [ModuleKind.Sistem] = "CPU dan RAM", [ModuleKind.Fokus] = "Fokus", [ModuleKind.Tugas] = "Tugas",
+        [ModuleKind.Sistem] = "CPU dan RAM", [ModuleKind.Fokus] = "Fokus", [ModuleKind.Tugas] = "Tugas", [ModuleKind.Salat] = "Jadwal salat",
     };
 
     private void OpenDockMenu()
@@ -375,7 +381,7 @@ public partial class DockWindow : Window
         notch.IsChecked = _settings.ShowNotch;
         var modules = Entry("Tampilkan baris modul", () => Change(s => s.ShowModules = !s.ShowModules));
         modules.IsChecked = _settings.ShowModules;
-        OpenMenu([replace, notch, modules, Entry("Pengaturan", OpenSettings), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
+        OpenMenu([replace, notch, modules, Entry("Pengaturan", () => OpenSettings()), new Separator(), Entry("Keluar dari Concerto Dock", Close)], Root);
     }
 
     private List<Control> WindowEntries(DockItem item) =>

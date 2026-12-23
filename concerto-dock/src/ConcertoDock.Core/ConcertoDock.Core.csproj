@@ -2,4 +2,8 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ConcertoDock.Core.Tests" />
+    <EmbeddedResource Include="Data\kota.txt" LogicalName="kota.txt" />
+  </ItemGroup>
 </Project>

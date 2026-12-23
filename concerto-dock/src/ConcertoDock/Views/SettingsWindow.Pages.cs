@@ -13,6 +13,8 @@ namespace ConcertoDock.Views;
 
 public partial class SettingsWindow
 {
+    internal const string PrayerPage = "Jadwal salat";
+
     private readonly List<string> _words = [];
     private int _groups;
 
@@ -37,7 +39,7 @@ public partial class SettingsWindow
         AddPage("PERANGKAT", "Notch", "Kapsul hitam di tepi atas layar.",
             "M3,2.5 H15 A1.5,1.5 0 0 1 16.5,4 V12 A1.5,1.5 0 0 1 15,13.5 H3 A1.5,1.5 0 0 1 1.5,12 V4 A1.5,1.5 0 0 1 3,2.5 Z M6,16.2 H12|M5.5,2.5 H12.5 V4 A2,2 0 0 1 10.5,6 H7.5 A2,2 0 0 1 5.5,4 Z",
             Card(null,
-                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
+                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
                 Switch("Tipiskan saat jendela memenuhi layar", "Supaya tab browser di belakangnya tetap bisa diklik.", s => s.SlimNotch, (s, on) => s.SlimNotch = on, s => s.ShowNotch)));
@@ -60,7 +62,8 @@ public partial class SettingsWindow
                 Module(ModuleKind.Baterai, "Persen baterai dan tanda sedang diisi."),
                 Module(ModuleKind.Sistem, "Pemakaian prosesor dan memori. Klik untuk membuka Task Manager."),
                 Module(ModuleKind.Fokus, "Sisa waktu fokus, dengan tombol mulai dan jeda."),
-                Module(ModuleKind.Tugas, "Tugas berikutnya dan jumlah yang belum selesai.")));
+                Module(ModuleKind.Tugas, "Tugas berikutnya dan jumlah yang belum selesai."),
+                Module(ModuleKind.Salat, "Salat berikutnya dan hitungan mundurnya.")));
 
         AddPage("MEDIA", "Musik", "Lagu dari Spotify, browser, atau pemutar lain yang terbaca oleh Windows.",
             "M6.5,13.6 V4.2 L15,2.4 V11.8 M6.5,13.6 A2.3,1.9 0 1 1 1.9,13.6 A2.3,1.9 0 1 1 6.5,13.6 M15,11.8 A2.3,1.9 0 1 1 10.4,11.8 A2.3,1.9 0 1 1 15,11.8",
@@ -82,6 +85,18 @@ public partial class SettingsWindow
             Card("Pengingat",
                 Switch("Bunyikan suara saat sesi selesai", "Kalau dimatikan, notch tetap terbuka sebentar sebagai tanda.", s => s.FocusSound, (s, on) => s.FocusSound = on)));
 
+        _words.Add("sholat shalat solat ibadah azan adzan maghrib dzuhur dhuhur ashar subuh isya imsak");
+        AddPage("HARIAN", PrayerPage, "Dihitung di laptop ini dengan kriteria Kemenag, tanpa internet.",
+            "M2.5,16 V9.4 C2.5,6 6,5.4 9,2.4 C12,5.4 15.5,6 15.5,9.4 V16 Z M7,16 V12.6 A2,2 0 0 1 11,12.6 V16",
+            Card("Kota", CityPicker(),
+                Switch("Hitung sebagai dataran tinggi", "Magrib sekitar 4 menit lebih lambat dan Terbit lebih awal. Ubah kalau jadwal di sini berbeda dari jadwal resmi di kotamu.",
+                    s => s.City?.Highland == true, (s, on) => s.City = s.City is { } city ? city with { Highland = on } : null, s => s.City is not null)),
+            Card("Tampilan",
+                Module(ModuleKind.Salat, "Salat berikutnya dan hitungan mundurnya di atas dock.", "Tampilkan di baris modul")),
+            Card("Pengingat",
+                Switch("Bunyikan suara saat waktunya", "Kalau dimatikan, notch tetap terbuka sebentar sebagai tanda.", s => s.PrayerSound, (s, on) => s.PrayerSound = on, s => s.City is not null),
+                Choice("Ingatkan sebelumnya", null, [("Mati", 0), .. Minutes(5, 10, 15)], s => s.PrayerReminder, (s, m) => s.PrayerReminder = m, s => s.City is not null)));
+
         AddPage("UTILITAS", "Pintasan", "Gerakan mouse dan tombol yang bisa dipakai.",
             "M3,4 H15 A1.5,1.5 0 0 1 16.5,5.5 V12.5 A1.5,1.5 0 0 1 15,14 H3 A1.5,1.5 0 0 1 1.5,12.5 V5.5 A1.5,1.5 0 0 1 3,4 Z M4.6,7.4 H4.7 M7.5,7.4 H7.6 M10.4,7.4 H10.5 M13.3,7.4 H13.4 M6,11 H12",
             Card("Notch",
@@ -99,8 +114,9 @@ public partial class SettingsWindow
             "M16,9 A7,7 0 1 1 2,9 A7,7 0 1 1 16,9 Z M9,8.4 V12.6 M9,5.5 V5.6",
             Card(null,
                 Info("Concerto Dock", "Versi " + AppVersion),
-                ButtonRow("Data di laptop ini", "Pengaturan, sematan, dan tugas disimpan di satu folder. Tidak ada yang dikirim ke internet.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
-                ErrorRow()));
+                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, dan kota disimpan di satu folder. Tidak ada yang dikirim ke internet.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
+                ErrorRow(),
+                Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0).")));
     }
 
     private static (string, int)[] Minutes(params int[] options) => [.. options.Select(m => ($"{m} mnt", m))];
@@ -173,7 +189,7 @@ public partial class SettingsWindow
         s => s.Modules.Contains(module), (s, on) => { if (on != s.Modules.Contains(module)) s.ToggleModule(module); }, s => s.ShowModules);
 
     /// <summary>Judul di atas, deretan pilihan di bawahnya.</summary>
-    private StackPanel Choice<T>(string title, string? about, (string Label, T Value)[] options, Func<DockSettings, T> get, Action<DockSettings, T> set)
+    private StackPanel Choice<T>(string title, string? about, (string Label, T Value)[] options, Func<DockSettings, T> get, Action<DockSettings, T> set, Func<DockSettings, bool>? enabled = null)
     {
         var row = new UniformGrid { Rows = 1 };
         string group = "Pilihan" + _groups++;
@@ -189,7 +205,9 @@ public partial class SettingsWindow
         var words = Words(title, about, out _, out _);
         words.Margin = new(18, 13, 18, 10);
         var bar = new Border { CornerRadius = new(12), Padding = new(3), Margin = new(8, 0, 8, 8), Child = row }.With(Border.BackgroundProperty, "Segment");
-        return new StackPanel { Children = { words, bar } };
+        var choice = new StackPanel { Children = { words, bar } };
+        if (enabled is not null) _syncs.Add(() => (choice.IsEnabled, choice.Opacity) = enabled(_settings) ? (true, 1) : (false, 0.45));
+        return choice;
     }
 
     private DockPanel ButtonRow(string title, string about, string button, Action run) => ButtonRow(title, about, button, run, out _, out _, out _);
@@ -329,6 +347,60 @@ public partial class SettingsWindow
             clearButton.IsEnabled = done > 0;
         });
         return new StackPanel { Children = { open, new Border { Height = 1, Margin = new(18, 0, 18, 0) }.With(Border.BackgroundProperty, "Line"), clear } };
+    }
+
+    /// <summary>Kota yang dipakai beserta jadwalnya hari ini, dan kolom untuk mencari kota lain.</summary>
+    private StackPanel CityPicker()
+    {
+        var words = Words("Kota belum dipilih", "", out var title, out var about);
+        var hint = new TextBlock { Text = "Cari kota atau kabupaten", Margin = new(13, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false }.With(TextBlock.ForegroundProperty, "Muted");
+        var input = new TextBox { Margin = new(11, 0, 8, 0), VerticalContentAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, BorderThickness = new(0) }.With(ForegroundProperty, "Text").With(TextBox.CaretBrushProperty, "Text");
+        AutomationProperties.SetName(input, "Cari kota atau kabupaten");
+        var field = new Border { Height = 36, CornerRadius = new(10), Margin = new(0, 12, 0, 0), Child = new Grid { Children = { hint, input } } }.With(Border.BackgroundProperty, "Field");
+        var results = new StackPanel { Margin = new(0, 6, 0, 0), Visibility = Visibility.Collapsed };
+        Cities? cities = null;
+        List<City> found = [];
+
+        input.TextChanged += (_, _) =>
+        {
+            hint.Visibility = input.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+            found = input.Text.Trim().Length == 0 ? [] : (cities ??= new()).Search(input.Text, 6);
+            results.Children.Clear();
+            results.Visibility = input.Text.Trim().Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            foreach (var city in found)
+            {
+                var row = new Button
+                {
+                    Style = (Style)FindResource("PickRow"),
+                    Content = new DockPanel { Children = { new TextBlock { Text = city.Name }, new TextBlock { Text = city.Province, FontSize = 12.5, HorizontalAlignment = HorizontalAlignment.Right }.With(TextBlock.ForegroundProperty, "Muted") } },
+                };
+                AutomationProperties.SetName(row, $"{city.Name}, {city.Province}");
+                row.Click += (_, _) => Choose(city);
+                results.Children.Add(row);
+            }
+            if (found.Count == 0)
+                results.Children.Add(new TextBlock { Text = "Tidak ketemu. Coba nama kabupaten atau ibu kotanya.", FontSize = 12.5, Margin = new(12, 6, 12, 6) }.With(TextBlock.ForegroundProperty, "Muted"));
+        };
+        input.PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == System.Windows.Input.Key.Escape) input.Clear();
+            else if (e.Key == System.Windows.Input.Key.Enter && found.Count > 0) Choose(found[0]);
+        };
+        _syncs.Add(() =>
+        {
+            title.Text = _settings.City is { } city ? $"{city.Name}, {city.Province}" : "Kota belum dipilih";
+            about.Text = "Cari kota atau kabupatenmu di bawah.";
+            if (_dock.Prayers is not { } schedule) return;
+            var day = schedule.Day(DateOnly.FromDateTime(DateTimeOffset.UtcNow.AddHours(schedule.City.Zone).DateTime));
+            about.Text = $"Hari ini ({schedule.City.ZoneName}): {string.Join(", ", PrayerSchedule.Daily.Select(p => $"{p} {NotchWindow.Hour(day[(int)p])}"))}";
+        });
+        return new StackPanel { Margin = RowPadding, Children = { words, field, results } };
+
+        void Choose(City city)
+        {
+            input.Clear();
+            _dock.Change(s => s.ChooseCity(city));
+        }
     }
 
     private DockPanel ErrorRow()
