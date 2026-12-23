@@ -1,5 +1,7 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Interop;
 using ConcertoDock.Core;
 using ConcertoDock.Services;
 using ConcertoDock.Views;
@@ -13,6 +15,8 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        // Jendelanya kecil dan transparan: digambar CPU lebih ringan daripada menyiapkan GPU, dan lebih hemat RAM.
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
 
         // "ConcertoDock.exe --pulihkan" mengembalikan taskbar Windows tanpa membuka dock.
         if (e.Args.Contains("--pulihkan"))

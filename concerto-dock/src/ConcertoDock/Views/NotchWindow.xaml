@@ -9,7 +9,6 @@
   <Window.Resources>
     <SolidColorBrush x:Key="Soft" Color="#A3A8B6" />
     <SolidColorBrush x:Key="Card" Color="#2B2E37" />
-    <SolidColorBrush x:Key="CardHover" Color="#3B3F4B" />
     <SolidColorBrush x:Key="Amber" Color="#F9B23C" />
     <SolidColorBrush x:Key="Coral" Color="#FF8662" />
     <SolidColorBrush x:Key="Mint" Color="#54D6A8" />
@@ -29,16 +28,18 @@
       <Setter Property="Focusable" Value="False" />
       <Setter Property="Foreground" Value="White" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Tag" Value="8" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="14" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
-            </Border>
+            <Grid x:Name="Bg">
+              <Border Background="{TemplateBinding Background}" CornerRadius="14" />
+              <!-- Sorotan berupa lapisan tipis, supaya warna tombol dan tulisannya tetap terbaca. -->
+              <Border x:Name="Glow" Background="White" CornerRadius="14" Opacity="0" />
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+            </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Bg" Property="Background" Value="{StaticResource CardHover}" />
+                <Setter TargetName="Glow" Property="Opacity" Value="0.1" />
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Bg" Property="Opacity" Value="0.7" />

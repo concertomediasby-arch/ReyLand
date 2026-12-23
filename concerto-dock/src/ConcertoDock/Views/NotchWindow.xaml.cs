@@ -264,7 +264,7 @@ public partial class NotchWindow : Window
             ring.Lit = color;
         }
         HomeBatteryText.Text = battery is var (percent, _) ? $"{percent}%" : "AC";
-        HomeBatteryNote.Text = battery is null ? "tanpa baterai" : battery.Value.Charging ? "diisi" : "baterai";
+        HomeBatteryNote.Text = battery is null ? "listrik" : battery.Value.Charging ? "diisi" : "baterai";
     }
 
     // Beranda
