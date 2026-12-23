@@ -10,6 +10,9 @@ public sealed record City(string Name, string Province, double Latitude, double 
     [JsonIgnore]
     public string ZoneName => Zone switch { 7 => "WIB", 8 => "WITA", _ => "WIT" };
 
+    /// <summary>Tanggal di kota itu, yang bisa berbeda dari tanggal di laptop.</summary>
+    public DateOnly DateAt(DateTimeOffset now) => DateOnly.FromDateTime(now.UtcDateTime.AddHours(Zone));
+
     /// <summary>False untuk isi pengaturan yang rusak. Batasnya wilayah Indonesia.</summary>
     internal bool IsValid => Name is { Length: > 0 } && Province is not null && Latitude is > -12 and < 7 && Longitude is > 94 and < 142 && Zone is >= 7 and <= 9;
 }

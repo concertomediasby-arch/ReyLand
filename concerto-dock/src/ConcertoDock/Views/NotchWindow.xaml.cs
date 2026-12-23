@@ -18,7 +18,7 @@ namespace ConcertoDock.Views;
 /// <summary>Notch di tepi atas layar: kecil saat diam, melebar jadi panel berhalaman saat disentuh.</summary>
 public partial class NotchWindow : Window
 {
-    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Kontrol }
+    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Kontrol }
 
     private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, PanelWidth = 682, PanelHeight = 276, TabWidth = 41;
 
@@ -53,8 +53,9 @@ public partial class NotchWindow : Window
     /// <summary>Isinya nama halaman Pengaturan yang diminta, atau null untuk halaman pertama.</summary>
     public event Action<string?>? SettingsRequested;
 
-    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media)
+    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather)
     {
+        Weather = weather;
         _settings = settings;
         _store = store;
         _media = media;
@@ -68,6 +69,7 @@ public partial class NotchWindow : Window
         _leave.Tick += (_, _) => { _leave.Stop(); if (!Shell.IsMouseOver && !Panel.IsKeyboardFocusWithin) SetOpen(false); };
         _bars.Tick += (_, _) => { foreach (Rectangle bar in Bars.Children) bar.Height = _random.Next(4, 14); };
         _media.Changed += UpdateMusic;
+        Weather.Changed += () => { if (_open && _page is Page.Beranda or Page.Cuaca) RefreshPage(); };
         VolumeSlider.Edited += value => { SystemStatus.SetVolume((int)Math.Round(value * 100)); UpdateVolume(); };
         Deactivated += (_, _) => { if (!Shell.IsMouseOver) SetOpen(false); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
@@ -146,6 +148,7 @@ public partial class NotchWindow : Window
         Page.Tugas => ("Daftar", "Tugas", NotchIcons.Tasks, "Green"),
         Page.Kalender => ("Kalender", "", NotchIcons.Calendar, "Red"),
         Page.Salat => ("Jadwal", "Salat", NotchIcons.Moon, "Teal"),
+        Page.Cuaca => ("Cuaca", "", NotchIcons.Weather, "Yellow"),
         _ => ("Pusat", "Kontrol", NotchIcons.Sliders, "Purple"),
     };
 
@@ -162,6 +165,7 @@ public partial class NotchWindow : Window
     }
 
     internal FocusTimer Timer => _focus;
+    internal WeatherService Weather { get; }
 
     /// <summary>Jadwal untuk kota yang dipilih, atau null kalau belum ada kota. Dipakai bersama oleh notch dan baris modul.</summary>
     internal PrayerSchedule? Prayers
@@ -333,6 +337,7 @@ public partial class NotchWindow : Window
             case Page.Tugas: UpdateTasks(); break;
             case Page.Kalender: UpdateCalendar(); break;
             case Page.Salat: UpdatePrayers(); break;
+            case Page.Cuaca: UpdateWeather(); break;
             case Page.Kontrol: UpdateVolume(); break;
         }
     }
@@ -351,6 +356,7 @@ public partial class NotchWindow : Window
             RefreshPage();
         }
         UpdateBattery();
+        Weather.Tick(_settings.City, _settings.Weather);
         var moment = new DateTimeOffset(now);
         if (Prayers?.Due(_lastTick, moment, _settings.PrayerReminder) is not null) Alert(Page.Salat, _settings.PrayerSound);
         _lastTick = moment;
@@ -413,6 +419,16 @@ public partial class NotchWindow : Window
                     new Ellipse { Width = 5, Height = 5, Fill = now ? Brush("Blue") : null, VerticalAlignment = VerticalAlignment.Bottom },
                 },
             });
+        }
+        var report = _settings.Weather ? Weather.Report : null;
+        HomeWeather.Visibility = report is null ? Visibility.Collapsed : Visibility.Visible;
+        HomePower.Visibility = report is null ? Visibility.Visible : Visibility.Collapsed;
+        if (report is not null)
+        {
+            HomeSky.Source = WeatherArt.Of(report.Sky, report.IsDay);
+            HomeDegrees.Text = $"{report.Now}°";
+            HomeSkyText.Text = report.Text;
+            HomeRain.Text = report.From(_settings.City!.DateAt(DateTimeOffset.Now)) is [var day, ..] ? $"Hujan {day.Rain}%" : _settings.City?.Name;
         }
         FillAgenda(HomeAgenda, 2);
         var link = new Button { Style = (Style)FindResource("Flat"), Foreground = Brush("Blue"), FontSize = 15.5, FontWeight = FontWeights.SemiBold, Height = 28, Padding = new(10, 0, 10, 0), Margin = new(-10, 0, 0, 0), HorizontalAlignment = HorizontalAlignment.Left, Content = "Buka tugas →" };
@@ -732,6 +748,78 @@ public partial class NotchWindow : Window
     internal static string Hour(DateTimeOffset time) => time.DateTime.ToShortTimeString();
 
     private void OnChooseCity(object sender, RoutedEventArgs e) => RequestSettings(SettingsWindow.PrayerPage);
+
+    // Cuaca
+
+    private void UpdateWeather()
+    {
+        var today = (_settings.City?.DateAt(DateTimeOffset.Now)).GetValueOrDefault();
+        var report = _settings.Weather ? Weather.Report : null;
+        var days = report?.From(today) ?? [];
+        bool ready = report is not null && days.Count > 0;
+        WeatherBody.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
+        WeatherEmpty.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
+        if (!ready)
+        {
+            (WeatherEmptyTitle.Text, WeatherEmptyNote.Text, string? button) =
+                _settings.City is null ? ("Pilih kota untuk melihat cuaca", "Kotanya sama dengan yang dipakai jadwal salat.", "Pilih kota")
+                : !_settings.Weather ? ("Cuaca sedang dimatikan", "Kalau dinyalakan, datanya diambil dari internet.", "Nyalakan")
+                : Weather.Problem is { } problem ? ("Cuaca belum bisa diambil", $"{problem}\nNanti dicoba lagi otomatis.", "Coba sekarang")
+                : ("Mengambil cuaca…", _settings.City.Name, null);
+            WeatherEmptyButton.Content = button;
+            WeatherEmptyButton.Visibility = button is null ? Visibility.Collapsed : Visibility.Visible;
+            return;
+        }
+
+        // Suhu sekarang bisa sedikit di luar prakiraan hari ini, jadi rentangnya ikut dilebarkan.
+        int low = Math.Min(days[0].Low, report!.Now), high = Math.Max(days[0].High, report.Now);
+        WeatherGauge.Mark = high == low ? 0.5 : (report.Now - low) / (double)(high - low);
+        WeatherSky.Source = WeatherArt.Of(report.Sky, report.IsDay);
+        WeatherNow.Text = $"{report.Now}°";
+        WeatherText.Text = report.Text;
+        WeatherLow.Text = $"{low}°";
+        WeatherHigh.Text = $"{high}°";
+        WeatherPlace.Text = $"{_settings.City?.Name} · terasa {report.FeelsLike}°";
+        WeatherSource.Text = $"Open-Meteo.com, diambil {report.ReadAt.DateTime.ToShortTimeString()}";
+
+        int coldest = days.Min(d => d.Low), span = Math.Max(1, days.Max(d => d.High) - coldest);
+        WeatherDays.Children.Clear();
+        foreach (var day in days)
+        {
+            string name = day.Date == today ? "Hari ini" : day.Date == today.AddDays(1) ? "Besok" : day.Date.ToString("dddd", Indonesia);
+            var row = new Grid { Height = 36, ToolTip = $"{day.Text}, peluang hujan {day.Rain}%" };
+            foreach (double width in (double[])[76, 34, 50, 34, 0, 38]) row.ColumnDefinitions.Add(new() { Width = width > 0 ? new(width) : new(1, GridUnitType.Star) });
+            Put(0, Label(name, 16, Brushes.White, FontWeights.SemiBold));
+            Put(1, new Image { Source = WeatherArt.Of(day.Sky), Width = 29, Height = 29 });
+            Put(2, Label(day.Rain >= 10 ? $"{day.Rain}%" : "", 13.5, Brush("Blue"), FontWeights.SemiBold), HorizontalAlignment.Center);
+            Put(3, Label($"{day.Low}°", 16, Brush("Soft"), FontWeights.Medium), HorizontalAlignment.Right);
+            Put(4, new HeatLine { From = (day.Low - coldest) / (double)span, To = (day.High - coldest) / (double)span, Height = 14, Margin = new(6, 0, 4, 0) });
+            Put(5, Label($"{day.High}°", 16, Brushes.White, FontWeights.SemiBold), HorizontalAlignment.Right);
+            WeatherDays.Children.Add(row);
+
+            void Put(int column, FrameworkElement part, HorizontalAlignment side = HorizontalAlignment.Stretch)
+            {
+                Grid.SetColumn(part, column);
+                (part.HorizontalAlignment, part.VerticalAlignment) = (side, VerticalAlignment.Center);
+                row.Children.Add(part);
+            }
+        }
+
+        static TextBlock Label(string text, double size, Brush color, FontWeight weight) => new() { Text = text, FontSize = size, Foreground = color, FontWeight = weight };
+    }
+
+    private void OnWeatherButton(object sender, RoutedEventArgs e)
+    {
+        if (_settings.City is null) { RequestSettings(SettingsWindow.WeatherPage); return; }
+        if (!_settings.Weather)
+        {
+            _settings.Weather = true;
+            _store.Save(_settings);
+        }
+        Weather.Retry();
+        Weather.Tick(_settings.City, true);
+        UpdateWeather();
+    }
 
     // Kontrol
 

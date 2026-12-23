@@ -5,12 +5,13 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Dock tema terang dan gelap](pratinjau/dock.png)
 ![Notch dan dock](pratinjau/desktop.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
+![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
 ![Enam halaman notch lainnya](pratinjau/halaman.png)
 ![Jendela Pengaturan](pratinjau/pengaturan.png)
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
 ![Pengaturan tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
+Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu dan cuaca contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -23,11 +24,11 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Yang dilakukan | Hasilnya |
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
-| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Kontrol |
+| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Kontrol |
 | Klik panah serong di kanan atas notch | Panelnya membesar atau kembali ringkas |
 | Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
 | Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
-| Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat |
+| Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat, Cuaca |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
 | Shift + klik, atau klik tengah | Buka jendela baru |
@@ -50,9 +51,17 @@ Jadwalnya dihitung di laptop dari letak matahari, dengan kriteria Kemenag: Subuh
 
 Kemenag menghitung Magrib lebih lambat dan Terbit lebih awal di dataran tinggi seperti Bandung dan Bogor. Aplikasi menebaknya dari ketinggian tiap daerah, dan tebakan itu bisa meleset. Kalau Magrib di sini berselisih sekitar 4 menit dari jadwal resmi kotamu, ubah **Hitung sebagai dataran tinggi** di Pengaturan.
 
+## Cuaca
+
+Halaman **Cuaca** di notch menampilkan suhu sekarang dan prakiraan empat hari, lengkap dengan peluang hujannya. Kotanya sama dengan yang dipakai jadwal salat. Kartu Cuaca untuk baris modul bisa ditambahkan lewat tombol +. Di Beranda, cuaca menggantikan lingkaran baterai selama datanya ada; baterai tetap terlihat di samping tanggal.
+
+Datanya dari [Open-Meteo](https://open-meteo.com/), diambil tiap 30 menit. Yang dikirim hanya letak pusat kota yang dipilih. Suhu yang umurnya lebih dari tiga jam tidak ditampilkan lagi. Kalau tidak mau memakai internet, matikan **Ambil cuaca dari internet** di Pengaturan.
+
+Layanan gratis Open-Meteo hanya untuk pemakaian non-komersial, dan jatahnya dihitung per alamat internet. Kalau aplikasi ini mau dijual atau diberi iklan, perlu [paket berbayar](https://open-meteo.com/en/pricing) dari mereka.
+
 ## Pengaturan
 
-Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Musik, Daftar tugas, Fokus, Jadwal salat, Cuaca, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows tidak kembali
 
@@ -64,7 +73,7 @@ ConcertoDock.exe --pulihkan
 
 ## Data
 
-Pengaturan, sematan, tugas, dan kota disimpan di `%AppData%\ConcertoDock\settings.json`. Aplikasi ini tidak mengirim apa pun ke internet.
+Pengaturan, sematan, tugas, dan kota disimpan di `%AppData%\ConcertoDock\settings.json`. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
 
 ## Membangun dari kode
 
@@ -75,12 +84,14 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
-`ConcertoDock.exe --contoh` menampilkan lagu contoh, untuk melihat tampilan tanpa memutar musik.
+`ConcertoDock.exe --contoh` menampilkan lagu dan cuaca contoh, untuk melihat tampilan tanpa musik dan internet.
 
 ## Sumber data dan font
+
+Cuaca dari [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 Letak dan ketinggian 514 kabupaten/kota di `src/ConcertoDock.Core/Data/kota.txt` diringkas dari paket [geografis](https://github.com/drizki/geografis) (lisensi MIT, penulisnya meminta datanya tidak diperjualbelikan). Letak Kota Tual dan Kabupaten Barito Utara dari [GeoNames](https://www.geonames.org/) (CC BY 4.0).
 

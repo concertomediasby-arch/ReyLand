@@ -159,6 +159,20 @@
             </StackPanel>
           </Button>
         </Border>
+
+        <Border x:Name="Cuaca" Style="{StaticResource Card}">
+          <Button Style="{StaticResource Bare}" Click="OnWeather">
+            <StackPanel Orientation="Horizontal">
+              <Border x:Name="WeatherBox" Width="44" Height="44" CornerRadius="13">
+                <Image x:Name="WeatherIcon" Width="33" Height="33" />
+              </Border>
+              <StackPanel Width="130" Margin="11,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="WeatherTitle" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="WeatherPlace" Style="{StaticResource Small}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </StackPanel>
+          </Button>
+        </Border>
       </StackPanel>
     </StackPanel>
   </Grid>

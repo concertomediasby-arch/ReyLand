@@ -23,6 +23,7 @@
     <SolidColorBrush x:Key="Red" Color="#FF5147" />
     <SolidColorBrush x:Key="Pink" Color="#FF5C86" />
     <SolidColorBrush x:Key="Teal" Color="#40D0B5" />
+    <SolidColorBrush x:Key="Yellow" Color="#FFC93C" />
     <SolidColorBrush x:Key="Purple" Color="#B58CFF" />
 
     <Style x:Key="Icon" TargetType="Path">
@@ -178,7 +179,17 @@
                 <StackPanel x:Name="HomeAgenda" />
               </StackPanel>
               <Rectangle Grid.Column="3" Width="1.5" Fill="{StaticResource Hairline}" Margin="20,8,20,8" />
-              <Grid Grid.Column="4" Width="112" Height="112">
+              <!-- Cuaca kalau datanya ada, selain itu baterai -->
+              <StackPanel x:Name="HomeWeather" Grid.Column="4" VerticalAlignment="Center">
+                <TextBlock Text="Cuaca" Style="{StaticResource Note}" />
+                <StackPanel Orientation="Horizontal" Margin="0,6,0,4">
+                  <Image x:Name="HomeSky" Width="46" Height="46" Margin="-4,0,6,0" />
+                  <TextBlock x:Name="HomeDegrees" FontSize="32" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock x:Name="HomeSkyText" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="HomeRain" Style="{StaticResource Note}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <Grid x:Name="HomePower" Grid.Column="4" Width="112" Height="112">
                 <v:Ring x:Name="HomeBattery" Thickness="11" Track="{StaticResource Chip}" />
                 <StackPanel VerticalAlignment="Center">
                   <TextBlock x:Name="HomeBatteryText" FontSize="26" FontWeight="Bold" HorizontalAlignment="Center" />
@@ -335,6 +346,40 @@
                   <TextBlock Text="Pilih kota untuk melihat jadwal salat" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
                   <TextBlock Text="Jadwalnya dihitung di laptop ini, tanpa internet." FontSize="16" Foreground="{StaticResource Soft}" Margin="0,5,0,14" HorizontalAlignment="Center" />
                   <Button Style="{StaticResource Pill}" Background="{StaticResource Teal}" Foreground="#06251F" HorizontalAlignment="Center" Content="Pilih kota" Click="OnChooseCity" />
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <!-- Cuaca -->
+            <Grid>
+              <Grid x:Name="WeatherBody">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="196" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <Grid Width="150" Height="150" VerticalAlignment="Top" Margin="0,-4,0,0">
+                  <v:HeatLine x:Name="WeatherGauge" Curved="True" Thickness="8" />
+                  <StackPanel VerticalAlignment="Top" Margin="0,18,0,0">
+                    <Image x:Name="WeatherSky" Width="36" Height="36" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="WeatherNow" FontSize="35" FontWeight="Bold" HorizontalAlignment="Center" Margin="6,-3,0,0" />
+                    <TextBlock x:Name="WeatherText" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,-3,0,0" />
+                  </StackPanel>
+                  <TextBlock x:Name="WeatherLow" FontSize="14.5" Foreground="{StaticResource Soft}" VerticalAlignment="Bottom" Margin="20,0,0,0" />
+                  <TextBlock x:Name="WeatherHigh" FontSize="14.5" Foreground="{StaticResource Soft}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,16,0" />
+                </Grid>
+                <TextBlock x:Name="WeatherPlace" Style="{StaticResource Note}" HorizontalAlignment="Center" VerticalAlignment="Bottom" TextTrimming="CharacterEllipsis" Margin="0,0,0,3" />
+                <Rectangle Grid.Column="1" Width="1.5" Fill="{StaticResource Hairline}" Margin="16,4,22,12" />
+                <Grid Grid.Column="2">
+                  <StackPanel x:Name="WeatherDays" />
+                  <TextBlock x:Name="WeatherSource" FontSize="12.5" Foreground="#7E7E87" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,3" />
+                </Grid>
+              </Grid>
+              <Border x:Name="WeatherEmpty" Background="{StaticResource Card}" CornerRadius="28">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock x:Name="WeatherEmptyTitle" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock x:Name="WeatherEmptyNote" FontSize="16" TextAlignment="Center" Foreground="{StaticResource Soft}" Margin="0,5,0,0" HorizontalAlignment="Center" />
+                  <Button x:Name="WeatherEmptyButton" Style="{StaticResource Pill}" Background="{StaticResource Yellow}" Foreground="#2A1F03" HorizontalAlignment="Center" Margin="0,14,0,0" Click="OnWeatherButton" />
                 </StackPanel>
               </Border>
             </Grid>

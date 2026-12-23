@@ -8,7 +8,7 @@ public enum DockTheme { Terang, Gelap, Windows }
 
 /// <summary>Kartu di baris modul, sesuai urutan tampilnya.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ModuleKind>))]
-public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas, Salat }
+public enum ModuleKind { Jam, Musik, Baterai, Sistem, Fokus, Tugas, Salat, Cuaca }
 
 /// <summary>Seberapa besar ikon dock membesar di bawah kursor.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<MagnifyLevel>))]
@@ -43,10 +43,13 @@ public sealed class DockSettings
     public FocusLengths Focus { get; set; } = new();
     public bool FocusSound { get; set; } = true;
 
-    /// <summary>Null selama kota belum dipilih; jadwal salat tidak menebak kota.</summary>
+    /// <summary>Dipakai jadwal salat dan cuaca. Null selama belum dipilih; aplikasi tidak menebak kota.</summary>
     public City? City { get; set; }
 
     public bool PrayerSound { get; set; } = true;
+
+    /// <summary>Satu-satunya fitur yang memakai internet, jadi bisa dimatikan.</summary>
+    public bool Weather { get; set; } = true;
 
     /// <summary>Menit sebelum waktu salat. 0 berarti tanpa pengingat.</summary>
     public int PrayerReminder { get; set; }
@@ -64,10 +67,10 @@ public sealed class DockSettings
         if (!Modules.Remove(module)) Modules.Add(module);
     }
 
-    /// <summary>Kartu Salat ikut tampil saat kota pertama kali dipilih, dan tidak dipaksakan lagi setelah itu.</summary>
-    public void ChooseCity(City city)
+    /// <summary>Kartu fitur yang sedang diatur ikut tampil saat kota pertama kali dipilih, dan tidak dipaksakan lagi setelah itu.</summary>
+    public void ChooseCity(City city, ModuleKind card = ModuleKind.Salat)
     {
-        if (City is null && !Modules.Contains(ModuleKind.Salat)) Modules.Add(ModuleKind.Salat);
+        if (City is null && !Modules.Contains(card)) Modules.Add(card);
         City = city;
     }
 

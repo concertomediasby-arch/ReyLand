@@ -13,7 +13,7 @@ namespace ConcertoDock.Views;
 
 public partial class SettingsWindow
 {
-    internal const string PrayerPage = "Jadwal salat";
+    internal const string PrayerPage = "Jadwal salat", WeatherPage = "Cuaca";
 
     private readonly List<string> _words = [];
     private int _groups;
@@ -39,7 +39,7 @@ public partial class SettingsWindow
         AddPage("PERANGKAT", "Notch", "Kapsul hitam di tepi atas layar.",
             "M3,2.5 H15 A1.5,1.5 0 0 1 16.5,4 V12 A1.5,1.5 0 0 1 15,13.5 H3 A1.5,1.5 0 0 1 1.5,12 V4 A1.5,1.5 0 0 1 3,2.5 Z M6,16.2 H12|M5.5,2.5 H12.5 V4 A2,2 0 0 1 10.5,6 H7.5 A2,2 0 0 1 5.5,4 Z",
             Card(null,
-                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
+                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, cuaca, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
                 Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),
@@ -64,7 +64,8 @@ public partial class SettingsWindow
                 Module(ModuleKind.Sistem, "Pemakaian prosesor dan memori. Klik untuk membuka Task Manager."),
                 Module(ModuleKind.Fokus, "Sisa waktu fokus, dengan tombol mulai dan jeda."),
                 Module(ModuleKind.Tugas, "Tugas berikutnya dan jumlah yang belum selesai."),
-                Module(ModuleKind.Salat, "Salat berikutnya dan hitungan mundurnya.")));
+                Module(ModuleKind.Salat, "Salat berikutnya dan hitungan mundurnya."),
+                Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di kotamu.")));
 
         AddPage("MEDIA", "Musik", "Lagu dari Spotify, browser, atau pemutar lain yang terbaca oleh Windows.",
             "M6.5,13.6 V4.2 L15,2.4 V11.8 M6.5,13.6 A2.3,1.9 0 1 1 1.9,13.6 A2.3,1.9 0 1 1 6.5,13.6 M15,11.8 A2.3,1.9 0 1 1 10.4,11.8 A2.3,1.9 0 1 1 15,11.8",
@@ -89,7 +90,7 @@ public partial class SettingsWindow
         _words.Add("sholat shalat solat ibadah azan adzan maghrib dzuhur dhuhur ashar subuh isya imsak");
         AddPage("HARIAN", PrayerPage, "Dihitung di laptop ini dengan kriteria Kemenag, tanpa internet.",
             "M2.5,16 V9.4 C2.5,6 6,5.4 9,2.4 C12,5.4 15.5,6 15.5,9.4 V16 Z M7,16 V12.6 A2,2 0 0 1 11,12.6 V16",
-            Card("Kota", CityPicker(),
+            Card("Kota", CityPicker(ModuleKind.Salat, PrayersToday),
                 Switch("Hitung sebagai dataran tinggi", "Magrib sekitar 4 menit lebih lambat dan Terbit lebih awal. Ubah kalau jadwal di sini berbeda dari jadwal resmi di kotamu.",
                     s => s.City?.Highland == true, (s, on) => s.City = s.City is { } city ? city with { Highland = on } : null, s => s.City is not null)),
             Card("Tampilan",
@@ -97,6 +98,14 @@ public partial class SettingsWindow
             Card("Pengingat",
                 Switch("Bunyikan suara saat waktunya", "Kalau dimatikan, notch tetap terbuka sebentar sebagai tanda.", s => s.PrayerSound, (s, on) => s.PrayerSound = on, s => s.City is not null),
                 Choice("Ingatkan sebelumnya", null, [("Mati", 0), .. Minutes(5, 10, 15)], s => s.PrayerReminder, (s, m) => s.PrayerReminder = m, s => s.City is not null)));
+
+        _words.Add("hujan panas suhu prakiraan ramalan kota");
+        AddPage("HARIAN", WeatherPage, "Suhu sekarang dan prakiraan empat hari, dari Open-Meteo.com.",
+            "M5.4,14.6 A3.4,3.4 0 0 1 5.2,7.9 A4.3,4.3 0 0 1 13.2,7.5 A3.6,3.6 0 0 1 13.2,14.6 Z M11.4,3.2 A3,3 0 0 1 16.2,6.8",
+            Card("Kota", CityPicker(ModuleKind.Cuaca, WeatherNow)),
+            Card("Data dan tampilan",
+                Switch("Ambil cuaca dari internet", "Tiap 30 menit selama aplikasi menyala. Yang dikirim ke Open-Meteo hanya letak pusat kota itu, bukan lokasi laptopmu.", s => s.Weather, (s, on) => s.Weather = on),
+                Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di atas dock.", "Tampilkan di baris modul")));
 
         AddPage("UTILITAS", "Pintasan", "Gerakan mouse dan tombol yang bisa dipakai.",
             "M3,4 H15 A1.5,1.5 0 0 1 16.5,5.5 V12.5 A1.5,1.5 0 0 1 15,14 H3 A1.5,1.5 0 0 1 1.5,12.5 V5.5 A1.5,1.5 0 0 1 3,4 Z M4.6,7.4 H4.7 M7.5,7.4 H7.6 M10.4,7.4 H10.5 M13.3,7.4 H13.4 M6,11 H12",
@@ -115,8 +124,9 @@ public partial class SettingsWindow
             "M16,9 A7,7 0 1 1 2,9 A7,7 0 1 1 16,9 Z M9,8.4 V12.6 M9,5.5 V5.6",
             Card(null,
                 Info("Concerto Dock", "Versi " + AppVersion),
-                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, dan kota disimpan di satu folder. Tidak ada yang dikirim ke internet.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
+                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, dan kota disimpan di satu folder. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
                 ErrorRow(),
+                Info("Sumber data cuaca", "Open-Meteo.com, dengan lisensi CC BY 4.0."),
                 Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0)."),
                 Info("Font", "Inter, dengan lisensi SIL Open Font License 1.1.")));
     }
@@ -351,8 +361,21 @@ public partial class SettingsWindow
         return new StackPanel { Children = { open, new Border { Height = 1, Margin = new(18, 0, 18, 0) }.With(Border.BackgroundProperty, "Line"), clear } };
     }
 
-    /// <summary>Kota yang dipakai beserta jadwalnya hari ini, dan kolom untuk mencari kota lain.</summary>
-    private StackPanel CityPicker()
+    private string? PrayersToday()
+    {
+        if (_dock.Prayers is not { } schedule) return null;
+        var day = schedule.Day(schedule.City.DateAt(DateTimeOffset.Now));
+        return $"Hari ini ({schedule.City.ZoneName}): {string.Join(", ", PrayerSchedule.Daily.Select(p => $"{p} {NotchWindow.Hour(day[(int)p])}"))}";
+    }
+
+    private string? WeatherNow() => _settings.City is null ? null
+        : !_settings.Weather ? "Cuaca sedang dimatikan."
+        : _dock.Weather.Report is { } report ? $"Sekarang {report.Now}°, {report.Text.ToLowerInvariant()}. Terasa {report.FeelsLike}°."
+        : _dock.Weather.Problem is { } problem ? $"Cuaca belum bisa diambil. {problem}" : "Mengambil cuaca…";
+
+    /// <summary>Kota yang dipakai beserta keterangannya, dan kolom untuk mencari kota lain.</summary>
+    /// <param name="card">Kartu yang ikut dinyalakan saat kota pertama kali dipilih dari sini.</param>
+    private StackPanel CityPicker(ModuleKind card, Func<string?> status)
     {
         var words = Words("Kota belum dipilih", "", out var title, out var about);
         var hint = new TextBlock { Text = "Cari kota atau kabupaten", Margin = new(13, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false }.With(TextBlock.ForegroundProperty, "Muted");
@@ -391,17 +414,14 @@ public partial class SettingsWindow
         _syncs.Add(() =>
         {
             title.Text = _settings.City is { } city ? $"{city.Name}, {city.Province}" : "Kota belum dipilih";
-            about.Text = "Cari kota atau kabupatenmu di bawah.";
-            if (_dock.Prayers is not { } schedule) return;
-            var day = schedule.Day(DateOnly.FromDateTime(DateTimeOffset.UtcNow.AddHours(schedule.City.Zone).DateTime));
-            about.Text = $"Hari ini ({schedule.City.ZoneName}): {string.Join(", ", PrayerSchedule.Daily.Select(p => $"{p} {NotchWindow.Hour(day[(int)p])}"))}";
+            about.Text = status() ?? "Cari kota atau kabupatenmu di bawah.";
         });
         return new StackPanel { Margin = RowPadding, Children = { words, field, results } };
 
         void Choose(City city)
         {
             input.Clear();
-            _dock.Change(s => s.ChooseCity(city));
+            _dock.Change(s => s.ChooseCity(city, card));
         }
     }
 

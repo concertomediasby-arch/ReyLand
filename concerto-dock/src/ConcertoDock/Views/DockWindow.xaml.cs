@@ -61,7 +61,8 @@ public partial class DockWindow : Window
         Modules.MouseRightButtonUp += (_, _) => OpenDockMenu();
         Loaded += OnLoaded;
         // Ditunda sampai WPF selesai mengubah ukuran jendela; kalau tidak, posisinya ditimpa lagi.
-        Modules.Attach(settings, media, notch.Timer, () => notch.Prayers);
+        Modules.Attach(settings, media, notch.Timer, () => notch.Prayers, notch.Weather);
+        notch.Weather.Changed += () => _settingsWindow?.Sync();
         Modules.StartRequested += SystemStatus.OpenStart;
         Modules.AddRequested += OpenModuleMenu;
         Modules.PageRequested += OpenPage;
@@ -355,11 +356,13 @@ public partial class DockWindow : Window
     }
 
     internal PrayerSchedule? Prayers => _notch.Prayers;
+    internal WeatherService Weather => _notch.Weather;
 
     internal void OpenPage(NotchWindow.Page page)
     {
         if (_notch.OpenPage(page)) return;
         if (page == NotchWindow.Page.Salat) OpenSettings(SettingsWindow.PrayerPage); // jadwal hari ini juga tertulis di sana
+        else if (page == NotchWindow.Page.Cuaca) OpenSettings(SettingsWindow.WeatherPage);
         else SystemStatus.OpenNotifications();
     }
 
@@ -371,6 +374,7 @@ public partial class DockWindow : Window
     {
         [ModuleKind.Jam] = "Jam", [ModuleKind.Musik] = "Musik", [ModuleKind.Baterai] = "Baterai",
         [ModuleKind.Sistem] = "CPU dan RAM", [ModuleKind.Fokus] = "Fokus", [ModuleKind.Tugas] = "Tugas", [ModuleKind.Salat] = "Jadwal salat",
+        [ModuleKind.Cuaca] = "Cuaca",
     };
 
     private void OpenDockMenu()
