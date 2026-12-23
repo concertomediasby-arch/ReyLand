@@ -4,11 +4,11 @@ namespace ConcertoDock.Core;
 
 /// <summary>Widget yang bisa ditaruh di desktop, masing-masing paling banyak satu.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<WidgetKind>))]
-public enum WidgetKind { Jam, Tanggal, Kalender, Cuaca, Salat, Musik, Tugas, Fokus, Air, Baterai, Sistem, Foto }
+public enum WidgetKind { Jam, Tanggal, Kalender, Cuaca, Salat, Musik, Tugas, Fokus, Air, Baterai, Sistem, Foto, Catatan }
 
-/// <summary>Kecil = satu petak, Sedang = dua petak ke samping.</summary>
+/// <summary>Kecil = satu petak, Sedang = dua petak ke samping, Tinggi = dua petak ke bawah, Besar = dua kali dua petak.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<WidgetSize>))]
-public enum WidgetSize { Kecil, Sedang }
+public enum WidgetSize { Kecil, Sedang, Tinggi, Besar }
 
 /// <summary>Besar petaknya, berlaku untuk semua widget.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<WidgetScale>))]
@@ -18,13 +18,16 @@ public enum WidgetScale { Kecil, Sedang, Besar }
 /// <param name="Row">Dihitung dari atas.</param>
 public sealed record WidgetSpot(WidgetKind Kind, WidgetSize Size, int Column, int Row)
 {
-    [JsonIgnore] public int Span => Size == WidgetSize.Sedang ? 2 : 1;
+    /// <summary>Jumlah petak ke samping dan ke bawah.</summary>
+    [JsonIgnore] public int Span => Size is WidgetSize.Sedang or WidgetSize.Besar ? 2 : 1;
+    [JsonIgnore] public int RowSpan => Size is WidgetSize.Tinggi or WidgetSize.Besar ? 2 : 1;
 
     /// <summary>Ukuran yang tersedia; yang pertama dipakai saat widget baru ditambahkan.</summary>
     public static WidgetSize[] SizesOf(WidgetKind kind) => kind switch
     {
         WidgetKind.Kalender or WidgetKind.Cuaca or WidgetKind.Salat or WidgetKind.Musik or WidgetKind.Tugas => [WidgetSize.Sedang, WidgetSize.Kecil],
         WidgetKind.Air or WidgetKind.Foto => [WidgetSize.Kecil, WidgetSize.Sedang],
+        WidgetKind.Catatan => [WidgetSize.Kecil, WidgetSize.Sedang, WidgetSize.Tinggi, WidgetSize.Besar],
         _ => [WidgetSize.Kecil],
     };
 
@@ -98,14 +101,14 @@ public sealed record WidgetGrid(int Columns, int Rows)
 
     private IEnumerable<WidgetSpot> Spots(WidgetSpot widget)
     {
-        for (int row = 0; row < Rows; row++)
+        for (int row = 0; row + widget.RowSpan <= Rows; row++)
             for (int column = 0; column + widget.Span <= Columns; column++)
                 yield return widget with { Column = column, Row = row };
     }
 
     private bool IsFree(WidgetSpot spot, IEnumerable<WidgetSpot> placed) =>
-        spot.Column >= 0 && spot.Row >= 0 && spot.Column + spot.Span <= Columns && spot.Row < Rows
-        && !placed.Any(p => p.Row == spot.Row && p.Column < spot.Column + spot.Span && spot.Column < p.Column + p.Span);
+        spot.Column >= 0 && spot.Row >= 0 && spot.Column + spot.Span <= Columns && spot.Row + spot.RowSpan <= Rows
+        && !placed.Any(p => p.Row < spot.Row + spot.RowSpan && spot.Row < p.Row + p.RowSpan && p.Column < spot.Column + spot.Span && spot.Column < p.Column + p.Span);
 
     private static int Distance(WidgetSpot a, WidgetSpot b) => (a.Column - b.Column) * (a.Column - b.Column) + (a.Row - b.Row) * (a.Row - b.Row);
 }

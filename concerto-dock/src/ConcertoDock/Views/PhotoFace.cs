@@ -16,7 +16,7 @@ internal sealed class PhotoFace : WidgetFace
 
     public PhotoFace(WidgetSources sources, bool wide) : base(sources, Dark)
     {
-        double width = WidgetWindow.WidthOf(wide ? 2 : 1);
+        double width = WidgetWindow.LengthOf(wide ? 2 : 1);
         _empty.Children.Add(At(Line("M7,2 H33 A5,5 0 0 1 38,7 V27 A5,5 0 0 1 33,32 H7 A5,5 0 0 1 2,27 V7 A5,5 0 0 1 7,2 Z M3,28 L14,16 L23,26 L28,21 L37,29 M30,11 A2.6,2.6 0 1 1 24.8,11 A2.6,2.6 0 1 1 30,11", Pale, 2.6), width / 2 - 20, 42));
         _title = Words(15.5, White, FontWeights.SemiBold, TextAlignment.Center);
         _hint = Words(12.5, Pale, FontWeights.Medium, TextAlignment.Center);

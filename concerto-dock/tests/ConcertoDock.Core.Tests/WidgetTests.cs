@@ -107,9 +107,9 @@ public class WidgetTests
         finally { File.Delete(file); }
     }
 
-    private static void AssertApart(IEnumerable<WidgetSpot> placed, WidgetGrid grid)
+    internal static void AssertApart(IEnumerable<WidgetSpot> placed, WidgetGrid grid)
     {
-        var cells = placed.SelectMany(w => Enumerable.Range(w.Column, w.Span).Select(c => (c, w.Row))).ToList();
+        var cells = placed.SelectMany(w => Enumerable.Range(w.Column, w.Span).SelectMany(c => Enumerable.Range(w.Row, w.RowSpan).Select(r => (c, Row: r)))).ToList();
         Assert.Equal(cells.Count, cells.Distinct().Count());
         Assert.All(cells, c => Assert.True(c.c < grid.Columns && c.Row < grid.Rows));
     }

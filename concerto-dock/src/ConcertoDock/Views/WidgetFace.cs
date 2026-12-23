@@ -46,9 +46,12 @@ internal abstract class WidgetFace : Grid
     /// <summary>Yang terjadi saat widgetnya diklik.</summary>
     public abstract void Open();
 
+    /// <summary>Dipanggil sebelum widgetnya hilang, misalnya untuk menyimpan yang belum tersimpan.</summary>
+    public virtual void Leave() { }
+
     public static WidgetFace Create(WidgetSpot spot, WidgetSources sources)
     {
-        bool wide = spot.Size == WidgetSize.Sedang;
+        bool wide = spot.Span == 2;
         return spot.Kind switch
         {
             WidgetKind.Jam => new ClockFace(sources),
@@ -62,6 +65,7 @@ internal abstract class WidgetFace : Grid
             WidgetKind.Air => new WaterFace(sources, wide),
             WidgetKind.Baterai => new BatteryFace(sources),
             WidgetKind.Foto => new PhotoFace(sources, wide),
+            WidgetKind.Catatan => new NoteFace(sources, spot),
             _ => new SystemFace(sources),
         };
     }

@@ -46,6 +46,7 @@ internal sealed class WidgetHost : IDisposable
         [WidgetKind.Jam] = "Jam", [WidgetKind.Tanggal] = "Tanggal", [WidgetKind.Kalender] = "Kalender", [WidgetKind.Cuaca] = "Cuaca",
         [WidgetKind.Salat] = "Jadwal salat", [WidgetKind.Musik] = "Musik", [WidgetKind.Tugas] = "Tugas", [WidgetKind.Fokus] = "Fokus",
         [WidgetKind.Air] = "Air minum", [WidgetKind.Baterai] = "Baterai", [WidgetKind.Sistem] = "CPU dan RAM", [WidgetKind.Foto] = "Foto",
+        [WidgetKind.Catatan] = "Catatan",
     };
 
     private DockSettings Settings => _sources.Settings;
@@ -124,7 +125,7 @@ internal sealed class WidgetHost : IDisposable
         if (spot.Kind == WidgetKind.Foto)
         {
             double pixels = _area.Cell / WidgetGrid.Unit * _area.Scale;
-            Photos.Show((int)Math.Round(WidgetWindow.WidthOf(spot.Span) * pixels), (int)Math.Round(WidgetGrid.Unit * pixels));
+            Photos.Show((int)Math.Round(WidgetWindow.LengthOf(spot.Span) * pixels), (int)Math.Round(WidgetGrid.Unit * pixels));
         }
         var face = WidgetFace.Create(spot, _sources);
         var window = new WidgetWindow(this, spot, face, _area.Cell);
@@ -161,13 +162,13 @@ internal sealed class WidgetHost : IDisposable
             return;
         }
         var spot = after.First(w => w.Kind == window.Spot.Kind);
-        double scale = _area.Cell / WidgetGrid.Unit, width = WidgetWindow.WidthOf(spot.Span) * scale;
+        double scale = _area.Cell / WidgetGrid.Unit, width = WidgetWindow.LengthOf(spot.Span) * scale, height = WidgetWindow.LengthOf(spot.RowSpan) * scale;
         if (_slot is null)
         {
             _slot = new Window
             {
                 WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, ShowActivated = false, Topmost = true,
-                ResizeMode = ResizeMode.NoResize, IsHitTestVisible = false, Title = "Tempat widget", Width = width, Height = _area.Cell, Left = -9999,
+                ResizeMode = ResizeMode.NoResize, IsHitTestVisible = false, Title = "Tempat widget", Width = width, Height = height, Left = -9999,
                 Content = new Border
                 {
                     CornerRadius = new(37 * scale), BorderThickness = new(2), BorderBrush = new SolidColorBrush(Color.FromArgb(0xC0, 255, 255, 255)),
@@ -195,7 +196,7 @@ internal sealed class WidgetHost : IDisposable
     private WidgetSpot SpotAt(WidgetSpot spot, Point at) => spot with
     {
         Column = Math.Clamp((int)Math.Round((PlaceOf(spot with { Column = 0 }).X - at.X) / _area.Step), 0, Math.Max(0, Grid.Columns - spot.Span)),
-        Row = Math.Clamp((int)Math.Round((at.Y - PlaceOf(spot with { Row = 0 }).Y) / _area.Step), 0, Grid.Rows - 1),
+        Row = Math.Clamp((int)Math.Round((at.Y - PlaceOf(spot with { Row = 0 }).Y) / _area.Step), 0, Math.Max(0, Grid.Rows - spot.RowSpan)),
     };
 
     private void HideSlot()

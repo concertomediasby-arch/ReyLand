@@ -165,7 +165,7 @@ internal sealed class WeatherFace : WidgetFace
     public WeatherFace(WidgetSources sources, bool wide) : base(sources, Blend("#D9DCF0", "#E2E4F3"))
     {
         _wide = wide;
-        Put(_sky, 0, 0, WidgetWindow.WidthOf(wide ? 2 : 1), 176);
+        Put(_sky, 0, 0, WidgetWindow.LengthOf(wide ? 2 : 1), 176);
         if (wide)
         {
             Put(_art, 262, 40, 86, 86);

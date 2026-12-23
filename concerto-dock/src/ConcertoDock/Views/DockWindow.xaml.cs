@@ -125,9 +125,12 @@ public partial class DockWindow : Window
     internal void Change(Action<DockSettings> edit)
     {
         edit(_settings);
-        _store.Save(_settings);
+        Save();
         ApplySettings();
     }
+
+    /// <summary>Menyimpan tanpa menata ulang apa pun.</summary>
+    internal void Save() => _store.Save(_settings);
 
     private void ApplySettings()
     {
@@ -422,6 +425,12 @@ public partial class DockWindow : Window
             next.IsEnabled = _widgets.Photos.Count > 1;
             entries.AddRange([next, Entry("Pilih folder foto…", () => PickPhotoFolder()), new Separator()]);
         }
+        if (spot.Kind == WidgetKind.Catatan)
+        {
+            var copy = Entry("Salin catatan", () => ClipboardService.CopyText(_settings.Note.Whole));
+            copy.IsEnabled = !_settings.Note.IsEmpty;
+            entries.AddRange([copy, new Separator()]);
+        }
         if (sizes.Count > 1)
         {
             foreach (var size in sizes)
@@ -522,12 +531,12 @@ internal static class OverlayWindow
     {
         nint ex = Native.GetWindowLongPtrW(hwnd, Native.GWL_EXSTYLE);
         Native.SetWindowLongPtrW(hwnd, Native.GWL_EXSTYLE, ex | (nint)(Native.WS_EX_NOACTIVATE | Native.WS_EX_TOOLWINDOW));
+        // Alt + F4 saat mengetik di notch atau widget tidak boleh menutupnya; keluar hanya lewat menu.
         // Kursor ketik harus tetap di aplikasi yang sedang dipakai, misalnya supaya Ctrl+V setelah memilih salinan masuk ke sana.
-        HwndSource.FromHwnd(hwnd)!.AddHook((nint _, int msg, nint _, nint _, ref bool handled) =>
+        HwndSource.FromHwnd(hwnd)!.AddHook((nint _, int msg, nint w, nint _, ref bool handled) =>
         {
-            if (msg != Native.WM_MOUSEACTIVATE) return 0;
-            handled = true;
-            return Native.MA_NOACTIVATE;
+            handled = msg == Native.WM_MOUSEACTIVATE || (msg == Native.WM_SYSCOMMAND && (w & 0xFFF0) == Native.SC_CLOSE);
+            return msg == Native.WM_MOUSEACTIVATE ? Native.MA_NOACTIVATE : 0;
         });
     }
 

@@ -11,8 +11,8 @@ internal static class Native
     public const long WS_CAPTION = 0x00C00000, WS_MAXIMIZE = 0x01000000;
     public const long WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_NOACTIVATE = 0x08000000;
     public const int SW_HIDE = 0, SW_MINIMIZE = 6, SW_SHOWNA = 8, SW_RESTORE = 9;
-    public const uint WM_CLOSE = 0x10, WM_GETICON = 0x7F, WM_MOUSEACTIVATE = 0x21, WM_WINDOWPOSCHANGING = 0x46;
-    public const nint MA_NOACTIVATE = 3;
+    public const uint WM_CLOSE = 0x10, WM_GETICON = 0x7F, WM_MOUSEACTIVATE = 0x21, WM_WINDOWPOSCHANGING = 0x46, WM_SYSCOMMAND = 0x112;
+    public const nint MA_NOACTIVATE = 3, SC_CLOSE = 0xF060;
     public const uint GW_OWNER = 4, GW_HWNDNEXT = 2, SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10, SWP_NOOWNERZORDER = 0x200;
     public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2, HWND_BOTTOM = 1;
 

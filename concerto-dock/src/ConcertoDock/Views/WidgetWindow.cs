@@ -24,7 +24,7 @@ internal sealed class WidgetWindow : Window
     internal WidgetWindow(WidgetHost host, WidgetSpot spot, WidgetFace face, double cell)
     {
         (_host, Spot, Face) = (host, spot, face);
-        double scale = cell / WidgetGrid.Unit, width = WidthOf(spot.Span);
+        double scale = cell / WidgetGrid.Unit, width = LengthOf(spot.Span), height = LengthOf(spot.RowSpan);
         Title = "Widget " + WidgetHost.Names[spot.Kind];
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
@@ -34,9 +34,9 @@ internal sealed class WidgetWindow : Window
         FontFamily = (FontFamily)FindResource("UiFont");
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal);
         Width = (width + 2 * Shade) * scale;
-        Height = (WidgetGrid.Unit + 2 * Shade) * scale;
-        (face.Width, face.Height, face.Margin) = (width, WidgetGrid.Unit, new(Shade));
-        face.Clip = new RectangleGeometry(new(0, 0, width, WidgetGrid.Unit), Corner, Corner);
+        Height = (height + 2 * Shade) * scale;
+        (face.Width, face.Height, face.Margin) = (width, height, new(Shade));
+        face.Clip = new RectangleGeometry(new(0, 0, width, height), Corner, Corner);
         Content = new Grid
         {
             LayoutTransform = new ScaleTransform(scale, scale),
@@ -47,14 +47,15 @@ internal sealed class WidgetWindow : Window
         MouseLeftButtonUp += (_, _) => Finish(true);
         LostMouseCapture += (_, _) => Finish(false);
         MouseRightButtonUp += (_, _) => _host.OpenMenu(this);
-        Closed += (_, _) => Stop();
+        Closed += (_, _) => { Stop(); face.Leave(); };
     }
 
     internal WidgetSpot Spot { get; set; }
     internal WidgetFace Face { get; }
     internal nint Handle { get; private set; }
 
-    internal static double WidthOf(int span) => span * WidgetGrid.Unit + (span - 1) * WidgetGrid.UnitGap;
+    /// <summary>Panjang sisi widget yang menempati sekian petak.</summary>
+    internal static double LengthOf(int span) => span * WidgetGrid.Unit + (span - 1) * WidgetGrid.UnitGap;
 
     protected override void OnSourceInitialized(EventArgs e)
     {

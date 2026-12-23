@@ -212,6 +212,19 @@ internal sealed class ClipboardService(Dispatcher ui)
                 data.SetText(item.Text, TextDataFormat.UnicodeText);
                 break;
         }
+        return Put(data);
+    }
+
+    /// <summary>Menyalin tulisan biasa, misalnya isi widget Catatan.</summary>
+    public static void CopyText(string text)
+    {
+        var data = new DataObject();
+        data.SetText(text, TextDataFormat.UnicodeText);
+        Put(data);
+    }
+
+    private static bool Put(DataObject data)
+    {
         try
         {
             Clipboard.SetDataObject(data, true); // tetap bisa ditempel walau dock ditutup

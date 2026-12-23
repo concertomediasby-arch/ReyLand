@@ -71,7 +71,7 @@ public partial class SettingsWindow
                 Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di kotamu."),
                 Module(ModuleKind.Air, "Jumlah minum hari ini, dengan tombol + untuk mencatat.")));
 
-        _words.Add("galeri gambar album slideshow bingkai");
+        _words.Add("galeri gambar album slideshow bingkai note memo sticky tulis");
         AddPage("PERANGKAT", WidgetPage, "Kartu di desktop, di belakang semua jendela.",
             "M4,2.5 H14 A2,2 0 0 1 16,4.5 V13.5 A2,2 0 0 1 14,15.5 H4 A2,2 0 0 1 2,13.5 V4.5 A2,2 0 0 1 4,2.5 Z M10,8.8 H16 M10,2.5 V15.5|M5.2,5.5 H7 V12.5 H5.2 Z",
             Card(null,
@@ -259,6 +259,7 @@ public partial class SettingsWindow
             WidgetKind.Air => "Jumlah minum hari ini, dengan tombol untuk mencatat.",
             WidgetKind.Baterai => "Persen baterai dan tanda sedang diisi.",
             WidgetKind.Foto => "Foto dari satu folder, berganti sendiri.",
+            WidgetKind.Catatan => "Ditulis langsung di desktop. Isinya tetap ada walau widgetnya dihapus.",
             _ => "Pemakaian prosesor dan memori.",
         },
         s => s.Widgets.Any(w => w.Kind == kind), (s, on) => { if (on != s.Widgets.Any(w => w.Kind == kind)) s.ToggleWidget(kind, _dock.Widgets.Grid); }, s => s.ShowWidgets);

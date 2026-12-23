@@ -4,7 +4,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 
 ![Dock tema terang dan gelap](pratinjau/dock.png)
 ![Notch dan dock](pratinjau/desktop.png)
-![Dua belas widget di desktop](pratinjau/widget.png)
+![Tiga belas widget di desktop](pratinjau/widget.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
 ![Air minum: halamannya di notch, pengingatnya, dan kartunya di baris modul](pratinjau/air.png)
@@ -15,7 +15,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
 ![Pengaturan clipboard, tampilan terang](pratinjau/pengaturan-terang.png)
 
-Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, dan salinan contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
+Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, dengan lagu, cuaca, foto, catatan, dan salinan contoh. Volume, baterai, Wi-Fi, dan Bluetooth di halaman Kontrol juga contoh, karena Wine tidak punya.
 
 ## Memasang
 
@@ -40,6 +40,7 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Tekan + di baris modul, lalu **Widget desktop…** | Pilih widget yang tampil di desktop |
 | Seret widget | Memindahkannya ke petak lain |
 | Klik widget | Membuka halamannya di notch, atau fotonya untuk widget Foto |
+| Klik widget Catatan | Menulis langsung di desktop |
 | Klik kanan widget | Mengubah ukuran atau menghapusnya |
 | Klik titik sembilan di baris modul | Menu Start |
 | Klik ikon di dock | Buka, pindah ke jendelanya, atau kecilkan |
@@ -55,9 +56,9 @@ Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. 
 
 ## Widget desktop
 
-Widget adalah kartu di desktop, di belakang semua jendela. Pilihannya: Jam, Tanggal, Kalender, Cuaca, Jadwal salat, Musik, Tugas, Fokus, Air minum, Baterai, CPU dan RAM, serta Foto. Tidak ada yang tampil sampai dipilih lewat tombol + di baris modul atau di Pengaturan, halaman Widget.
+Widget adalah kartu di desktop, di belakang semua jendela. Pilihannya: Jam, Tanggal, Kalender, Cuaca, Jadwal salat, Musik, Tugas, Fokus, Air minum, Baterai, CPU dan RAM, Foto, serta Catatan. Tidak ada yang tampil sampai dipilih lewat tombol + di baris modul atau di Pengaturan, halaman Widget.
 
-Beberapa widget punya tombol sendiri: putar dan jeda lagu, centang tugas, mulai fokus, dan catat minum. Klik di bagian lain membuka halamannya di notch. Kalender, Cuaca, Jadwal salat, Musik, Tugas, Air minum, dan Foto punya dua ukuran, yang dipilih lewat klik kanan.
+Beberapa widget punya tombol sendiri: putar dan jeda lagu, centang tugas, mulai fokus, dan catat minum. Klik di bagian lain membuka halamannya di notch. Kalender, Cuaca, Jadwal salat, Musik, Tugas, Air minum, dan Foto punya dua ukuran, sedangkan Catatan punya empat. Ukurannya dipilih lewat klik kanan.
 
 Widget menempel ke petak, dihitung dari kanan layar. Kalau diseret ke petak yang terisi, isinya bergeser ke tempat lain. Yang tidak muat di layar tidak ditampilkan dan namanya tertulis di Pengaturan; pilih ukuran yang lebih kecil atau hapus widget lain supaya muncul.
 
@@ -70,6 +71,14 @@ Widget ini menampilkan foto dari satu folder, termasuk subfoldernya, lalu bergan
 Fotonya hanya dibaca: tidak disalin, diubah, atau dikirim ke mana pun. Yang dimuat ke memori hanya satu foto seukuran kartunya. Foto baru di folder itu ikut tampil setelah semua foto lama mendapat giliran, setelah enam jam, atau saat foldernya dipilih lagi.
 
 Foto di OneDrive yang belum terunduh ke laptop dilewati, supaya widget tidak diam-diam mengunduhnya. Foto HEIC dari iPhone hanya bisa dibuka kalau Windows punya pembacanya. Paling banyak 5.000 foto yang didaftar.
+
+### Widget Catatan
+
+Klik kartunya, lalu ketik. Baris pertama menjadi judul tebal, dan Enter turun ke isinya. Tekan Esc, klik tanda centang, atau klik di tempat lain kalau sudah selesai. Tulisannya tersimpan sendiri sekitar satu detik setelah berhenti mengetik.
+
+Ada empat ukuran: Kecil, Sedang, Tinggi, dan Besar. Catatan yang lebih panjang dari kartunya memudar di baris terakhir dan bisa digulir. Klik kanan untuk menyalin seluruh isinya. Isinya tetap ada walau widgetnya dihapus dari desktop, dan muncul lagi saat widgetnya dipasang kembali.
+
+Catatannya hanya satu, berisi teks biasa, paling banyak 10.000 huruf. Isinya disimpan tanpa kunci dan bisa dibaca siapa pun yang melihat layarmu, jadi jangan menaruh kata sandi di sana.
 
 ## Jadwal salat
 
@@ -127,7 +136,7 @@ ConcertoDock.exe --pulihkan
 
 ## Data
 
-Pengaturan, sematan, susunan widget, tugas, catatan minum hari ini, kota, folder foto, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
+Pengaturan, sematan, susunan widget, isi widget Catatan, tugas, jumlah minum hari ini, kota, folder foto, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
 
 ## Membangun dari kode
 
@@ -138,7 +147,7 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, air minum, rak file, riwayat clipboard, petak widget, urutan dan arah foto, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, air minum, rak file, riwayat clipboard, petak widget, urutan dan arah foto, catatan, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
 `ConcertoDock.exe --contoh` menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.

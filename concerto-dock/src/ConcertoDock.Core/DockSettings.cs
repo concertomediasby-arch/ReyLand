@@ -89,6 +89,9 @@ public sealed class DockSettings
 
     public int PhotoMinutes { get; set; } = 10;
 
+    /// <summary>Isi widget Catatan. Tetap ada walau widgetnya dihapus dari desktop.</summary>
+    public Note Note { get; set; } = new();
+
     /// <summary>Menambah atau menghapus widget. Kalau desktop penuh, widget tetap tercatat dan tampil begitu ada tempat.</summary>
     public void ToggleWidget(WidgetKind kind, WidgetGrid grid)
     {
@@ -181,6 +184,7 @@ public sealed class SettingsStore(string path)
                 loaded.Widgets = WidgetSpot.Clean(loaded.Widgets);
                 if (string.IsNullOrWhiteSpace(loaded.PhotoFolder)) loaded.PhotoFolder = null;
                 if (!Photos.Intervals.Contains(loaded.PhotoMinutes)) loaded.PhotoMinutes = 10;
+                loaded.Note = Note.Clean(loaded.Note);
                 loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }
