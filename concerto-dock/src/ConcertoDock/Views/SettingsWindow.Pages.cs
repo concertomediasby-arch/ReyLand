@@ -36,13 +36,15 @@ public partial class SettingsWindow
             Card("Jendela pengaturan",
                 Choice("Tampilan jendela ini", "Bisa juga lewat tombol bulan atau matahari di kanan atas.", [("Gelap", true), ("Terang", false)], s => s.DarkSettings, (s, dark) => s.DarkSettings = dark)));
 
-        _words.Add("rak file shelf titip seret drag drop");
+        _words.Add("rak file shelf titip seret drag drop otomatis berganti geser slide");
         AddPage("PERANGKAT", "Notch", "Kapsul hitam di tepi atas layar.",
             "M3,2.5 H15 A1.5,1.5 0 0 1 16.5,4 V12 A1.5,1.5 0 0 1 15,13.5 H3 A1.5,1.5 0 0 1 1.5,12 V4 A1.5,1.5 0 0 1 3,2.5 Z M6,16.2 H12|M5.5,2.5 H12.5 V4 A2,2 0 0 1 10.5,6 H7.5 A2,2 0 0 1 5.5,4 Z",
             Card(null,
                 Switch("Tampilkan notch", "Berisi jam, musik, fokus, air minum, tugas, kalender, jadwal salat, cuaca, rak file, clipboard, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
+                Choice("Ganti halaman otomatis", "Selama notch terbuka. Klik, scroll, dan ketikan mengulang hitungannya.",
+                    [.. PageTurn.Choices.Select(n => (n == 0 ? "Mati" : $"{n} detik", n))], s => s.PageSeconds, (s, n) => s.PageSeconds = n, s => s.ShowNotch),
                 Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),
                 Switch("Tipiskan saat jendela memenuhi layar", "Supaya tab browser di belakangnya tetap bisa diklik.", s => s.SlimNotch, (s, on) => s.SlimNotch = on, s => s.ShowNotch)),
             Card("Rak file",

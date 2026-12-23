@@ -69,6 +69,7 @@ public partial class NotchWindow : Window
         BuildStatic();
         StartShelf();
         StartWater();
+        StartTurning();
         MakeDraggable(ShelfAll, () => _settings.Shelf);
         ApplySize();
 
@@ -120,7 +121,7 @@ public partial class NotchWindow : Window
         {
             var (first, second, icon, _) = About(page);
             string name = $"{first} {second}".Trim();
-            var tab = new Button { Style = (Style)FindResource("Flat"), Width = TabWidth, Tag = new CornerRadius(12), ToolTip = name, Content = new Path { Style = (Style)FindResource("Solid"), Data = icon } };
+            var tab = new Button { Style = (Style)FindResource("Flat"), Width = TabWidth, Tag = new CornerRadius(12), ToolTip = name, Content = new Path { Style = (Style)FindResource("Solid"), Data = icon, RenderTransformOrigin = new(0.5, 0.5), RenderTransform = new ScaleTransform() } };
             System.Windows.Automation.AutomationProperties.SetName(tab, name);
             tab.Click += (_, _) => Show(page);
             Tabs.Children.Add(tab);
@@ -212,6 +213,7 @@ public partial class NotchWindow : Window
         UpdateBars();
         ApplySize();
         if (_open) RefreshPage();
+        ScheduleTurn();
     }
 
     private void ApplySize()
@@ -273,6 +275,7 @@ public partial class NotchWindow : Window
             _shelfMessage = null;
         }
         Morph();
+        ScheduleTurn();
     }
 
     private void Morph()
@@ -333,32 +336,28 @@ public partial class NotchWindow : Window
     private void Step(int by)
     {
         int count = Enum.GetValues<Page>().Length;
-        Show((Page)(((int)_page + by + count) % count));
+        Show((Page)(((int)_page + by + count) % count), by > 0);
     }
 
     // ---- Halaman ----
 
-    private void Show(Page page)
+    /// <param name="forward">Arah gesernya, atau null untuk mengikuti urutan ikonnya.</param>
+    private void Show(Page page, bool? forward = null)
     {
         bool changed = page != _page, animate = changed && _open && SystemParameters.ClientAreaAnimation;
+        var from = _page;
         _page = page;
         var (first, second, _, color) = About(page);
         TitleFirst.Text = second.Length == 0 ? first : first + " ";
         TitleSecond.Text = second;
         TitleSecond.Foreground = Brush(color);
-        for (int i = 0; i < Pages.Children.Count; i++)
-        {
-            bool current = i == (int)page;
-            Pages.Children[i].Visibility = current ? Visibility.Visible : Visibility.Collapsed;
-            ((Path)((Button)Tabs.Children[i]).Content).Fill = Brush(current ? color : "Soft");
-        }
-        var time = animate ? TimeSpan.FromMilliseconds(240) : TimeSpan.Zero;
-        TabShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(TabWidth * (int)page, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-        if (animate) Pages.Children[(int)page].BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)));
+        PaintTabs(color, animate);
         if (page != Page.Tugas) Keyboard.ClearFocus();
         if (changed) _addingTask = _editingTasks = false;
         _month = DateOnly.FromDateTime(DateTime.Now);
         RefreshPage();
+        if (changed) Glide(page, from, forward ?? page > from, animate);
+        _turn.Restart(DateTime.Now);
         if (page == Page.Kontrol) _ = UpdateTilesAsync();
     }
 

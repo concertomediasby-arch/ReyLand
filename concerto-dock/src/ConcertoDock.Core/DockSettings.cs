@@ -38,6 +38,9 @@ public sealed class DockSettings
     /// <summary>Notch terbuka saat disentuh kursor. Kalau mati, notch dibuka dengan klik.</summary>
     public bool NotchOnHover { get; set; } = true;
 
+    /// <summary>Detik sampai halaman notch berganti sendiri selama terbuka. 0 berarti tidak berganti.</summary>
+    public int PageSeconds { get; set; } = 8;
+
     /// <summary>Panel notch yang terbuka tampil lebih besar.</summary>
     public bool LargeNotch { get; set; }
 
@@ -188,6 +191,7 @@ public sealed class SettingsStore(string path)
                 loaded.Focus ??= new();
                 (loaded.Water ??= new()).Clean();
                 if (loaded.City is { IsValid: false }) loaded.City = null;
+                if (!PageTurn.Choices.Contains(loaded.PageSeconds)) loaded.PageSeconds = 8;
                 loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
                 if (!ClipHistory.Limits.Contains(loaded.ClipboardLimit)) loaded.ClipboardLimit = 20;
                 loaded.Widgets = WidgetSpot.Clean(loaded.Widgets);

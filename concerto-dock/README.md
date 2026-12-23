@@ -11,6 +11,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Air minum: halamannya di notch, pengingatnya, dan kartunya di baris modul](pratinjau/air.png)
 ![Rak file di notch: saat file diseret masuk, dan setelah dilepas](pratinjau/rak.png)
 ![Riwayat clipboard di notch](pratinjau/clipboard.png)
+![Geseran antarhalaman notch](pratinjau/geser.gif)
 ![Enam halaman notch lainnya](pratinjau/halaman.png)
 ![Jendela Pengaturan](pratinjau/pengaturan.png)
 ![Pengaturan jadwal salat](pratinjau/pengaturan-salat.png)
@@ -56,6 +57,8 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 Dock sembunyi saat areanya ditempati jendela, misalnya browser yang dimaksimalkan, sehingga jendelanya bisa memakai layar sampai ke bawah. Arahkan kursor ke tepi bawah layar untuk menaikkannya, lengkap dengan baris modul; dock turun lagi setelah ditinggalkan. File yang diseret ke tepi bawah juga menaikkannya.
 
 Kalau lebih suka dock yang selalu terlihat, buka Pengaturan, halaman **Dock**, lalu ganti **Saat areanya ditempati jendela**: **Mengecil** membuat dock jadi satu baris di ruang bekas taskbar, dan **Tetap besar** membiarkannya menutupi bagian bawah jendela. Pilihan **Sembunyi otomatis** juga ada di menu klik kanan Kwek. Di halaman yang sama ada tombol untuk menyematkan aplikasi bawaan Windows.
+
+Selama notch terbuka dan kursor ada di atasnya, halamannya berganti sendiri tiap 8 detik. Klik, scroll, dan ketikan mengulang hitungannya, dan halaman tidak berganti saat tugas sedang ditulis, file sedang diseret, atau kursor sedang bergerak. Jedanya bisa diubah jadi 5 atau 15 detik, atau dimatikan, di Pengaturan, halaman **Notch**, pilihan **Ganti halaman otomatis**.
 
 Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
 

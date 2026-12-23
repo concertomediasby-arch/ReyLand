@@ -504,4 +504,71 @@ public class ModuleTests
         }
         finally { File.Delete(file); }
     }
+
+    [Theory]
+    [InlineData(60)]
+    [InlineData(144)]
+    public void Pegas_sampai_di_tujuan_tanpa_meloncat(int hertz)
+    {
+        var spring = new Spring(0);
+        double before = 0, highest = 0;
+        int frames = 0;
+        while (!spring.Step(1, 1.0 / hertz, 0.44, 0.92, 0.0005))
+        {
+            Assert.True(Math.Abs(spring.Value - before) < 0.17); // tidak ada langkah yang terlalu jauh
+            (before, highest) = (spring.Value, Math.Max(highest, spring.Value));
+            Assert.True(++frames < hertz * 2); // berhenti dalam dua detik
+        }
+        Assert.Equal((1, 0), (spring.Value, spring.Speed));
+        Assert.True(highest < 1.01); // pantulan halaman nyaris tidak terlihat
+        Assert.InRange(frames / (double)hertz, 0.3, 1);
+    }
+
+    [Fact]
+    public void Pegas_meneruskan_kecepatan_saat_tujuannya_berganti()
+    {
+        var spring = new Spring(0);
+        for (int i = 0; i < 8; i++) spring.Step(1, 1 / 60.0, 0.44, 0.92, 0.0005);
+        double speed = spring.Speed, value = spring.Value;
+        spring.Step(2, 1 / 60.0, 0.44, 0.92, 0.0005); // pengguna scroll lagi sebelum sampai
+        Assert.True(speed > 1 && spring.Speed > speed && spring.Value > value);
+        for (int i = 0; i < 120; i++) spring.Step(0, 1 / 60.0, 0.44, 0.92, 0.0005);
+        Assert.Equal(0, spring.Value);
+    }
+
+    [Fact]
+    public void Halaman_berganti_tiap_delapan_detik_kecuali_sedang_dipakai()
+    {
+        var turn = new PageTurn();
+        var start = new DateTime(2026, 12, 24, 9, 0, 0);
+        double Left(double at) => turn.Left(start.AddSeconds(at), 8).TotalSeconds;
+
+        turn.Restart(start);
+        Assert.Equal(8, Left(0));
+        Assert.Equal(0, Left(8));
+
+        turn.Moved(start.AddSeconds(7.5)); // kursor baru bergerak, mungkin mau mengklik
+        Assert.Equal(1, Left(8));
+        Assert.Equal(0, Left(9));
+
+        turn.Restart(start.AddSeconds(8.5)); // tombolnya diklik
+        Assert.Equal(7.5, Left(9));
+        turn.Moved(start.AddSeconds(10)); // gerakan di awal tidak memperpanjang hitungannya
+        Assert.Equal(6.5, Left(10));
+    }
+
+    [Theory]
+    [InlineData("{}", 8)]
+    [InlineData("""{ "PageSeconds": 0 }""", 0)]
+    [InlineData("""{ "PageSeconds": 1 }""", 8)]
+    public void Jeda_ganti_halaman_dibaca_dari_pengaturan(string json, int expected)
+    {
+        string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
+        try
+        {
+            File.WriteAllText(file, json);
+            Assert.Equal(expected, new SettingsStore(file).Load()!.PageSeconds);
+        }
+        finally { File.Delete(file); }
+    }
 }
