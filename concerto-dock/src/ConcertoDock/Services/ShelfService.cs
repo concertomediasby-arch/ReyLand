@@ -33,9 +33,7 @@ internal sealed class ShelfService(Dispatcher ui)
         _reading = true;
         var files = _paths.Select(Find).ToArray();
         // Pembuat gambar kecil bawaan Windows butuh thread jenis ini.
-        var thread = new Thread(() => Read(files)) { IsBackground = true, Name = "Rak file" };
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
+        StaThread.Run("Rak file", () => Read(files));
     }
 
     private void Read(ShelfFile[] files)

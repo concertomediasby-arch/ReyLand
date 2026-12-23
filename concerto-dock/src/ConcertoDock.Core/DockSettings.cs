@@ -84,6 +84,11 @@ public sealed class DockSettings
 
     public WidgetScale WidgetScale { get; set; } = WidgetScale.Sedang;
 
+    /// <summary>Folder untuk widget Foto. Null selama belum dipilih; aplikasi tidak membuka folder foto sendiri.</summary>
+    public string? PhotoFolder { get; set; }
+
+    public int PhotoMinutes { get; set; } = 10;
+
     /// <summary>Menambah atau menghapus widget. Kalau desktop penuh, widget tetap tercatat dan tampil begitu ada tempat.</summary>
     public void ToggleWidget(WidgetKind kind, WidgetGrid grid)
     {
@@ -174,6 +179,8 @@ public sealed class SettingsStore(string path)
                 loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
                 if (!ClipHistory.Limits.Contains(loaded.ClipboardLimit)) loaded.ClipboardLimit = 20;
                 loaded.Widgets = WidgetSpot.Clean(loaded.Widgets);
+                if (string.IsNullOrWhiteSpace(loaded.PhotoFolder)) loaded.PhotoFolder = null;
+                if (!Photos.Intervals.Contains(loaded.PhotoMinutes)) loaded.PhotoMinutes = 10;
                 loaded.Modules = (loaded.Modules ?? []).Distinct().ToList();
                 return loaded;
             }

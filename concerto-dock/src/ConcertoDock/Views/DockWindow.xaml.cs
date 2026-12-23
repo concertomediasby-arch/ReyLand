@@ -30,6 +30,7 @@ public partial class DockWindow : Window
     private readonly uint _taskbarCreated = Native.RegisterWindowMessageW("TaskbarCreated");
     private readonly TileEntry _startTile, _calendarTile, _peekTile, _togglesTile;
     private readonly WidgetHost _widgets;
+    private bool _picking;
     private SettingsWindow? _settingsWindow;
     private nint _hwnd;
     private double _strength, _mouse, _size, _smallGap;
@@ -73,6 +74,7 @@ public partial class DockWindow : Window
         notch.WaterChanged += () => { if (Modules.IsVisible) Modules.UpdateWater(); _settingsWindow?.Sync(); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
         _widgets = new(this, new(this, notch, settings, media));
+        _widgets.Photos.Changed += () => _settingsWindow?.Sync();
         _watcher.Changed += Refresh;
         _watcher.Switched += () => _widgets.OnSwitched(_watcher);
         _watcher.Changed += () => _widgets.Tick(_watcher);
@@ -414,6 +416,12 @@ public partial class DockWindow : Window
     {
         var sizes = WidgetSpot.SizesOf(spot.Kind).Order().ToList();
         var entries = new List<Control>();
+        if (spot.Kind == WidgetKind.Foto)
+        {
+            var next = Entry("Foto berikutnya", _widgets.Photos.Next);
+            next.IsEnabled = _widgets.Photos.Count > 1;
+            entries.AddRange([next, Entry("Pilih folder foto…", () => PickPhotoFolder()), new Separator()]);
+        }
         if (sizes.Count > 1)
         {
             foreach (var size in sizes)
@@ -428,6 +436,25 @@ public partial class DockWindow : Window
         entries.Add(Entry("Hapus widget", () => Change(s => s.ToggleWidget(spot.Kind, _widgets.Grid))));
         entries.Add(Entry("Atur widget…", () => OpenSettings(SettingsWindow.WidgetPage)));
         OpenMenu(entries, owner, atMouse: true);
+    }
+
+    internal void PickPhotoFolder(Window? owner = null)
+    {
+        if (_picking) return;
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Pilih folder foto untuk widget", InitialDirectory = _settings.PhotoFolder ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures),
+        };
+        _picking = true;
+        try
+        {
+            // Dock dijadikan pemiliknya, karena widget sendiri berada di belakang semua jendela.
+            if (owner is null) Native.SetForegroundWindow(_hwnd);
+            if (dialog.ShowDialog(owner ?? this) != true) return;
+            if (dialog.FolderName == _settings.PhotoFolder) _widgets.Photos.Reread();
+            else Change(s => s.PhotoFolder = dialog.FolderName);
+        }
+        finally { _picking = false; }
     }
 
     private List<Control> WindowEntries(DockItem item) =>

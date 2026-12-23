@@ -4,7 +4,7 @@ namespace ConcertoDock.Core;
 
 /// <summary>Widget yang bisa ditaruh di desktop, masing-masing paling banyak satu.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<WidgetKind>))]
-public enum WidgetKind { Jam, Tanggal, Kalender, Cuaca, Salat, Musik, Tugas, Fokus, Air, Baterai, Sistem }
+public enum WidgetKind { Jam, Tanggal, Kalender, Cuaca, Salat, Musik, Tugas, Fokus, Air, Baterai, Sistem, Foto }
 
 /// <summary>Kecil = satu petak, Sedang = dua petak ke samping.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<WidgetSize>))]
@@ -24,7 +24,7 @@ public sealed record WidgetSpot(WidgetKind Kind, WidgetSize Size, int Column, in
     public static WidgetSize[] SizesOf(WidgetKind kind) => kind switch
     {
         WidgetKind.Kalender or WidgetKind.Cuaca or WidgetKind.Salat or WidgetKind.Musik or WidgetKind.Tugas => [WidgetSize.Sedang, WidgetSize.Kecil],
-        WidgetKind.Air => [WidgetSize.Kecil, WidgetSize.Sedang],
+        WidgetKind.Air or WidgetKind.Foto => [WidgetSize.Kecil, WidgetSize.Sedang],
         _ => [WidgetSize.Kecil],
     };
 

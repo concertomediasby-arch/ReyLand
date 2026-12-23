@@ -61,6 +61,7 @@ internal abstract class WidgetFace : Grid
             WidgetKind.Fokus => new FocusFace(sources),
             WidgetKind.Air => new WaterFace(sources, wide),
             WidgetKind.Baterai => new BatteryFace(sources),
+            WidgetKind.Foto => new PhotoFace(sources, wide),
             _ => new SystemFace(sources),
         };
     }

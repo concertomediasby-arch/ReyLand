@@ -71,12 +71,16 @@ public partial class SettingsWindow
                 Module(ModuleKind.Cuaca, "Suhu dan cuaca sekarang di kotamu."),
                 Module(ModuleKind.Air, "Jumlah minum hari ini, dengan tombol + untuk mencatat.")));
 
+        _words.Add("galeri gambar album slideshow bingkai");
         AddPage("PERANGKAT", WidgetPage, "Kartu di desktop, di belakang semua jendela.",
             "M4,2.5 H14 A2,2 0 0 1 16,4.5 V13.5 A2,2 0 0 1 14,15.5 H4 A2,2 0 0 1 2,13.5 V4.5 A2,2 0 0 1 4,2.5 Z M10,8.8 H16 M10,2.5 V15.5|M5.2,5.5 H7 V12.5 H5.2 Z",
             Card(null,
                 Switch("Tampilkan widget", "Mematikan ini tidak menghapus susunannya.", s => s.ShowWidgets, (s, on) => s.ShowWidgets = on),
                 Choice("Ukuran", null, [.. Enum.GetValues<WidgetScale>().Select(l => (l.ToString(), l))], s => s.WidgetScale, (s, scale) => s.WidgetScale = scale, s => s.ShowWidgets)),
-            Card("Widget di desktop", [.. Enum.GetValues<WidgetKind>().Select(WidgetRow), WidgetNote()]));
+            Card("Widget di desktop", [.. Enum.GetValues<WidgetKind>().Select(WidgetRow), WidgetNote()]),
+            Card("Widget Foto",
+                PhotoFolderRow(),
+                Choice("Ganti foto tiap", null, [.. Photos.Intervals.Select(m => (m < 60 ? $"{m} mnt" : m < 1440 ? $"{m / 60} jam" : "1 hari", m))], s => s.PhotoMinutes, (s, m) => s.PhotoMinutes = m)));
 
         AddPage("MEDIA", "Musik", "Lagu dari Spotify, browser, atau pemutar lain yang terbaca oleh Windows.",
             "M6.5,13.6 V4.2 L15,2.4 V11.8 M6.5,13.6 A2.3,1.9 0 1 1 1.9,13.6 A2.3,1.9 0 1 1 6.5,13.6 M15,11.8 A2.3,1.9 0 1 1 10.4,11.8 A2.3,1.9 0 1 1 15,11.8",
@@ -254,9 +258,31 @@ public partial class SettingsWindow
             WidgetKind.Fokus => "Sisa waktu fokus, dengan tombol mulai dan jeda.",
             WidgetKind.Air => "Jumlah minum hari ini, dengan tombol untuk mencatat.",
             WidgetKind.Baterai => "Persen baterai dan tanda sedang diisi.",
+            WidgetKind.Foto => "Foto dari satu folder, berganti sendiri.",
             _ => "Pemakaian prosesor dan memori.",
         },
         s => s.Widgets.Any(w => w.Kind == kind), (s, on) => { if (on != s.Widgets.Any(w => w.Kind == kind)) s.ToggleWidget(kind, _dock.Widgets.Grid); }, s => s.ShowWidgets);
+
+    private DockPanel PhotoFolderRow()
+    {
+        var row = ButtonRow("Folder foto", "Subfolder di dalamnya ikut dibaca. Fotonya tidak disalin, diubah, atau dikirim ke mana pun.", "Pilih", () => _dock.PickPhotoFolder(this), out _, out var about, out _);
+        string how = about.Text;
+        _syncs.Add(() =>
+        {
+            var photos = _dock.Widgets.Photos;
+            string state = photos.State switch
+            {
+                PhotoState.Ada => $" ({photos.Count:N0} foto)",
+                PhotoState.Kosong => " (belum ada foto)",
+                PhotoState.TakTerbaca => $" ({photos.Count:N0} foto, tidak ada yang bisa dibuka)",
+                PhotoState.BelumTerunduh => " (fotonya masih di OneDrive, belum ada di laptop)",
+                PhotoState.Hilang => " (foldernya tidak ditemukan)",
+                _ => "",
+            };
+            about.Text = _settings.PhotoFolder is { } folder ? $"{folder}{state}\n{how}" : how;
+        });
+        return row;
+    }
 
     /// <summary>Cara menatanya, atau widget yang tidak kebagian tempat.</summary>
     private StackPanel WidgetNote()

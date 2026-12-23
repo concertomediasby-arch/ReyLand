@@ -33,6 +33,8 @@ internal sealed class WidgetHost : IDisposable
     internal WidgetHost(DockWindow dock, WidgetSources sources)
     {
         (_dock, _sources) = (dock, sources);
+        Photos = new(sources.Settings, dock.Dispatcher);
+        Photos.Changed += () => Update(WidgetKind.Foto);
         sources.Media.Changed += () => Update(WidgetKind.Musik);
         sources.Notch.Weather.Changed += () => Update(WidgetKind.Cuaca);
         sources.Notch.WaterChanged += () => Update(WidgetKind.Air);
@@ -43,10 +45,12 @@ internal sealed class WidgetHost : IDisposable
     {
         [WidgetKind.Jam] = "Jam", [WidgetKind.Tanggal] = "Tanggal", [WidgetKind.Kalender] = "Kalender", [WidgetKind.Cuaca] = "Cuaca",
         [WidgetKind.Salat] = "Jadwal salat", [WidgetKind.Musik] = "Musik", [WidgetKind.Tugas] = "Tugas", [WidgetKind.Fokus] = "Fokus",
-        [WidgetKind.Air] = "Air minum", [WidgetKind.Baterai] = "Baterai", [WidgetKind.Sistem] = "CPU dan RAM",
+        [WidgetKind.Air] = "Air minum", [WidgetKind.Baterai] = "Baterai", [WidgetKind.Sistem] = "CPU dan RAM", [WidgetKind.Foto] = "Foto",
     };
 
     private DockSettings Settings => _sources.Settings;
+
+    internal PhotoService Photos { get; }
 
     /// <summary>Petak yang muat di layar sekarang.</summary>
     internal WidgetGrid Grid { get; private set; } = new(1, 1);
@@ -73,6 +77,7 @@ internal sealed class WidgetHost : IDisposable
             }
             else Open(spot);
         }
+        Photos.Follow();
     }
 
     /// <summary>Dipanggil tiap detik dan saat jendela lain berubah. Widget yang tertutup jendela lain tidak digambar ulang.</summary>
@@ -116,6 +121,11 @@ internal sealed class WidgetHost : IDisposable
 
     private void Open(WidgetSpot spot)
     {
+        if (spot.Kind == WidgetKind.Foto)
+        {
+            double pixels = _area.Cell / WidgetGrid.Unit * _area.Scale;
+            Photos.Show((int)Math.Round(WidgetWindow.WidthOf(spot.Span) * pixels), (int)Math.Round(WidgetGrid.Unit * pixels));
+        }
         var face = WidgetFace.Create(spot, _sources);
         var window = new WidgetWindow(this, spot, face, _area.Cell);
         var place = PlaceOf(spot);
@@ -131,6 +141,7 @@ internal sealed class WidgetHost : IDisposable
     private void Close(WidgetKind kind, WidgetWindow window)
     {
         _windows.Remove(kind);
+        if (kind == WidgetKind.Foto) Photos.Hide();
         _layer.Remove(window.Handle);
         window.Close();
     }
