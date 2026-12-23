@@ -14,6 +14,7 @@ namespace ConcertoDock.Services;
 internal static class ShellItems
 {
     private const int IconPixels = 128;
+    private const uint BiggerIsFine = 1, IconOnly = 4, ThumbnailOnly = 8;
     private static readonly Dictionary<string, ImageSource?> Icons = [];
 
     public static string? DisplayName(string target)
@@ -31,20 +32,27 @@ internal static class ShellItems
     public static ImageSource? Icon(string target, nint window)
     {
         if (Icons.TryGetValue(target, out var known)) return known;
-        var icon = (FromShell(target) ?? FromFile(target) ?? FromWindow(window)) is { } image ? Views.Tiles.Wrap(image) : null;
+        var icon = (FromShell(target, IconPixels, IconOnly | BiggerIsFine) ?? FromFile(target) ?? FromWindow(window)) is { } image ? Views.Tiles.Wrap(image) : null;
         // Kegagalan tanpa jendela tidak diingat: ikonnya mungkin bisa didapat saat aplikasinya terbuka.
         if (icon is not null || window != 0) Icons[target] = icon;
         return icon;
     }
 
-    private static BitmapSource? FromShell(string target)
+    /// <summary>Gambar kecil isi file, atau ikonnya saja. Null kalau tidak ada. Boleh dipanggil dari thread lain.</summary>
+    public static BitmapSource? Preview(string file, int pixels, bool icon)
+    {
+        var image = FromShell(file, pixels, BiggerIsFine | (icon ? IconOnly : ThumbnailOnly)) ?? (icon ? FromFile(file) : null);
+        image?.Freeze();
+        return image;
+    }
+
+    private static BitmapSource? FromShell(string target, int pixels, uint flags)
     {
         try
         {
             Native.SHCreateItemFromParsingName(target, 0, typeof(IShellItemImageFactory).GUID, out object item);
-            const uint iconOnlyBigger = 0x5;
-            var size = new IShellItemImageFactory.SIZE { Width = IconPixels, Height = IconPixels };
-            if (((IShellItemImageFactory)item).GetImage(size, iconOnlyBigger, out nint bitmap) != 0 || bitmap == 0) return null;
+            var size = new IShellItemImageFactory.SIZE { Width = pixels, Height = pixels };
+            if (((IShellItemImageFactory)item).GetImage(size, flags, out nint bitmap) != 0 || bitmap == 0) return null;
             try
             {
                 var image = Imaging.CreateBitmapSourceFromHBitmap(bitmap, 0, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());

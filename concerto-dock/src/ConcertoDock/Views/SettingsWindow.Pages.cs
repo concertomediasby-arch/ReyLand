@@ -36,14 +36,17 @@ public partial class SettingsWindow
             Card("Jendela pengaturan",
                 Choice("Tampilan jendela ini", "Bisa juga lewat tombol bulan atau matahari di kanan atas.", [("Gelap", true), ("Terang", false)], s => s.DarkSettings, (s, dark) => s.DarkSettings = dark)));
 
+        _words.Add("rak file shelf titip seret drag drop");
         AddPage("PERANGKAT", "Notch", "Kapsul hitam di tepi atas layar.",
             "M3,2.5 H15 A1.5,1.5 0 0 1 16.5,4 V12 A1.5,1.5 0 0 1 15,13.5 H3 A1.5,1.5 0 0 1 1.5,12 V4 A1.5,1.5 0 0 1 3,2.5 Z M6,16.2 H12|M5.5,2.5 H12.5 V4 A2,2 0 0 1 10.5,6 H7.5 A2,2 0 0 1 5.5,4 Z",
             Card(null,
-                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, cuaca, clipboard, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
+                Switch("Tampilkan notch", "Berisi jam, musik, fokus, tugas, kalender, jadwal salat, cuaca, rak file, clipboard, dan kontrol cepat.", s => s.ShowNotch, (s, on) => s.ShowNotch = on)),
             Card("Perilaku",
                 Switch("Buka saat disentuh kursor", "Kalau dimatikan, notch dibuka dengan klik.", s => s.NotchOnHover, (s, on) => s.NotchOnHover = on, s => s.ShowNotch),
                 Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),
-                Switch("Tipiskan saat jendela memenuhi layar", "Supaya tab browser di belakangnya tetap bisa diklik.", s => s.SlimNotch, (s, on) => s.SlimNotch = on, s => s.ShowNotch)));
+                Switch("Tipiskan saat jendela memenuhi layar", "Supaya tab browser di belakangnya tetap bisa diklik.", s => s.SlimNotch, (s, on) => s.SlimNotch = on, s => s.ShowNotch)),
+            Card("Rak file",
+                Switch("Lepas dari rak setelah diseret keluar", "File aslinya tidak pernah dipindah atau dihapus.", s => s.ShelfRemoveUsed, (s, on) => s.ShelfRemoveUsed = on, s => s.ShowNotch)));
 
         AddPage("PERANGKAT", "Dock", "Baris ikon di bawah layar.",
             "M3,3 H15 A1.5,1.5 0 0 1 16.5,4.5 V13.5 A1.5,1.5 0 0 1 15,15 H3 A1.5,1.5 0 0 1 1.5,13.5 V4.5 A1.5,1.5 0 0 1 3,3 Z M5.5,11.5 H12.5",
@@ -124,6 +127,7 @@ public partial class SettingsWindow
             "M3,4 H15 A1.5,1.5 0 0 1 16.5,5.5 V12.5 A1.5,1.5 0 0 1 15,14 H3 A1.5,1.5 0 0 1 1.5,12.5 V5.5 A1.5,1.5 0 0 1 3,4 Z M4.6,7.4 H4.7 M7.5,7.4 H7.6 M10.4,7.4 H10.5 M13.3,7.4 H13.4 M6,11 H12",
             Card("Notch",
                 Hint("Ganti halaman", "Scroll"),
+                Hint("Titipkan file di rak", "Seret ke notch"),
                 Hint("Tutup saat menulis tugas", "Esc")),
             Card("Dock",
                 Hint("Buka, pindah, atau kecilkan jendela", "Klik"),
@@ -137,7 +141,7 @@ public partial class SettingsWindow
             "M16,9 A7,7 0 1 1 2,9 A7,7 0 1 1 16,9 Z M9,8.4 V12.6 M9,5.5 V5.6",
             Card(null,
                 Info("Concerto Dock", "Versi " + AppVersion),
-                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, dan kota disimpan di satu folder. Riwayat clipboard hanya ada di memori. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
+                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, kota, dan letak file di rak disimpan di satu folder. Riwayat clipboard hanya ada di memori. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
                 ErrorRow(),
                 Info("Sumber data cuaca", "Open-Meteo.com, dengan lisensi CC BY 4.0."),
                 Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0)."),

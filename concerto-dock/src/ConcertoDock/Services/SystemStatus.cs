@@ -108,6 +108,27 @@ internal static class SystemStatus
         catch (Win32Exception) { } // halaman itu tidak ada di versi Windows ini
     }
 
+    /// <summary>
+    /// Kalau tidak ada aplikasi yang cocok, Windows sendiri yang memberi tahu. Dijalankan di thread
+    /// sendiri supaya notch tidak ikut tertahan oleh pesan itu atau oleh drive jaringan yang lambat.
+    /// </summary>
+    public static void OpenFile(string path)
+    {
+        var thread = new Thread(() =>
+        {
+            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true, ErrorDialog = true, WorkingDirectory = Path.GetDirectoryName(path) ?? "" })?.Dispose(); }
+            catch (Win32Exception) { } // pesannya sudah ditampilkan Windows
+        }) { IsBackground = true, Name = "Buka file" };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+    }
+
+    public static void ShowInFolder(string path)
+    {
+        try { Process.Start("explorer.exe", $"/select,\"{path}\"")?.Dispose(); }
+        catch (Win32Exception e) { App.Log(e); }
+    }
+
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run", RunName = "ConcertoDock";
 
     public static bool StartsWithWindows

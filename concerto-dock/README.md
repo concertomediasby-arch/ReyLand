@@ -6,6 +6,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Notch dan dock](pratinjau/desktop.png)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
+![Rak file di notch: saat file diseret masuk, dan setelah dilepas](pratinjau/rak.png)
 ![Riwayat clipboard di notch](pratinjau/clipboard.png)
 ![Enam halaman notch lainnya](pratinjau/halaman.png)
 ![Jendela Pengaturan](pratinjau/pengaturan.png)
@@ -25,10 +26,12 @@ Gambar di atas diambil dari aplikasinya yang berjalan di Linux lewat Wine, denga
 | Yang dilakukan | Hasilnya |
 |---|---|
 | Sentuh notch dengan kursor | Notch terbuka |
-| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Clipboard, Kontrol |
+| Klik ikon di bar bawah notch, klik panah di tepinya, atau scroll | Ganti halaman: Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol |
 | Klik panah serong di kanan atas notch | Panelnya membesar atau kembali ringkas |
 | Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
 | Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
+| Seret file ke notch, lalu lepaskan | File dititipkan di halaman Rak |
+| Seret kartu dari halaman Rak ke folder atau aplikasi | File disalin ke sana |
 | Klik kartu di halaman Clipboard | Isinya disalin lagi, lalu tempel dengan Ctrl + V |
 | Tekan + di baris modul | Pilih kartunya: Jam, Musik, Baterai, CPU dan RAM, Fokus, Tugas, Jadwal salat, Cuaca |
 | Klik titik sembilan di baris modul | Menu Start |
@@ -61,6 +64,14 @@ Datanya dari [Open-Meteo](https://open-meteo.com/), diambil tiap 30 menit. Yang 
 
 Layanan gratis Open-Meteo hanya untuk pemakaian non-komersial, dan jatahnya dihitung per alamat internet. Kalau aplikasi ini mau dijual atau diberi iklan, perlu [paket berbayar](https://open-meteo.com/en/pricing) dari mereka.
 
+## Rak file
+
+Rak dipakai untuk menitipkan file sebentar, misalnya saat memindahkannya antarfolder atau melampirkannya ke beberapa aplikasi. Seret file atau folder ke notch, dan notch terbuka sendiri di halaman **Rak**. Setelah itu seret kartunya ke tempat tujuan, atau tahan **Seret semua** untuk membawa semuanya. Klik kartu kecil untuk melihatnya lebih besar, lengkap dengan tombol untuk membuka file atau foldernya.
+
+Yang disimpan hanya letak filenya, paling banyak 50. File aslinya tidak pernah disalin ke tempat lain, dipindah, atau dihapus oleh rak; saat diseret keluar, tujuannya menerima salinan. Karena itu, file yang aslinya dihapus atau dipindah akan ditandai **Hilang**. Kalau mau file otomatis lepas dari rak setelah diseret keluar, nyalakan pilihannya di Pengaturan, halaman Notch.
+
+Gambar yang diseret langsung dari halaman web belum bisa ditaruh di rak, karena belum berupa file di laptop.
+
 ## Clipboard
 
 Riwayat clipboard mati sampai dinyalakan di halaman **Clipboard** pada notch atau di Pengaturan. Setelah itu teks, tautan, gambar, dan file yang disalin muncul sebagai kartu, yang terbaru di kiri. Klik kartunya untuk menyalin lagi, atau klik silang di pojoknya untuk menghapus. Teks disalin lagi tanpa huruf tebal, warna, dan format lainnya.
@@ -83,7 +94,7 @@ ConcertoDock.exe --pulihkan
 
 ## Data
 
-Pengaturan, sematan, tugas, dan kota disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
+Pengaturan, sematan, tugas, kota, dan letak file di rak disimpan di `%AppData%\ConcertoDock\settings.json`. Riwayat clipboard tidak ikut disimpan. Internet hanya dipakai untuk mengambil cuaca dari Open-Meteo, dengan mengirim letak pusat kota yang dipilih. Tanpa kota, atau kalau cuaca dimatikan, tidak ada yang dikirim.
 
 ## Membangun dari kode
 
@@ -94,7 +105,7 @@ dotnet test tests/ConcertoDock.Core.Tests
 dotnet publish src/ConcertoDock -c Release -p:PublishSingleFile=true -p:DebugType=none -o out
 ```
 
-- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, riwayat clipboard, pengaturan), diuji di `tests/`.
+- `src/ConcertoDock.Core`: logika tanpa tampilan (urutan aplikasi, bentuk dock, pembesaran ikon, angka titik, timer, kalender, jadwal salat, daftar kota, cuaca, rak file, riwayat clipboard, pengaturan), diuji di `tests/`.
 - `src/ConcertoDock`: tampilan WPF dan sambungan ke Windows.
 
 `ConcertoDock.exe --contoh` menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.

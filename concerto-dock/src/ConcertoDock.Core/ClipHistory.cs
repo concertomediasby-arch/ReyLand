@@ -46,7 +46,7 @@ public sealed partial record ClipItem(ClipKind Kind, string Key, string Text, by
                 link = link[(link.IndexOf("://", StringComparison.Ordinal) + 3)..];
                 return (link.StartsWith("www.", StringComparison.Ordinal) ? link[4..] : link).TrimEnd('/');
             }
-            if (Kind == ClipKind.File) return NameOf(Files[0]);
+            if (Kind == ClipKind.File) return Shelf.NameOf(Files[0]);
             if (Kind == ClipKind.Gambar) return "Gambar";
             string start = Text.TrimStart();
             start = start[..Math.Min(start.Length, 600)];
@@ -73,9 +73,6 @@ public sealed partial record ClipItem(ClipKind Kind, string Key, string Text, by
     };
 
     private static string KeyOf(string text) => Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(text.AsSpan())));
-
-    // Alamatnya bergaya Windows, sedangkan tesnya berjalan di Linux.
-    private static string NameOf(string path) => path.TrimEnd('\\', '/') is var p && p[(p.LastIndexOfAny(['\\', '/']) + 1)..] is { Length: > 0 } name ? name : path;
 
     [GeneratedRegex(@"[^\S\n]+")] private static partial Regex Spaces();
     [GeneratedRegex(@"\s*\n\s*")] private static partial Regex Lines();

@@ -18,7 +18,7 @@ namespace ConcertoDock.Views;
 /// <summary>Notch di tepi atas layar: kecil saat diam, melebar jadi panel berhalaman saat disentuh.</summary>
 public partial class NotchWindow : Window
 {
-    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Clipboard, Kontrol }
+    internal enum Page { Beranda, Musik, Fokus, Tugas, Kalender, Salat, Cuaca, Rak, Clipboard, Kontrol }
 
     private const double ClosedWidth = 200, ClosedHeight = 34, SlimWidth = 96, SlimHeight = 8, PanelWidth = 682, PanelHeight = 276, TabWidth = 41;
 
@@ -55,20 +55,31 @@ public partial class NotchWindow : Window
     /// <summary>Isinya nama halaman Pengaturan yang diminta, atau null untuk halaman pertama.</summary>
     public event Action<string?>? SettingsRequested;
 
-    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather, ClipboardService clips)
+    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather, ClipboardService clips, ShelfService shelf)
     {
-        (Weather, Clips) = (weather, clips);
+        (Weather, Clips, _shelf) = (weather, clips, shelf);
         _settings = settings;
         _store = store;
         _media = media;
         _focus = new(settings.Focus);
         InitializeComponent();
         BuildStatic();
+        StartShelf();
+        MakeDraggable(ShelfAll, () => _settings.Shelf);
         ApplySize();
 
         _tick.Tick += (_, _) => OnTick();
-        _hover.Tick += (_, _) => { _hover.Stop(); SetOpen(true); };
-        _leave.Tick += (_, _) => { _leave.Stop(); if (!Shell.IsMouseOver && !Panel.IsKeyboardFocusWithin) SetOpen(false); };
+        _hover.Tick += (_, _) =>
+        {
+            _hover.Stop();
+            if (_dragging.IsEnabled)
+            {
+                if (!CursorInside()) return; // filenya cuma lewat
+                Show(Page.Rak);
+            }
+            SetOpen(true);
+        };
+        _leave.Tick += (_, _) => { _leave.Stop(); if (!(Shell.IsMouseOver && CursorInside()) && !Panel.IsKeyboardFocusWithin) SetOpen(false); };
         _bars.Tick += (_, _) => { foreach (Rectangle bar in Bars.Children) bar.Height = _random.Next(4, 14); };
         _media.Changed += UpdateMusic;
         Weather.Changed += () => { if (_open && _page is Page.Beranda or Page.Cuaca) RefreshPage(); };
@@ -157,6 +168,7 @@ public partial class NotchWindow : Window
         Page.Kalender => ("Kalender", "", NotchIcons.Calendar, "Red"),
         Page.Salat => ("Jadwal", "Salat", NotchIcons.Moon, "Teal"),
         Page.Cuaca => ("Cuaca", "", NotchIcons.Weather, "Yellow"),
+        Page.Rak => ("Rak", "File", NotchIcons.Folder, "Sky"),
         Page.Clipboard => ("Clipboard", "", NotchIcons.Clipboard, "Indigo"),
         _ => ("Pusat", "Kontrol", NotchIcons.Sliders, "Purple"),
     };
@@ -252,6 +264,7 @@ public partial class NotchWindow : Window
         {
             Keyboard.ClearFocus();
             _addingTask = _editingTasks = false;
+            _shelfMessage = null;
         }
         Morph();
     }
@@ -349,6 +362,7 @@ public partial class NotchWindow : Window
             case Page.Kalender: UpdateCalendar(); break;
             case Page.Salat: UpdatePrayers(); break;
             case Page.Cuaca: UpdateWeather(); break;
+            case Page.Rak: UpdateShelf(true); break;
             case Page.Clipboard: UpdateClips(); break;
             case Page.Kontrol: UpdateVolume(); break;
         }
@@ -890,13 +904,20 @@ public partial class NotchWindow : Window
             UpdateClips();
             if (!done) ClipNote.Text = "Clipboard sedang dipakai aplikasi lain. Coba lagi.";
         };
-        var remove = new Button { Style = (Style)FindResource("Round"), Width = 24, Height = 24, Background = Brush("Raised"), Tag = new CornerRadius(12), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 7, 7, 0), Visibility = Visibility.Collapsed, ToolTip = "Hapus dari riwayat", Content = new Path { Style = (Style)FindResource("Icon"), StrokeThickness = 1.8, Data = Geometry.Parse("M0,0 L7,7 M7,0 L0,7") } };
-        System.Windows.Automation.AutomationProperties.SetName(remove, "Hapus dari riwayat: " + name);
-        remove.Click += (_, _) => Clips.Remove(item);
-        var card = new Grid { Width = ClipWidth, Height = 138, Margin = new(0, 0, ClipGap, 0), Children = { copy, remove } };
+        var card = new Grid { Width = ClipWidth, Height = 138, Margin = new(0, 0, ClipGap, 0), Children = { copy } };
+        card.Children.Add(CornerRemove(card, "Hapus dari riwayat", name, () => Clips.Remove(item)));
+        return card;
+    }
+
+    /// <summary>Silang di pojok kartu, yang muncul selama kursor ada di kartunya.</summary>
+    private Button CornerRemove(Grid card, string tip, string name, Action run)
+    {
+        var remove = new Button { Style = (Style)FindResource("Round"), Width = 24, Height = 24, Background = Brush("Raised"), Tag = new CornerRadius(12), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new(0, 7, 7, 0), Visibility = Visibility.Collapsed, ToolTip = tip, Content = new Path { Style = (Style)FindResource("Icon"), StrokeThickness = 1.8, Data = Geometry.Parse("M0,0 L7,7 M7,0 L0,7") } };
+        System.Windows.Automation.AutomationProperties.SetName(remove, $"{tip}: {name}");
+        remove.Click += (_, _) => run();
         card.MouseEnter += (_, _) => remove.Visibility = Visibility.Visible;
         card.MouseLeave += (_, _) => remove.Visibility = Visibility.Collapsed;
-        return card;
+        return remove;
     }
 
     private void ScrollClips(int first, bool smooth)

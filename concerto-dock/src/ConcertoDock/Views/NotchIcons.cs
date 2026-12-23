@@ -17,6 +17,7 @@ internal static class NotchIcons
     public static readonly Geometry Weather = Geometry.Combine(
         Build("M11.5,6.6 A3.7,3.7 0 1 1 18.9,6.6 A3.7,3.7 0 1 1 11.5,6.6 Z", "M15.2,0.9 V1.3 M20.9,6.6 H20.5 M19.2,2.6 L18.9,2.9 M11.2,2.6 L11.5,2.9 M19.2,10.6 L18.9,10.3", 1.7, CloudShape, 3),
         Geometry.Parse(CloudShape), GeometryCombineMode.Union, null, 0.01, ToleranceType.Absolute);
+    public static readonly Geometry Folder = Build("M3.9,3.4 H8 A2.2,2.2 0 0 1 9.7,4.2 L10.9,5.6 H18.1 A2.4,2.4 0 0 1 20.5,8 V16.6 A2.8,2.8 0 0 1 17.7,19.4 H4.3 A2.8,2.8 0 0 1 1.5,16.6 V5.8 A2.4,2.4 0 0 1 3.9,3.4 Z", cut: "M0,9.2 H22", cutWidth: 1.5);
     public static readonly Geometry Clipboard = Geometry.Combine(
         Build("M6.4,3 H15.6 A3.4,3.4 0 0 1 19,6.4 V17.2 A3.4,3.4 0 0 1 15.6,20.6 H6.4 A3.4,3.4 0 0 1 3,17.2 V6.4 A3.4,3.4 0 0 1 6.4,3 Z", cut: ClipShape + " M7.4,11.4 H14.6 M7.4,15.2 H11.8", cutWidth: 1.9),
         Geometry.Parse(ClipShape), GeometryCombineMode.Union, null, 0.01, ToleranceType.Absolute);

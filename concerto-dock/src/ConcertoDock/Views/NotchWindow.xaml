@@ -24,6 +24,7 @@
     <SolidColorBrush x:Key="Pink" Color="#FF5C86" />
     <SolidColorBrush x:Key="Teal" Color="#40D0B5" />
     <SolidColorBrush x:Key="Yellow" Color="#FFC93C" />
+    <SolidColorBrush x:Key="Sky" Color="#5AC8FA" />
     <SolidColorBrush x:Key="Indigo" Color="#8A8BFF" />
     <SolidColorBrush x:Key="Purple" Color="#B58CFF" />
 
@@ -104,7 +105,8 @@
     <Path x:Name="FlareRight" Grid.Column="2" Fill="Black" VerticalAlignment="Top" Data="M12,0 H-0.5 V12 A12,12 0 0 1 12,0 Z" />
 
     <Border x:Name="Shell" Grid.Column="1" Width="200" Height="34" CornerRadius="0,0,14,14" Background="Black" SizeChanged="OnShellSize"
-            MouseEnter="OnEnter" MouseLeave="OnLeave" MouseLeftButtonUp="OnShellClick" MouseWheel="OnWheel">
+            MouseEnter="OnEnter" MouseLeave="OnLeave" MouseLeftButtonUp="OnShellClick" MouseWheel="OnWheel"
+            AllowDrop="True" PreviewDragEnter="OnFileDrag" PreviewDragOver="OnFileDrag" PreviewDrop="OnFileDrop">
       <Grid ClipToBounds="True">
 
         <!-- ===== Tertutup ===== -->
@@ -383,6 +385,35 @@
                   <Button x:Name="WeatherEmptyButton" Style="{StaticResource Pill}" Background="{StaticResource Yellow}" Foreground="#2A1F03" HorizontalAlignment="Center" Margin="0,14,0,0" Click="OnWeatherButton" />
                 </StackPanel>
               </Border>
+            </Grid>
+
+            <!-- Rak file -->
+            <Grid Background="Transparent" PreviewMouseWheel="OnShelfWheel">
+              <Grid x:Name="ShelfBody">
+                <Grid Height="130" VerticalAlignment="Top">
+                  <Border x:Name="ShelfMain" Width="214" HorizontalAlignment="Left" Background="{StaticResource Chip}" BorderBrush="{StaticResource Sky}" BorderThickness="2" CornerRadius="20" />
+                  <ScrollViewer x:Name="ShelfScroll" VerticalScrollBarVisibility="Hidden" Focusable="False" Margin="224,0,-10,0">
+                    <WrapPanel x:Name="ShelfCards" Margin="0,0,0,-10" />
+                  </ScrollViewer>
+                </Grid>
+                <DockPanel VerticalAlignment="Bottom" LastChildFill="False" Margin="2,0,-4,-1">
+                  <TextBlock x:Name="ShelfNote" Style="{StaticResource Note}" VerticalAlignment="Center" />
+                  <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Foreground="{StaticResource Soft}" FontSize="14" FontWeight="SemiBold" Height="26" Padding="11,0" Content="Kosongkan" ToolTip="Keluarkan semua dari rak. File aslinya tidak dihapus." Click="OnShelfClear">
+                    <Button.Tag><CornerRadius>13</CornerRadius></Button.Tag>
+                  </Button>
+                  <Button x:Name="ShelfAll" DockPanel.Dock="Right" Style="{StaticResource Flat}" Foreground="{StaticResource Sky}" FontSize="14" FontWeight="SemiBold" Height="26" Padding="11,0" Content="Seret semua" ToolTip="Tahan, lalu seret semua file sekaligus" Click="OnShelfAll">
+                    <Button.Tag><CornerRadius>13</CornerRadius></Button.Tag>
+                  </Button>
+                </DockPanel>
+              </Grid>
+              <Grid x:Name="ShelfDrop">
+                <Rectangle x:Name="ShelfOutline" RadiusX="28" RadiusY="28" StrokeThickness="2" StrokeDashArray="4 4" StrokeDashCap="Round" Fill="{StaticResource Card}" />
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <Path x:Name="ShelfDropIcon" Style="{StaticResource Solid}" Data="{x:Static v:NotchIcons.Folder}" Stretch="Uniform" Height="28" Margin="0,0,0,8" />
+                  <TextBlock x:Name="ShelfDropTitle" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock x:Name="ShelfDropNote" FontSize="16" TextAlignment="Center" Foreground="{StaticResource Soft}" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+              </Grid>
             </Grid>
 
             <!-- Clipboard -->

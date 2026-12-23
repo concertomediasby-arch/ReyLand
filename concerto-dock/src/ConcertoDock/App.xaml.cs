@@ -47,7 +47,7 @@ public partial class App : Application
         Themes.Apply(settings.Theme);
         var media = new MediaService(Dispatcher);
         var weather = new WeatherService();
-        var notch = new NotchWindow(settings, store, media, weather, new ClipboardService(Dispatcher));
+        var notch = new NotchWindow(settings, store, media, weather, new ClipboardService(Dispatcher), new ShelfService(Dispatcher));
         var dock = new DockWindow(settings, store, notch, media);
         notch.SettingsRequested += dock.OpenSettings;
         // "--contoh" menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.

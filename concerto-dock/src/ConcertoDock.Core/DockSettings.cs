@@ -68,6 +68,12 @@ public sealed class DockSettings
 
     public List<TodoItem> Tasks { get; set; } = [];
 
+    /// <summary>Letak file yang dititipkan di rak pada notch, yang terbaru di depan.</summary>
+    public List<string> Shelf { get; set; } = [];
+
+    /// <summary>File keluar dari rak begitu selesai diseret ke tempat lain.</summary>
+    public bool ShelfRemoveUsed { get; set; }
+
     public void ToggleModule(ModuleKind module)
     {
         if (!Modules.Remove(module)) Modules.Add(module);
@@ -143,6 +149,7 @@ public sealed class SettingsStore(string path)
             {
                 loaded.Pins = (loaded.Pins ?? []).Where(p => p is { Key.Length: > 0, Target.Length: > 0 }).ToList();
                 loaded.Tasks = (loaded.Tasks ?? []).Where(t => t is { Text.Length: > 0 }).ToList();
+                loaded.Shelf = (loaded.Shelf ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Take(Shelf.Limit).ToList();
                 loaded.Focus ??= new();
                 if (loaded.City is { IsValid: false }) loaded.City = null;
                 loaded.PrayerReminder = Math.Clamp(loaded.PrayerReminder, 0, 60);
