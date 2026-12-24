@@ -47,6 +47,15 @@ public sealed class DockSettings
     /// <summary>Panel notch yang terbuka tampil lebih besar.</summary>
     public bool LargeNotch { get; set; }
 
+    /// <summary>Notch yang tertutup mengecil jadi garis tipis setelah didiamkan.</summary>
+    public bool RestNotch { get; set; } = true;
+
+    /// <summary>Notifikasi Windows tampil sebentar di notch.</summary>
+    public bool Notices { get; set; } = true;
+
+    /// <summary>Hanya nama aplikasinya yang tampil, tanpa pengirim dan isi pesan.</summary>
+    public bool HideNoticeText { get; set; }
+
     /// <summary>Notch menipis saat jendela memenuhi layar.</summary>
     public bool SlimNotch { get; set; } = true;
 

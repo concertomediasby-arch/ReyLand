@@ -47,9 +47,21 @@ public partial class SettingsWindow
                 Choice("Ganti halaman otomatis", "Selama notch terbuka. Klik, scroll, dan ketikan mengulang hitungannya.",
                     [.. PageTurn.Choices.Select(n => (n == 0 ? "Mati" : $"{n} detik", n))], s => s.PageSeconds, (s, n) => s.PageSeconds = n, s => s.ShowNotch),
                 Switch("Panel lebih besar", "Sama dengan tombol panah di kanan atas notch.", s => s.LargeNotch, (s, on) => s.LargeNotch = on, s => s.ShowNotch),
+                Switch("Mengecil saat tidak dipakai", "Jadi garis tipis setelah 5 detik. Muncul lagi saat disentuh, atau saat lagu berganti.", s => s.RestNotch, (s, on) => s.RestNotch = on, s => s.ShowNotch),
                 Switch("Tipiskan saat jendela memenuhi layar", "Supaya tab browser di belakangnya tetap bisa diklik.", s => s.SlimNotch, (s, on) => s.SlimNotch = on, s => s.ShowNotch)),
             Card("Rak file",
                 Switch("Lepas dari rak setelah diseret keluar", "File aslinya tidak pernah dipindah atau dihapus.", s => s.ShelfRemoveUsed, (s, on) => s.ShelfRemoveUsed = on, s => s.ShowNotch)));
+
+        _words.Add("pesan whatsapp email surel chat pemberitahuan toast banner jangan ganggu privasi");
+        AddPage("PERANGKAT", "Notifikasi", "Pesan dan pemberitahuan dari aplikasi lain, tampil sebentar di notch.",
+            "M9,1.8 A4.7,4.7 0 0 0 4.3,6.5 V9.6 L2.8,12.4 H15.2 L13.7,9.6 V6.5 A4.7,4.7 0 0 0 9,1.8 Z M7,14.8 A2.1,2.1 0 0 0 11,14.8",
+            Card(null,
+                Switch("Tampilkan di notch", "Klik notifikasinya untuk membuka aplikasi pengirimnya.", s => s.Notices, (s, on) => s.Notices = on, s => s.ShowNotch),
+                Switch("Sembunyikan isi", "Hanya nama aplikasinya yang terlihat, misalnya saat layarmu dilihat orang lain.", s => s.HideNoticeText, (s, on) => s.HideNoticeText = on, s => s.Notices && s.ShowNotch)),
+            Card("Windows", NoticeAccessRow(),
+                ButtonRow("Supaya tidak muncul dua kali", "Nyalakan Do not disturb di Windows. Notifikasinya langsung masuk ke pusat notifikasi, tanpa muncul di pojok layar.", "Buka setelan", () => SystemStatus.Open("ms-settings:notifications"))),
+            Card("Privasi",
+                Info("Hanya di laptop ini", "Dibaca dari Windows tiap 2 detik, ditampilkan, lalu dilupakan. Isinya tidak disimpan atau dikirim ke mana pun.")));
 
         _words.Add("auto hide otomatis turun naik muncul hilang");
         AddPage("PERANGKAT", "Dock", "Baris ikon di bawah layar.",
@@ -173,7 +185,7 @@ public partial class SettingsWindow
             "M16,9 A7,7 0 1 1 2,9 A7,7 0 1 1 16,9 Z M9,8.4 V12.6 M9,5.5 V5.6",
             Card(null,
                 Info("Concerto Dock", "Versi " + AppVersion),
-                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, catatan minum hari ini, kota, dan letak file di rak disimpan di satu folder. Riwayat clipboard hanya ada di memori. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
+                ButtonRow("Data di laptop ini", "Pengaturan, sematan, tugas, catatan minum hari ini, kota, dan letak file di rak disimpan di satu folder. Riwayat clipboard dan notifikasi hanya ada di memori. Internet hanya dipakai untuk mengambil cuaca.", "Buka folder", () => SystemStatus.Open(AppPaths.Data)),
                 ErrorRow(),
                 Info("Sumber data cuaca", "Open-Meteo.com, dengan lisensi CC BY 4.0."),
                 Info("Sumber data kota", "Letak dan ketinggian kabupaten/kota dari geografis (lisensi MIT) dan GeoNames (CC BY 4.0)."),
@@ -268,6 +280,20 @@ public partial class SettingsWindow
             _ => "Pemakaian prosesor dan memori.",
         },
         s => s.Widgets.Any(w => w.Kind == kind), (s, on) => { if (on != s.Widgets.Any(w => w.Kind == kind)) s.ToggleWidget(kind, _dock.Widgets.Grid); }, s => s.ShowWidgets);
+
+    private DockPanel NoticeAccessRow()
+    {
+        var row = ButtonRow("Izin membaca notifikasi", "", "Buka setelan", () => SystemStatus.Open("ms-settings:privacy-notifications"), out _, out var about, out _);
+        about.Visibility = Visibility.Visible;
+        _syncs.Add(() => about.Text = _dock.Notices.State switch
+        {
+            NoticeState.Jalan => "Sudah diizinkan oleh Windows.",
+            NoticeState.Ditolak => "Belum diizinkan. Nyalakan akses notifikasi di setelan Windows, lalu tunggu sebentar.",
+            NoticeState.TidakAda => "Windows di laptop ini tidak menyediakan akses notifikasi.",
+            _ => "Diperiksa setelah pilihan di atas dinyalakan.",
+        });
+        return row;
+    }
 
     private DockPanel PhotoFolderRow()
     {

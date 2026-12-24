@@ -132,6 +132,18 @@
           </StackPanel>
         </Grid>
 
+        <!-- ===== Notifikasi ===== -->
+        <Grid x:Name="NoticeView" Width="372" Height="46" VerticalAlignment="Top" Opacity="0" Visibility="Collapsed" Background="Transparent" Cursor="Hand">
+          <Grid x:Name="NoticeInside">
+            <Image x:Name="NoticeIcon" Width="32" Height="32" HorizontalAlignment="Left" Margin="12,0,0,0" RenderOptions.BitmapScalingMode="HighQuality" />
+            <StackPanel x:Name="NoticeText" VerticalAlignment="Center" Margin="54,0,46,0">
+              <TextBlock x:Name="NoticeTitle" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="NoticeBody" FontSize="12.5" Foreground="#C9C9CE" LineHeight="16" LineStackingStrategy="BlockLineHeight" MaxHeight="32" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,1,0,0" />
+            </StackPanel>
+          </Grid>
+          <Button Style="{StaticResource Round}" Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,13,0" ToolTip="Tutup" AutomationProperties.Name="Tutup notifikasi" Click="OnNoticeClose"><Path Style="{StaticResource Icon}" Stroke="{StaticResource Soft}" StrokeThickness="1.5" Data="M0,0 L7,7 M7,0 L0,7" /></Button>
+        </Grid>
+
         <!-- ===== Terbuka =====
              Digambar di kanvas 682x276, lalu diperkecil. Pada layar 125% dan 150%, ukuran ringkasnya tepat satu titik kanvas per piksel. -->
         <Grid x:Name="Panel" Width="682" Height="276" Opacity="0" Visibility="Collapsed" VerticalAlignment="Top" HorizontalAlignment="Center">

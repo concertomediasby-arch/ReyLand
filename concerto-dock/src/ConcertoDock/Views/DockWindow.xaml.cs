@@ -76,6 +76,8 @@ public partial class DockWindow : Window
         Modules.Attach(settings, media, notch.Timer, () => notch.Prayers, notch.Weather);
         notch.Weather.Changed += () => _settingsWindow?.Sync();
         notch.Clips.Changed += () => _settingsWindow?.Sync();
+        notch.Notices.StateChanged += () => _settingsWindow?.Sync();
+        notch.NoticeOpened += OpenApp;
         Modules.StartRequested += SystemStatus.OpenStart;
         Modules.AddRequested += OpenModuleMenu;
         Modules.PageRequested += OpenPage;
@@ -426,6 +428,18 @@ public partial class DockWindow : Window
     internal PrayerSchedule? Prayers => _notch.Prayers;
     internal WeatherService Weather => _notch.Weather;
     internal ClipboardService Clips => _notch.Clips;
+    internal NoticeService Notices => _notch.Notices;
+
+    /// <summary>Membuka aplikasi pengirim notifikasi: jendelanya kalau sudah ada, atau aplikasinya.</summary>
+    private void OpenApp(Notice notice)
+    {
+        string key = AppKey.FromAumid(notice.AppId);
+        var item = _entries.OfType<AppEntry>().Select(e => e.Item).Where(i => i.Windows.Count > 0)
+            .FirstOrDefault(i => (notice.AppId.Length > 0 && i.Key == key) || i.Name.Equals(notice.App, StringComparison.CurrentCultureIgnoreCase));
+        if (item is not null) WindowWatcher.Activate(item.Windows[0].Handle);
+        else if (notice.AppId.Length > 0) SystemStatus.Open(AppKey.AppsFolder + notice.AppId);
+        else SystemStatus.OpenNotifications();
+    }
 
     internal void OpenPage(NotchWindow.Page page)
     {

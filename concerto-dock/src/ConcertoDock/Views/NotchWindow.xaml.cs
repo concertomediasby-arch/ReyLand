@@ -58,9 +58,9 @@ public partial class NotchWindow : Window
     /// <summary>Isinya nama halaman Pengaturan yang diminta, atau null untuk halaman pertama.</summary>
     public event Action<string?>? SettingsRequested;
 
-    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather, ClipboardService clips, ShelfService shelf)
+    internal NotchWindow(DockSettings settings, SettingsStore store, MediaService media, WeatherService weather, ClipboardService clips, ShelfService shelf, NoticeService notices)
     {
-        (Weather, Clips, _shelf) = (weather, clips, shelf);
+        (Weather, Clips, _shelf, Notices) = (weather, clips, shelf, notices);
         _settings = settings;
         _store = store;
         _media = media;
@@ -70,6 +70,7 @@ public partial class NotchWindow : Window
         StartShelf();
         StartWater();
         StartTurning();
+        StartIdle();
         _barTimer.Tick += (_, _) => FollowBar();
         MakeDraggable(ShelfAll, () => _settings.Shelf);
         ApplySize();
@@ -105,7 +106,7 @@ public partial class NotchWindow : Window
         VolumeSlider.Edited += value => { SystemStatus.SetVolume((int)Math.Round(value * 100)); UpdateVolume(); };
         Deactivated += (_, _) => { if (!Shell.IsMouseOver) SetOpen(false); };
         SizeChanged += (_, _) => Dispatcher.BeginInvoke(Place, DispatcherPriority.Loaded);
-        Loaded += (_, _) => { Clips.Apply(_settings); ApplySize(); OnTick(); UpdateMusic(); Show(_page); Place(); _tick.Start(); };
+        Loaded += (_, _) => { Clips.Apply(_settings); ApplySize(); OnTick(); UpdateMusic(); Show(_page); Place(); _tick.Start(); Notices.Apply(_settings); WakeNotch(); };
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -218,6 +219,8 @@ public partial class NotchWindow : Window
     {
         _focus.SetLengths(_settings.Focus);
         Clips.Apply(_settings);
+        Notices.Apply(_settings);
+        if (!_settings.RestNotch || !_resting) WakeNotch();
         UpdateBars();
         ApplySize();
         if (_open) RefreshPage();
@@ -257,7 +260,7 @@ public partial class NotchWindow : Window
     {
         if (hidden == _hidden || _hwnd == 0) return;
         _hidden = hidden;
-        if (hidden) { SetOpen(false); EndNudge(); }
+        if (hidden) { SetOpen(false); EndNudge(); EndNotice(); }
         Native.ShowWindow(_hwnd, hidden ? Native.SW_HIDE : Native.SW_SHOWNA);
         UpdateBars();
     }
@@ -275,12 +278,13 @@ public partial class NotchWindow : Window
         _hover.Stop();
         if (open == _open) return;
         _open = open;
-        if (open) { EndNudge(); ScrollClips(0, false); RefreshPage(); }
+        if (open) { (_resting, _noticing) = (false, false); _rest.Stop(); _noticeEnd.Stop(); EndNudge(); ScrollClips(0, false); RefreshPage(); }
         else
         {
             Keyboard.ClearFocus();
             _addingTask = _editingTasks = false;
             _shelfMessage = null;
+            WakeNotch();
         }
         WatchBar();
         Morph();
@@ -289,15 +293,16 @@ public partial class NotchWindow : Window
 
     private void Morph()
     {
-        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, OpenHeight * PanelScale.ScaleY) : _nudging ? (NudgeWidth, NudgeHeight) : _slim ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
+        var (width, height) = _open ? (PanelWidth * PanelScale.ScaleX, OpenHeight * PanelScale.ScaleY) : _nudging ? (NudgeWidth, NudgeHeight) : _noticing ? (NoticeWidth, _noticeHeight) : IsSmall ? (SlimWidth, SlimHeight) : (ClosedWidth, ClosedHeight);
         var time = TimeSpan.FromMilliseconds(_open ? 420 : 300);
         IEasingFunction ease = _open ? new BackEase { Amplitude = 0.22, EasingMode = EasingMode.EaseOut } : new CubicEase { EasingMode = EasingMode.EaseOut };
         bool still = !SystemParameters.ClientAreaAnimation; // pengguna mematikan animasi di Windows
         Shell.BeginAnimation(WidthProperty, new DoubleAnimation(width, still ? TimeSpan.Zero : time) { EasingFunction = ease });
         Shell.BeginAnimation(HeightProperty, new DoubleAnimation(height, still ? TimeSpan.Zero : time) { EasingFunction = ease });
         Fade(Panel, _open);
-        Fade(Idle, !_open && !_slim && !_nudging);
+        Fade(Idle, !_open && !IsSmall && !_nudging && !_noticing);
         Fade(Nudge, !_open && _nudging);
+        Fade(NoticeView, !_open && _noticing && !_nudging);
 
         void Fade(UIElement part, bool visible)
         {
@@ -316,10 +321,17 @@ public partial class NotchWindow : Window
         FlareLeft.Visibility = FlareRight.Visibility = Shell.ActualHeight < 20 ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    private void OnEnter(object sender, MouseEventArgs e) { _leave.Stop(); if (!_open && !_nudging && _settings.NotchOnHover) _hover.Start(); }
+    private void OnEnter(object sender, MouseEventArgs e) 
+    {
+        _leave.Stop();
+        if (_open || _nudging || _noticing) return;
+        if (_settings.NotchOnHover) _hover.Start();
+        else WakeNotch(); // supaya jelas apa yang akan diklik
+    }
     private void OnLeave(object sender, MouseEventArgs e) { _hover.Stop(); CloseAfter(TimeSpan.FromMilliseconds(450)); }
     private void OnShellClick(object sender, MouseButtonEventArgs e)
     {
+        if (_noticing) { OpenNotice(); return; }
         if (_nudging) Show(Page.Air);
         SetOpen(true);
     }
@@ -412,6 +424,8 @@ public partial class NotchWindow : Window
             Alert(Page.Fokus, _settings.FocusSound);
         }
         TickWater(now);
+        if (_resting && _focus.Running) WakeNotch();
+        ShowNextNotice();
         if (!_open) return;
         if (_page is Page.Beranda or Page.Musik) UpdateProgress();
         if (_page == Page.Air) UpdateWater();
@@ -518,6 +532,7 @@ public partial class NotchWindow : Window
         HomeArt.Background = MusicArt.Background = ClosedArt.Background = art;
         UpdateProgress();
         UpdateBars();
+        WakeForMusic();
     }
 
     private void UpdateProgress()
@@ -536,7 +551,7 @@ public partial class NotchWindow : Window
         ClosedArt.Visibility = playing ? Visibility.Visible : Visibility.Collapsed;
         ClosedBattery.Visibility = playing ? Visibility.Collapsed : Visibility.Visible;
         Bars.Visibility = playing && room ? Visibility.Visible : Visibility.Collapsed;
-        _bars.IsEnabled = playing && room && !_open && !_slim && !_hidden;
+        _bars.IsEnabled = playing && room && !_open && !IsSmall && !_hidden;
     }
 
     private void OnPlayPause(object sender, RoutedEventArgs e) => _media.PlayPause();

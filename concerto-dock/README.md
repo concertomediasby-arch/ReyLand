@@ -6,6 +6,7 @@ Notch di tepi atas layar dan dock dua baris di bawah untuk Windows 11. Dock-nya 
 ![Notch dan dock](pratinjau/desktop.png)
 ![Dock turun saat browser memenuhi layar, dan naik saat kursor di tepi bawah](pratinjau/sembunyi.png)
 ![Tiga belas widget di desktop](pratinjau/widget.png)
+![Notch mengecil saat tidak dipakai, dan menampilkan notifikasi yang masuk](pratinjau/notifikasi.gif)
 ![Jadwal salat di notch dan di baris modul](pratinjau/salat.png)
 ![Cuaca di notch dan di baris modul](pratinjau/cuaca.png)
 ![Air minum: halamannya di notch, pengingatnya, dan kartunya di baris modul](pratinjau/air.png)
@@ -36,6 +37,7 @@ Gambar di atas menampilkan bar ikon karena kursornya sedang di bagian bawah notc
 | Klik + atau pensil di halaman Tugas | Menambah tugas, atau mengubah nama dan menghapusnya |
 | Klik **Fokus** di sebuah tugas | Timer fokus mulai untuk tugas itu |
 | Klik **+200 ml** di halaman Air Minum, atau + di kartunya | Mencatat satu kali minum |
+| Klik notifikasi di notch | Membuka aplikasi pengirimnya. Klik silang untuk menutupnya |
 | Seret file ke notch, lalu lepaskan | File dititipkan di halaman Rak |
 | Seret kartu dari halaman Rak ke folder atau aplikasi | File disalin ke sana |
 | Klik kartu di halaman Clipboard | Isinya disalin lagi, lalu tempel dengan Ctrl + V |
@@ -63,7 +65,19 @@ Bar ikon di notch sembunyi sampai kursor diarahkan ke bagian bawahnya. Kalau leb
 
 Selama notch terbuka dan kursor ada di atasnya, halamannya berganti sendiri tiap 8 detik. Klik, scroll, dan ketikan mengulang hitungannya, dan halaman tidak berganti saat tugas sedang ditulis, file sedang diseret, atau kursor sedang bergerak. Jedanya bisa diubah jadi 5 atau 15 detik, atau dimatikan, di Pengaturan, halaman **Notch**, pilihan **Ganti halaman otomatis**.
 
-Notch menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
+Saat tidak dipakai, notch mengecil jadi garis tipis setelah 5 detik. Kapsulnya muncul lagi saat disentuh kursor dan beberapa detik setelah lagu berganti, dan tetap utuh selama timer Fokus berjalan. Ini bisa dimatikan lewat **Mengecil saat tidak dipakai** di Pengaturan, halaman **Notch**.
+
+Notch juga menipis saat jendela memenuhi layar supaya tab browser tetap bisa diklik. Notch dan dock sembunyi saat ada aplikasi layar penuh.
+
+## Notifikasi
+
+Notifikasi dari aplikasi lain, misalnya WhatsApp, Chrome, atau Mail, tampil sekitar 6 detik di notch. Kalau beberapa datang bersamaan, semuanya bergantian. Notifikasi menunggu selama notch sedang dibuka atau ada aplikasi layar penuh, dan dilewati kalau sudah tertahan lebih dari semenit. Semuanya tetap ada di pusat notifikasi Windows (Win + N).
+
+Windows meminta izin untuk membaca notifikasi. Statusnya tertulis di Pengaturan, halaman **Notifikasi**, dengan tombol ke setelan Windows kalau izinnya belum menyala. Di halaman yang sama ada **Sembunyikan isi**, supaya hanya nama aplikasinya yang terlihat.
+
+Concerto Dock tidak bisa menghilangkan notifikasi yang muncul di pojok layar. Kalau tidak mau melihatnya dua kali, nyalakan **Do not disturb** di Windows.
+
+Notifikasi dibaca dari Windows tiap 2 detik, ditampilkan, lalu dilupakan. Isinya tidak disimpan atau dikirim ke mana pun. Untuk melihat contohnya, jalankan `ConcertoDock.exe --notifikasi`.
 
 ## Widget desktop
 
@@ -135,7 +149,7 @@ Salinan yang ditandai rahasia oleh aplikasi asalnya tidak dicatat (`ExcludeClipb
 
 ## Pengaturan
 
-Buka lewat Kwek di ujung kiri dock, ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Dock, Baris modul, Widget, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
+Buka lewat Kwek di ujung kiri dock, ikon roda gigi di bar notch, atau klik kanan baris modul lalu pilih Pengaturan. Halamannya: Umum, Tampilan, Notch, Notifikasi, Dock, Baris modul, Widget, Musik, Daftar tugas, Fokus, Air minum, Jadwal salat, Cuaca, Clipboard, Pintasan, dan Tentang. Kolom **Cari pengaturan** (Ctrl + F) menyaring halaman menurut isinya. Tombol bulan mengganti tampilan gelap dan terang untuk jendela itu saja; tema dock ada di halaman Tampilan.
 
 ## Kalau taskbar Windows masih tampil di bawah dock
 

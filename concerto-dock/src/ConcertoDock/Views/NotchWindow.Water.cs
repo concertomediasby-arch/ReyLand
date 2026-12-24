@@ -108,7 +108,7 @@ public partial class NotchWindow
 
     private void TickWater(DateTime now)
     {
-        if (_reminder.Tick(now, _settings.Water, !_hidden && !_open && !_nudging && !_dragging.IsEnabled)) ShowNudge();
+        if (_reminder.Tick(now, _settings.Water, !_hidden && !_open && !_nudging && !_noticing && !_dragging.IsEnabled)) ShowNudge();
     }
 
     private void ShowNudge()

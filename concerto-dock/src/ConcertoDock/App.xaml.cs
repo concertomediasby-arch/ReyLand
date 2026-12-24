@@ -47,11 +47,12 @@ public partial class App : Application
         Themes.Apply(settings.Theme);
         var media = new MediaService(Dispatcher);
         var weather = new WeatherService();
-        var notch = new NotchWindow(settings, store, media, weather, new ClipboardService(Dispatcher), new ShelfService(Dispatcher));
+        var notch = new NotchWindow(settings, store, media, weather, new ClipboardService(Dispatcher), new ShelfService(Dispatcher), new NoticeService());
         var dock = new DockWindow(settings, store, notch, media);
         notch.SettingsRequested += dock.OpenSettings;
         // "--contoh" menampilkan lagu, cuaca, dan salinan contoh, untuk melihat tampilan tanpa musik dan internet.
         if (e.Args.Contains("--contoh")) weather.UseSample();
+        if (e.Args.Contains("--notifikasi")) notch.Notices.UseSample();
         notch.Show();
         dock.Show();
         if (e.Args.Contains("--contoh"))
